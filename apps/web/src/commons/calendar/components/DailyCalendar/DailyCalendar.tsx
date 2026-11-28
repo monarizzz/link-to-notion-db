@@ -38,7 +38,7 @@ const DailyCalendar = ({
   const now = useNow(fixedNow);
   const hours = Math.round((range.to - range.from) / (60 * MINUTE_MS));
   const showNow = range.from <= now && now < range.to;
-  const { ref, hourHeight } = useHourHeight(hours);
+  const { ref, hourHeight } = useHourHeight();
 
   const slotToTime = (slot: number) =>
     range.from + slot * SNAP_MINUTES * MINUTE_MS;
@@ -56,46 +56,50 @@ const DailyCalendar = ({
 
   return (
     <div ref={ref} className="relative h-[80dvh] w-full bg-(--background-2)">
-      <TimeGrid
-        hours={hours}
-        hourHeight={hourHeight}
-        hiddenNearY={showNow ? toY(now, range.from, hourHeight) : undefined}
-      />
-      {onSelect && (
-        <div
-          className="absolute right-0 left-17.5 cursor-pointer select-none"
-          style={{ top: PADDING_TOP, height: hours * hourHeight }}
-          {...handlers}
-        />
-      )}
-      {records.map((record) => (
-        <RecordBlock
-          key={record.id}
-          record={record}
-          range={range}
-          hourHeight={hourHeight}
-        />
-      ))}
-      {shownPending
-        ? shownPending.start < shownPending.end && (
-            <SelectionBlock
-              start={shownPending.start}
-              end={shownPending.end}
-              from={range.from}
-              hourHeight={hourHeight}
-            />
-          )
-        : onSelect &&
-          selected && (
-            <SelectionBlock
-              start={slotToTime(selected.start)}
-              end={slotToTime(selected.end)}
-              from={range.from}
-              hourHeight={hourHeight}
+      {hourHeight !== null && (
+        <>
+          <TimeGrid
+            hours={hours}
+            hourHeight={hourHeight}
+            hiddenNearY={showNow ? toY(now, range.from, hourHeight) : undefined}
+          />
+          {onSelect && (
+            <div
+              className="absolute right-0 left-17.5 cursor-pointer select-none"
+              style={{ top: PADDING_TOP, height: hours * hourHeight }}
+              {...handlers}
             />
           )}
-      {showNow && (
-        <NowLabel now={now} from={range.from} hourHeight={hourHeight} />
+          {records.map((record) => (
+            <RecordBlock
+              key={record.id}
+              record={record}
+              range={range}
+              hourHeight={hourHeight}
+            />
+          ))}
+          {shownPending
+            ? shownPending.start < shownPending.end && (
+                <SelectionBlock
+                  start={shownPending.start}
+                  end={shownPending.end}
+                  from={range.from}
+                  hourHeight={hourHeight}
+                />
+              )
+            : onSelect &&
+              selected && (
+                <SelectionBlock
+                  start={slotToTime(selected.start)}
+                  end={slotToTime(selected.end)}
+                  from={range.from}
+                  hourHeight={hourHeight}
+                />
+              )}
+          {showNow && (
+            <NowLabel now={now} from={range.from} hourHeight={hourHeight} />
+          )}
+        </>
       )}
     </div>
   );

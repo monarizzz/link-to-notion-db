@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fireEvent, fn, within } from "storybook/test";
+import { expect, fireEvent, fn, waitFor, within } from "storybook/test";
 
 import DailyCalendar from "./DailyCalendar";
 
@@ -73,8 +73,12 @@ export const OtherDay: Story = {
 export const Selectable: Story = {
   args: { onSelect: fn() },
   play: async ({ args, canvasElement }) => {
-    const area = canvasElement.querySelector<HTMLElement>(".cursor-pointer");
-    if (!area) throw new Error("選択できる範囲がありません");
+    const area = await waitFor(() => {
+      const element =
+        canvasElement.querySelector<HTMLElement>(".cursor-pointer");
+      if (!element) throw new Error("選択できる範囲がありません");
+      return element;
+    });
     const { top, height } = area.getBoundingClientRect();
     /* 1 時間あたりの高さ（px）。画面の高さで変わる */
     const h = height / 24;
