@@ -324,6 +324,189 @@ describe("POST /api/work-records", () => {
   });
 });
 
+describe("PATCH /api/work-records/:id", () => {
+  const patch = (id: string, body: string) =>
+    app.request(
+      `/api/work-records/${id}`,
+      {
+        method: "PATCH",
+        headers: { ...accessHeaders, "Content-Type": "application/json" },
+        body,
+      },
+      env,
+    );
+
+  const patchJson = (id: string, body: unknown) =>
+    patch(id, JSON.stringify(body));
+
+  /* 更新の対象にする作業記録を作る */
+  const create = async () =>
+    (await (
+      await postJson({ ...validBody, title: "実装", label_ids: ["label-1"] })
+    ).json()) as { id: string; created_at: string; updated_at: string };
+
+  describe("正常なボディ", () => {
+    it("送った項目を更新して 200 を返す", async () => {
+      const { id } = await create();
+
+      const res = await patchJson(id, {
+        title: "レビュー",
+        started_at: "2026-10-26T09:00:00+09:00",
+        ended_at: "2026-10-26T12:00:00+09:00",
+        label_ids: [],
+      });
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({
+        id,
+        title: "レビュー",
+        started_at: "2026-10-26T00:00:00.000Z",
+        ended_at: "2026-10-26T03:00:00.000Z",
+        labels: [],
+      });
+    });
+
+    it("省略した項目は変更しない", async () => {
+      const { id } = await create();
+
+      const res = await patchJson(id, {
+        ended_at: "2026-10-26T12:00:00+09:00",
+      });
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({
+        title: "実装",
+        started_at: "2026-10-26T01:00:00.000Z",
+        ended_at: "2026-10-26T03:00:00.000Z",
+        labels: [{ id: "label-1" }],
+      });
+    });
+
+    it("更新した内容を保存する", async () => {
+      const { id } = await create();
+
+      await patchJson(id, { title: "レビュー", label_ids: [] });
+
+      const res = await app.request(
+        `/api/work-records?from=${Date.UTC(2026, 9, 26)}&to=${Date.UTC(2026, 9, 27)}`,
+        { headers: accessHeaders },
+        env,
+      );
+      const records = (await res.json()) as {
+        id: string;
+        title: string;
+        labels: unknown[];
+      }[];
+      expect(records.find((record) => record.id === id)).toMatchObject({
+        title: "レビュー",
+        labels: [],
+      });
+    });
+
+    it("updated_at だけを新しくし、created_at は変えない", async () => {
+      const { id, created_at, updated_at } = await create();
+
+      const res = await patchJson(id, { title: "レビュー" });
+
+      const body = (await res.json()) as {
+        created_at: string;
+        updated_at: string;
+      };
+      expect(body.created_at).toBe(created_at);
+      expect(Date.parse(body.updated_at)).toBeGreaterThanOrEqual(
+        Date.parse(updated_at),
+      );
+    });
+
+    it.each([null, ""])("title が %j なら null にする", async (title) => {
+      const { id } = await create();
+
+      const res = await patchJson(id, { title });
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ title: null });
+    });
+
+    it("label_ids が null ならラベルを外す", async () => {
+      const { id } = await create();
+
+      const res = await patchJson(id, { label_ids: null });
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ labels: [] });
+    });
+  });
+
+  it("存在しない id なら 404 を返す", async () => {
+    const res = await patchJson("missing", { title: "レビュー" });
+
+    expect(res.status).toBe(404);
+    expect(await res.json()).toMatchObject({
+      error: { code: "WORK_RECORD_NOT_FOUND" },
+    });
+  });
+
+  it("型が違う項目があれば 400 を返す", async () => {
+    const { id } = await create();
+
+    const res = await patchJson(id, { started_at: null });
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({
+      error: {
+        code: "VALIDATION_ERROR",
+        fields: { started_at: [expect.any(String)] },
+      },
+    });
+  });
+
+  it("余分なキーがあれば 400 を返す", async () => {
+    const { id } = await create();
+
+    const res = await patchJson(id, { memo: "x" });
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({
+      error: {
+        code: "VALIDATION_ERROR",
+        fields: { memo: ["この項目は指定できません"] },
+      },
+    });
+  });
+
+  it("保存済みの終了日時以降の開始日時だけを送れば 422 を返す", async () => {
+    const { id } = await create();
+
+    const res = await patchJson(id, {
+      started_at: "2026-10-26T11:00:00+09:00",
+    });
+
+    expect(res.status).toBe(422);
+    expect(await res.json()).toMatchObject({
+      error: { code: "INVALID_TIME_RANGE" },
+    });
+  });
+
+  it("存在しない label_id があれば 422 を返し、記録を変えない", async () => {
+    const { id } = await create();
+
+    const res = await patchJson(id, {
+      title: "レビュー",
+      label_ids: ["missing"],
+    });
+
+    expect(res.status).toBe(422);
+    expect(await res.json()).toMatchObject({
+      error: { code: "LABEL_NOT_FOUND" },
+    });
+    expect(
+      await env.DB.prepare("SELECT title FROM work_records WHERE id = ?")
+        .bind(id)
+        .first(),
+    ).toEqual({ title: "実装" });
+  });
+});
+
 describe("DELETE /api/work-records/:id", () => {
   const del = (id: string) =>
     app.request(

@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import { errorResponse, handleValidationResult } from "../errors";
 import {
   createWorkRecordSchema,
+  updateWorkRecordSchema,
   workRecordsRangeQuerySchema,
 } from "../schemas/workRecords";
 
@@ -148,6 +149,86 @@ export const workRecordsRouters = new Hono<{
         }),
         201,
       );
+    },
+  )
+
+  /* 作業記録の更新。省略した項目は変更しない */
+  .patch(
+    "/:id",
+    zValidator("json", updateWorkRecordSchema, handleValidationResult),
+    async (c) => {
+      const id = c.req.param("id");
+      const input = c.req.valid("json");
+
+      const current = await c.env.DB.prepare(
+        "SELECT id, title, started_at, ended_at, created_at, updated_at FROM work_records WHERE id = ?",
+      )
+        .bind(id)
+        .first<WorkRecordRow>();
+      if (!current) {
+        return errorResponse(
+          c,
+          404,
+          "WORK_RECORD_NOT_FOUND",
+          "作業記録が見つかりません",
+        );
+      }
+
+      const updated: WorkRecordRow = {
+        ...current,
+        title: input.title === undefined ? current.title : input.title,
+        started_at: input.started_at ?? current.started_at,
+        ended_at: input.ended_at ?? current.ended_at,
+        updated_at: Date.now(),
+      };
+
+      /* 片方だけ送られても、保存済みの値と合わせて前後を確かめる */
+      if (updated.started_at >= updated.ended_at) {
+        return errorResponse(
+          c,
+          422,
+          "INVALID_TIME_RANGE",
+          "入力内容に誤りがあります",
+          { ended_at: ["終了日時は開始日時より後にしてください"] },
+        );
+      }
+
+      const { label_ids } = input;
+      if (label_ids && !(await labelsExist(c.env.DB, label_ids))) {
+        return errorResponse(
+          c,
+          422,
+          "LABEL_NOT_FOUND",
+          "入力内容に誤りがあります",
+          { label_ids: ["存在しないラベルが含まれています"] },
+        );
+      }
+
+      await c.env.DB.batch([
+        c.env.DB.prepare(
+          "UPDATE work_records SET title = ?, started_at = ?, ended_at = ?, updated_at = ? WHERE id = ?",
+        ).bind(
+          updated.title,
+          updated.started_at,
+          updated.ended_at,
+          updated.updated_at,
+          id,
+        ),
+        ...(label_ids
+          ? [
+              c.env.DB.prepare(
+                "DELETE FROM work_record_labels WHERE work_record_id = ?",
+              ).bind(id),
+              ...label_ids.map((labelId) =>
+                c.env.DB.prepare(
+                  "INSERT INTO work_record_labels (work_record_id, label_id) VALUES (?, ?)",
+                ).bind(id, labelId),
+              ),
+            ]
+          : []),
+      ]);
+
+      return c.json(await toResponse(c.env.DB, updated), 200);
     },
   )
 
