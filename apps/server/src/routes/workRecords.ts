@@ -24,6 +24,15 @@ type WorkRecordLabelRow = {
   color: string;
 };
 
+/* 作業記録の行の日時を ISO 8601 にする */
+const toIsoDates = (row: WorkRecordRow) => ({
+  ...row,
+  started_at: new Date(row.started_at).toISOString(),
+  ended_at: new Date(row.ended_at).toISOString(),
+  created_at: new Date(row.created_at).toISOString(),
+  updated_at: new Date(row.updated_at).toISOString(),
+});
+
 /* 指定したラベル ID がすべて存在するか */
 const labelsExist = async (db: D1Database, labelIds: string[]) => {
   if (labelIds.length === 0) return true;
@@ -45,14 +54,7 @@ const toResponse = async (db: D1Database, row: WorkRecordRow) => {
     .bind(row.id)
     .all<{ id: string; name: string; color: string }>();
 
-  return {
-    ...row,
-    started_at: new Date(row.started_at).toISOString(),
-    ended_at: new Date(row.ended_at).toISOString(),
-    created_at: new Date(row.created_at).toISOString(),
-    updated_at: new Date(row.updated_at).toISOString(),
-    labels,
-  };
+  return { ...toIsoDates(row), labels };
 };
 
 const invalidTimeRange = (c: Context) =>
@@ -92,11 +94,7 @@ export const workRecordsRouters = new Hono<{
         ).bind(to, from),
       ]);
       const workRecords = (records.results as WorkRecordRow[]).map((row) => ({
-        ...row,
-        started_at: new Date(row.started_at).toISOString(),
-        ended_at: new Date(row.ended_at).toISOString(),
-        created_at: new Date(row.created_at).toISOString(),
-        updated_at: new Date(row.updated_at).toISOString(),
+        ...toIsoDates(row),
         labels: (recordLabels.results as WorkRecordLabelRow[])
           .filter((label) => label.work_record_id === row.id)
           .map(({ id, name, color }) => ({ id, name, color })),
