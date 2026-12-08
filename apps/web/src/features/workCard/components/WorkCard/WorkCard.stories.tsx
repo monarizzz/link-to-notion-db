@@ -1,155 +1,59 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useForm, FormProvider } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import { fn } from "storybook/test";
 
 import WorkCard from "./WorkCard";
-import DoingContent from "../DoingContent/DoingContent";
 
-const meta: Meta<typeof WorkCard> = {
-  title: "commons/workCard/components/WorkCard",
+const withForm = (defaultValues: Record<string, unknown>) => {
+  const FormDecorator = (Story: React.FC) => {
+    const methods = useForm({ defaultValues });
+    return (
+      <FormProvider {...methods}>
+        <Story />
+      </FormProvider>
+    );
+  };
+  return FormDecorator;
+};
+
+const meta = {
   component: WorkCard,
   parameters: {
     layout: "fullscreen",
   },
   args: {
+    labels: [
+      { id: "1", name: "仕事", color: "#4A90D9" },
+      { id: "2", name: "プライベート", color: "#E5A04B" },
+      { id: "3", name: "勉強", color: "#5BB98C" },
+      { id: "4", name: "健康", color: "#D9534F" },
+    ],
     onLabelCreated: fn(async () => undefined),
   },
-  decorators: [
-    (Story) => {
-      const methods = useForm({ defaultValues: { start: false, end: false } });
-      return (
-        <FormProvider {...methods}>
-          <Story />
-        </FormProvider>
-      );
-    },
-  ],
-};
+  decorators: [withForm({ start: null, end: null })],
+} satisfies Meta<typeof WorkCard>;
 
 export default meta;
+type Story = StoryObj<typeof meta>;
 
-type Story = StoryObj<typeof WorkCard>;
-
-const sampleLabels = [
-  {
-    id: "1",
-    name: "仕事",
-    color: "#4A90D9",
-  },
-  {
-    id: "2",
-    name: "プライベート",
-    color: "#E5A04B",
-  },
-  {
-    id: "3",
-    name: "勉強",
-    color: "#5BB98C",
-  },
-  {
-    id: "4",
-    name: "健康",
-    color: "#D9534F",
-  },
-];
-
-const TimerInputWrapper = ({ children }: { children: React.ReactNode }) => {
-  const methods = useForm({ defaultValues: { start: false, end: false } });
-  return <FormProvider {...methods}>{children}</FormProvider>;
-};
-
-const TimerDoingWrapper = ({ children }: { children: React.ReactNode }) => {
-  const methods = useForm({
-    defaultValues: { start: "2026-03-24T10:00:00.000+09:00", end: false },
-  });
-  return <FormProvider {...methods}>{children}</FormProvider>;
-};
-
-export const All: Story = {
-  render: () => (
-    <div className="flex flex-col gap-2">
-      <WorkCard
-        todoDetail={{ time: "1h", work: "デザインレビュー", priority: "high" }}
-        labels={sampleLabels}
-      />
-      <WorkCard
-        todoDetail={{ time: "3h", work: "実装作業", priority: "medium" }}
-        labels={sampleLabels}
-      />
-      <WorkCard
-        todoDetail={{ time: "5h30m", work: "ミーティング", priority: "low" }}
-        labels={sampleLabels}
-      />
-      <WorkCard
-        todoDetail={{ time: "17h4m", work: "ドキュメント整備" }}
-        labels={sampleLabels}
-      />
-      <TimerInputWrapper>
-        <WorkCard labels={sampleLabels} onLabelCreated={async () => {}} />
-      </TimerInputWrapper>
-      <TimerDoingWrapper>
-        <WorkCard labels={sampleLabels} onLabelCreated={async () => {}} />
-      </TimerDoingWrapper>
-    </div>
-  ),
-};
-
-export const High: Story = {
-  args: {
-    todoDetail: { time: "1h", work: "デザインレビュー", priority: "high" },
-    labels: sampleLabels,
-  },
-};
-
-export const Medium: Story = {
-  args: {
-    todoDetail: { time: "3h", work: "実装作業", priority: "medium" },
-    labels: sampleLabels,
-  },
-};
-
-export const Low: Story = {
-  args: {
-    todoDetail: { time: "5h30m", work: "ミーティング", priority: "low" },
-    labels: sampleLabels,
-  },
-};
-
-export const NoPriority: Story = {
-  args: {
-    todoDetail: { time: "17h4m", work: "ドキュメント整備" },
-    labels: sampleLabels,
-  },
-};
-
-export const Input: Story = {
-  args: {
-    labels: sampleLabels,
-  },
-};
+export const Input: Story = {};
 
 export const Doing: Story = {
-  args: {
-    labels: sampleLabels,
-  },
   decorators: [
-    (Story) => {
-      const methods = useForm({
-        defaultValues: { start: "2026-03-24T10:00:00.000+09:00", end: false },
-      });
-      return (
-        <FormProvider {...methods}>
-          <Story />
-        </FormProvider>
-      );
-    },
+    withForm({ start: "2026-03-24T10:00:00.000+09:00", end: null, label: "1" }),
   ],
 };
 
-export const DoingNoWork: Story = {
-  render: () => (
-    <div className="flex w-90 items-center gap-3 rounded-3xl bg-[#3A3A3A] px-4 py-3.5">
-      <DoingContent labels={sampleLabels} />
-    </div>
-  ),
+export const DoingNoLabel: Story = {
+  decorators: [withForm({ start: "2026-03-24T10:00:00.000+09:00", end: null })],
+};
+
+export const Submitting: Story = {
+  decorators: [
+    withForm({
+      start: "2026-03-24T10:00:00.000+09:00",
+      end: "2026-03-24T11:30:00.000+09:00",
+      label: "1",
+    }),
+  ],
 };
