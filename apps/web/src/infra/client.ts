@@ -22,3 +22,7 @@ export type CreateWorkRecordInput = InferRequestType<
 export type CreateLabelInput = InferRequestType<
   ApiClient["api"]["labels"]["$post"]
 >["json"];
+
+export type UpdateWorkRecordInput = InferRequestType<
+  ApiClient["api"]["work-records"][":id"]["$patch"]
+>["json"];
