@@ -1,9 +1,10 @@
 import { zValidator } from "@hono/zod-validator";
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 
 import { errorResponse, handleValidationResult } from "../errors";
 import {
   createWorkRecordSchema,
+  updateWorkRecordSchema,
   workRecordsRangeQuerySchema,
 } from "../schemas/workRecords";
 
@@ -22,6 +23,55 @@ type WorkRecordLabelRow = {
   name: string;
   color: string;
 };
+
+/* 作業記録の行の日時を ISO 8601 にする */
+const toIsoDates = (row: WorkRecordRow) => ({
+  ...row,
+  started_at: new Date(row.started_at).toISOString(),
+  ended_at: new Date(row.ended_at).toISOString(),
+  created_at: new Date(row.created_at).toISOString(),
+  updated_at: new Date(row.updated_at).toISOString(),
+});
+
+/* 指定したラベル ID が存在するか */
+const isAllLabelsFound = async (
+  db: D1Database,
+  labelIds: string[],
+): Promise<boolean> => {
+  if (labelIds.length === 0) return true;
+  const { results } = await db
+    .prepare(
+      `SELECT id FROM labels WHERE id IN (${labelIds.map(() => "?").join(", ")})`,
+    )
+    .bind(...labelIds)
+    .all<{ id: string }>();
+  return results.length === labelIds.length;
+};
+
+/* 作業記録の行に紐付いたラベルを付け、日時を ISO 8601 にして返す形にする */
+const toResponse = async (db: D1Database, row: WorkRecordRow) => {
+  const { results: labels } = await db
+    .prepare(
+      "SELECT labels.id, labels.name, labels.color FROM work_record_labels JOIN labels ON labels.id = work_record_labels.label_id WHERE work_record_labels.work_record_id = ? ORDER BY labels.created_at",
+    )
+    .bind(row.id)
+    .all<{ id: string; name: string; color: string }>();
+
+  return { ...toIsoDates(row), labels };
+};
+
+const invalidTimeRange = (c: Context) =>
+  errorResponse(c, 422, "INVALID_TIME_RANGE", "入力内容に誤りがあります", {
+    ended_at: ["終了日時は開始日時より後にしてください"],
+  });
+
+const workRecordNotFound = (c: Context) =>
+  errorResponse(c, 404, "WORK_RECORD_NOT_FOUND", "作業記録が見つかりません");
+
+const labelNotFound = (c: Context) =>
+  errorResponse(c, 422, "LABEL_NOT_FOUND", "入力内容に誤りがあります", {
+    label_ids: ["存在しないラベルが含まれています"],
+  });
 
 export const workRecordsRouters = new Hono<{
   Bindings: CloudflareBindings;
@@ -52,11 +102,7 @@ export const workRecordsRouters = new Hono<{
         ).bind(to, from),
       ]);
       const workRecords = (records.results as WorkRecordRow[]).map((row) => ({
-        ...row,
-        started_at: new Date(row.started_at).toISOString(),
-        ended_at: new Date(row.ended_at).toISOString(),
-        created_at: new Date(row.created_at).toISOString(),
-        updated_at: new Date(row.updated_at).toISOString(),
+        ...toIsoDates(row),
         labels: (recordLabels.results as WorkRecordLabelRow[])
           .filter((label) => label.work_record_id === row.id)
           .map(({ id, name, color }) => ({ id, name, color })),
@@ -73,30 +119,11 @@ export const workRecordsRouters = new Hono<{
       const { title, started_at, ended_at, label_ids } = c.req.valid("json");
 
       if (started_at >= ended_at) {
-        return errorResponse(
-          c,
-          422,
-          "INVALID_TIME_RANGE",
-          "入力内容に誤りがあります",
-          { ended_at: ["終了日時は開始日時より後にしてください"] },
-        );
+        return invalidTimeRange(c);
       }
 
-      if (label_ids.length > 0) {
-        const { results: existingLabels } = await c.env.DB.prepare(
-          `SELECT id FROM labels WHERE id IN (${label_ids.map(() => "?").join(", ")})`,
-        )
-          .bind(...label_ids)
-          .all<{ id: string }>();
-        if (existingLabels.length !== label_ids.length) {
-          return errorResponse(
-            c,
-            422,
-            "LABEL_NOT_FOUND",
-            "入力内容に誤りがあります",
-            { label_ids: ["存在しないラベルが含まれています"] },
-          );
-        }
+      if (!(await isAllLabelsFound(c.env.DB, label_ids))) {
+        return labelNotFound(c);
       }
 
       const id = crypto.randomUUID();
@@ -113,24 +140,78 @@ export const workRecordsRouters = new Hono<{
         ),
       ]);
 
-      const { results: labels } = await c.env.DB.prepare(
-        "SELECT labels.id, labels.name, labels.color FROM work_record_labels JOIN labels ON labels.id = work_record_labels.label_id WHERE work_record_labels.work_record_id = ? ORDER BY labels.created_at",
-      )
-        .bind(id)
-        .all();
-
       return c.json(
-        {
+        await toResponse(c.env.DB, {
           id,
           title,
-          started_at: new Date(started_at).toISOString(),
-          ended_at: new Date(ended_at).toISOString(),
-          created_at: new Date(now).toISOString(),
-          updated_at: new Date(now).toISOString(),
-          labels,
-        },
+          started_at,
+          ended_at,
+          created_at: now,
+          updated_at: now,
+        }),
         201,
       );
+    },
+  )
+
+  /* 作業記録の更新。省略した項目は変更しない */
+  .patch(
+    "/:id",
+    zValidator("json", updateWorkRecordSchema, handleValidationResult),
+    async (c) => {
+      const id = c.req.param("id");
+      const input = c.req.valid("json");
+
+      const current = await c.env.DB.prepare(
+        "SELECT id, title, started_at, ended_at, created_at, updated_at FROM work_records WHERE id = ?",
+      )
+        .bind(id)
+        .first<WorkRecordRow>();
+      if (!current) {
+        return workRecordNotFound(c);
+      }
+
+      /* 開始日時 < 終了日時か */
+      const startedAt = input.started_at ?? current.started_at;
+      const endedAt = input.ended_at ?? current.ended_at;
+      if (startedAt >= endedAt) {
+        return invalidTimeRange(c);
+      }
+
+      /* ラベルは既存か */
+      const { label_ids } = input;
+      if (label_ids && !(await isAllLabelsFound(c.env.DB, label_ids))) {
+        return labelNotFound(c);
+      }
+
+      /* 更新する項目のフィールドを格納 */
+      const columns = (["title", "started_at", "ended_at"] as const).filter(
+        (column) => input[column] !== undefined,
+      );
+
+      const results = await c.env.DB.batch([
+        ...(label_ids
+          ? [
+              c.env.DB.prepare(
+                "DELETE FROM work_record_labels WHERE work_record_id = ?",
+              ).bind(id),
+              ...label_ids.map((labelId) =>
+                c.env.DB.prepare(
+                  "INSERT INTO work_record_labels (work_record_id, label_id) VALUES (?, ?)",
+                ).bind(id, labelId),
+              ),
+            ]
+          : []),
+        c.env.DB.prepare(
+          `UPDATE work_records SET ${[...columns, "updated_at"].map((column) => `${column} = ?`).join(", ")} WHERE id = ? RETURNING id, title, started_at, ended_at, created_at, updated_at`,
+        ).bind(...columns.map((column) => input[column]), Date.now(), id),
+      ]);
+      const [updated] = results[results.length - 1].results as WorkRecordRow[];
+      if (!updated) {
+        return workRecordNotFound(c);
+      }
+
+      return c.json(await toResponse(c.env.DB, updated), 200);
     },
   )
 
@@ -145,12 +226,7 @@ export const workRecordsRouters = new Hono<{
       .run();
 
     if (meta.changes === 0) {
-      return errorResponse(
-        c,
-        404,
-        "WORK_RECORD_NOT_FOUND",
-        "作業記録が見つかりません",
-      );
+      return workRecordNotFound(c);
     }
 
     return c.body(null, 204);
