@@ -11,17 +11,14 @@ export const createLabelSchema = z.strictObject(
       })
       .trim()
       .min(1, { error: "ラベル名を入力してください" }),
+    /* 省略したときは API が決める */
     color: z
-      .string({
-        error: (issue) =>
-          issue.input === undefined
-            ? "色は必須です"
-            : "色は文字列で指定してください",
-      })
+      .string({ error: "色は文字列で指定してください" })
       .regex(/^#[0-9a-fA-F]{6}$/, {
         error: "色は #rrggbb 形式で指定してください",
       })
-      .transform((value) => value.toLowerCase()),
+      .transform((value) => value.toLowerCase())
+      .optional(),
   },
   {
     error: (issue) =>

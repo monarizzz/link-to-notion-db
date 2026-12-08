@@ -59,7 +59,14 @@ describe("POST /api/labels", () => {
     expect(await res.json()).toMatchObject({ name: "学習", color: "#22c55e" });
   });
 
-  it("必須項目が無ければ 400 を返す", async () => {
+  it("色を省略すると既定の色で作成する", async () => {
+    const res = await postJson({ name: "読書" });
+
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ name: "読書", color: "#8e8e93" });
+  });
+
+  it("名前が無ければ 400 を返す", async () => {
     const res = await postJson({});
 
     expect(res.status).toBe(400);
@@ -67,7 +74,7 @@ describe("POST /api/labels", () => {
       error: {
         code: "VALIDATION_ERROR",
         message: "入力内容に誤りがあります",
-        fields: { name: ["ラベル名は必須です"], color: ["色は必須です"] },
+        fields: { name: ["ラベル名は必須です"] },
       },
     });
   });
