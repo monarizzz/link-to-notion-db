@@ -57,7 +57,7 @@ const groups: TokenGroup[] = [
       {
         name: "accent-lime",
         cssVar: "--accent-lime",
-        description: "PlayBtn・SubmitBtn",
+        description: "開始ボタン・SubmitBtn",
       },
       { name: "doing", cssVar: "--doing", description: "作業中インジケーター" },
       {

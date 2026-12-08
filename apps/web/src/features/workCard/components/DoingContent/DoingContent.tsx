@@ -2,10 +2,9 @@ import dayjs from "dayjs";
 import { useWatch } from "react-hook-form";
 
 import type { Label } from "@/infra/client";
+import Check from "@public/check.svg";
 import Timer from "@public/timer.svg";
 import "@/libs/dayjs/config";
-
-import StopBtn from "../StopBtn/StopBtn";
 
 type Props = {
   labels: Label[];
@@ -17,7 +16,7 @@ const DoingContent = ({ labels, onStop }: Props) => {
   const labelName = labels.find(({ id }) => id === label)?.name;
 
   return (
-    <div className="flex items-center gap-3">
+    <>
       <div className="rounded-[10px] bg-doing p-2.5">
         <Timer className="h-5 w-5 text-doing-foreground" alt="timer" />
       </div>
@@ -36,8 +35,14 @@ const DoingContent = ({ labels, onStop }: Props) => {
           </span>
         </div>
       </div>
-      <StopBtn onClick={onStop} />
-    </div>
+      <button
+        type="button"
+        onClick={onStop}
+        className="rounded-3xl bg-doing p-[3.5px] shadow-[0_0_12px_rgba(53,127,246,0.2)]"
+      >
+        <Check className="size-8 text-[#0B0B0E]" alt="check" />
+      </button>
+    </>
   );
 };
 
