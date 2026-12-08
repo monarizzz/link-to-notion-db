@@ -68,6 +68,11 @@ const invalidTimeRange = (c: Context) =>
 const workRecordNotFound = (c: Context) =>
   errorResponse(c, 404, "WORK_RECORD_NOT_FOUND", "作業記録が見つかりません");
 
+const labelNotFound = (c: Context) =>
+  errorResponse(c, 422, "LABEL_NOT_FOUND", "入力内容に誤りがあります", {
+    label_ids: ["存在しないラベルが含まれています"],
+  });
+
 export const workRecordsRouters = new Hono<{
   Bindings: CloudflareBindings;
 }>()
@@ -114,23 +119,11 @@ export const workRecordsRouters = new Hono<{
       const { title, started_at, ended_at, label_ids } = c.req.valid("json");
 
       if (started_at >= ended_at) {
-        return errorResponse(
-          c,
-          422,
-          "INVALID_TIME_RANGE",
-          "入力内容に誤りがあります",
-          { ended_at: ["終了日時は開始日時より後にしてください"] },
-        );
+        return invalidTimeRange(c);
       }
 
       if (!(await isAllLabelsFound(c.env.DB, label_ids))) {
-        return errorResponse(
-          c,
-          422,
-          "LABEL_NOT_FOUND",
-          "入力内容に誤りがあります",
-          { label_ids: ["存在しないラベルが含まれています"] },
-        );
+        return labelNotFound(c);
       }
 
       const id = crypto.randomUUID();
@@ -187,13 +180,7 @@ export const workRecordsRouters = new Hono<{
 
       const { label_ids } = input;
       if (label_ids && !(await isAllLabelsFound(c.env.DB, label_ids))) {
-        return errorResponse(
-          c,
-          422,
-          "LABEL_NOT_FOUND",
-          "入力内容に誤りがあります",
-          { label_ids: ["存在しないラベルが含まれています"] },
-        );
+        return labelNotFound(c);
       }
 
       /*
@@ -271,12 +258,7 @@ export const workRecordsRouters = new Hono<{
       .run();
 
     if (meta.changes === 0) {
-      return errorResponse(
-        c,
-        404,
-        "WORK_RECORD_NOT_FOUND",
-        "作業記録が見つかりません",
-      );
+      return workRecordNotFound(c);
     }
 
     return c.body(null, 204);
