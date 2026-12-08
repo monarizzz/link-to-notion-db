@@ -171,67 +171,45 @@ export const workRecordsRouters = new Hono<{
         return workRecordNotFound(c);
       }
 
-      /* 片方だけ送られても、保存済みの値と合わせて前後を確かめる */
+      /* 開始日時 < 終了日時か */
       const startedAt = input.started_at ?? current.started_at;
       const endedAt = input.ended_at ?? current.ended_at;
       if (startedAt >= endedAt) {
         return invalidTimeRange(c);
       }
 
+      /* ラベルは既存か */
       const { label_ids } = input;
       if (label_ids && !(await isAllLabelsFound(c.env.DB, label_ids))) {
         return labelNotFound(c);
       }
 
-      /*
-       * 同時に来た別の PATCH の変更を消さないよう、送られた列だけを書き込む。
-       * 前後の確認も、書き込む時点の値で WHERE の中でもう一度行う
-       */
+      /* 更新する項目のフィールドを格納 */
       const columns = (["title", "started_at", "ended_at"] as const).filter(
         (column) => input[column] !== undefined,
       );
-      /*
-       * 本体とラベルを 1 つのトランザクションで書き、途中で失敗したら全体を戻す。
-       * どの文も同じ前後の確認を条件にし、確認に通らなければ本体もラベルも変えない。
-       * ラベルの文は work_records を変えないため、本体の UPDATE を最後に置けば全文で結果が揃う
-       */
-      const validRange =
-        "EXISTS (SELECT 1 FROM work_records WHERE id = ? AND COALESCE(?, started_at) < COALESCE(?, ended_at))";
-      const rangeParams = [
-        id,
-        input.started_at ?? null,
-        input.ended_at ?? null,
-      ];
+
       const results = await c.env.DB.batch([
         ...(label_ids
           ? [
               c.env.DB.prepare(
-                `DELETE FROM work_record_labels WHERE work_record_id = ? AND ${validRange}`,
-              ).bind(id, ...rangeParams),
+                "DELETE FROM work_record_labels WHERE work_record_id = ?",
+              ).bind(id),
               ...label_ids.map((labelId) =>
                 c.env.DB.prepare(
-                  `INSERT INTO work_record_labels (work_record_id, label_id) SELECT ?, ? WHERE ${validRange}`,
-                ).bind(id, labelId, ...rangeParams),
+                  "INSERT INTO work_record_labels (work_record_id, label_id) VALUES (?, ?)",
+                ).bind(id, labelId),
               ),
             ]
           : []),
         c.env.DB.prepare(
-          `UPDATE work_records SET ${[...columns, "updated_at"].map((column) => `${column} = ?`).join(", ")} WHERE id = ? AND COALESCE(?, started_at) < COALESCE(?, ended_at)`,
-        ).bind(
-          ...columns.map((column) => input[column]),
-          Date.now(),
-          ...rangeParams,
-        ),
+          `UPDATE work_records SET ${[...columns, "updated_at"].map((column) => `${column} = ?`).join(", ")} WHERE id = ?`,
+        ).bind(...columns.map((column) => input[column]), Date.now(), id),
       ]);
       const updateResult = results[results.length - 1];
 
       if (updateResult.meta.changes === 0) {
-        const exists = await c.env.DB.prepare(
-          "SELECT 1 FROM work_records WHERE id = ?",
-        )
-          .bind(id)
-          .first();
-        return exists ? invalidTimeRange(c) : workRecordNotFound(c);
+        return workRecordNotFound(c);
       }
 
       const updated = await c.env.DB.prepare(
