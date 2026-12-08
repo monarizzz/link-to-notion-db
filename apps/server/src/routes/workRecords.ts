@@ -1,5 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 
 import { errorResponse, handleValidationResult } from "../errors";
 import {
@@ -54,6 +54,14 @@ const toResponse = async (db: D1Database, row: WorkRecordRow) => {
     labels,
   };
 };
+
+const invalidTimeRange = (c: Context) =>
+  errorResponse(c, 422, "INVALID_TIME_RANGE", "入力内容に誤りがあります", {
+    ended_at: ["終了日時は開始日時より後にしてください"],
+  });
+
+const workRecordNotFound = (c: Context) =>
+  errorResponse(c, 404, "WORK_RECORD_NOT_FOUND", "作業記録が見つかりません");
 
 export const workRecordsRouters = new Hono<{
   Bindings: CloudflareBindings;
@@ -166,31 +174,14 @@ export const workRecordsRouters = new Hono<{
         .bind(id)
         .first<WorkRecordRow>();
       if (!current) {
-        return errorResponse(
-          c,
-          404,
-          "WORK_RECORD_NOT_FOUND",
-          "作業記録が見つかりません",
-        );
+        return workRecordNotFound(c);
       }
 
-      const updated: WorkRecordRow = {
-        ...current,
-        title: input.title === undefined ? current.title : input.title,
-        started_at: input.started_at ?? current.started_at,
-        ended_at: input.ended_at ?? current.ended_at,
-        updated_at: Date.now(),
-      };
-
       /* 片方だけ送られても、保存済みの値と合わせて前後を確かめる */
-      if (updated.started_at >= updated.ended_at) {
-        return errorResponse(
-          c,
-          422,
-          "INVALID_TIME_RANGE",
-          "入力内容に誤りがあります",
-          { ended_at: ["終了日時は開始日時より後にしてください"] },
-        );
+      const startedAt = input.started_at ?? current.started_at;
+      const endedAt = input.ended_at ?? current.ended_at;
+      if (startedAt >= endedAt) {
+        return invalidTimeRange(c);
       }
 
       const { label_ids } = input;
@@ -204,29 +195,55 @@ export const workRecordsRouters = new Hono<{
         );
       }
 
-      await c.env.DB.batch([
-        c.env.DB.prepare(
-          "UPDATE work_records SET title = ?, started_at = ?, ended_at = ?, updated_at = ? WHERE id = ?",
-        ).bind(
-          updated.title,
-          updated.started_at,
-          updated.ended_at,
-          updated.updated_at,
+      /*
+       * 同時に来た別の PATCH の変更を消さないよう、送られた列だけを書き込む。
+       * 前後の確認も、書き込む時点の値で WHERE の中でもう一度行う
+       */
+      const columns = (["title", "started_at", "ended_at"] as const).filter(
+        (column) => input[column] !== undefined,
+      );
+      const { meta } = await c.env.DB.prepare(
+        `UPDATE work_records SET ${[...columns, "updated_at"].map((column) => `${column} = ?`).join(", ")} WHERE id = ? AND COALESCE(?, started_at) < COALESCE(?, ended_at)`,
+      )
+        .bind(
+          ...columns.map((column) => input[column]),
+          Date.now(),
           id,
-        ),
-        ...(label_ids
-          ? [
-              c.env.DB.prepare(
-                "DELETE FROM work_record_labels WHERE work_record_id = ?",
-              ).bind(id),
-              ...label_ids.map((labelId) =>
-                c.env.DB.prepare(
-                  "INSERT INTO work_record_labels (work_record_id, label_id) VALUES (?, ?)",
-                ).bind(id, labelId),
-              ),
-            ]
-          : []),
-      ]);
+          input.started_at ?? null,
+          input.ended_at ?? null,
+        )
+        .run();
+
+      if (meta.changes === 0) {
+        const exists = await c.env.DB.prepare(
+          "SELECT 1 FROM work_records WHERE id = ?",
+        )
+          .bind(id)
+          .first();
+        return exists ? invalidTimeRange(c) : workRecordNotFound(c);
+      }
+
+      if (label_ids) {
+        await c.env.DB.batch([
+          c.env.DB.prepare(
+            "DELETE FROM work_record_labels WHERE work_record_id = ?",
+          ).bind(id),
+          ...label_ids.map((labelId) =>
+            c.env.DB.prepare(
+              "INSERT INTO work_record_labels (work_record_id, label_id) VALUES (?, ?)",
+            ).bind(id, labelId),
+          ),
+        ]);
+      }
+
+      const updated = await c.env.DB.prepare(
+        "SELECT id, title, started_at, ended_at, created_at, updated_at FROM work_records WHERE id = ?",
+      )
+        .bind(id)
+        .first<WorkRecordRow>();
+      if (!updated) {
+        return workRecordNotFound(c);
+      }
 
       return c.json(await toResponse(c.env.DB, updated), 200);
     },
