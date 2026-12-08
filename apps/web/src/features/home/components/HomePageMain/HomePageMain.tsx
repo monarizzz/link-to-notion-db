@@ -72,7 +72,7 @@ const HomePageMain = ({
         <div className="mr-4 shrink-0 md:my-auto md:mr-0">
           <SideBar today={today} range={todayRange} />
         </div>
-        <div className="px-4 md:my-auto md:ml-14 md:max-h-full md:max-w-[851px] md:flex-1 md:overflow-y-auto md:px-0">
+        <div className="px-4 md:my-auto md:ml-14 md:max-h-full md:max-w-212.75 md:flex-1 md:overflow-y-auto md:px-0">
           <CalendarSection
             labels={labels}
             records={today}
