@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useForm, FormProvider } from "react-hook-form";
+import { fn } from "storybook/test";
 
 import SubmitModal from "./SubmitModal";
 
@@ -52,6 +53,11 @@ export const Default: Story = {
     isOpenModal: true,
     onClose: () => {},
   },
+};
+
+/* 既存の記録を編集するときは削除ボタンを出す */
+export const Editing: Story = {
+  args: { ...Default.args, onDelete: fn() },
 };
 
 // useForm は errors の参照が変わるたびに formState を更新するため、描画ごとに作り直さない
