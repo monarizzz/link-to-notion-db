@@ -4,6 +4,9 @@ import { Hono } from "hono";
 import { errorResponse, handleValidationResult } from "../errors";
 import { createLabelSchema, labelIdParamSchema } from "../schemas/labels";
 
+/* color を省略して作ったラベルの色。design/ui.pen の label-gray */
+const DEFAULT_LABEL_COLOR = "#8e8e93";
+
 type LabelRow = {
   id: string;
   name: string;
@@ -26,7 +29,7 @@ export const labelsRouters = new Hono<{
     "/",
     zValidator("json", createLabelSchema, handleValidationResult),
     async (c) => {
-      const { name, color } = c.req.valid("json");
+      const { name, color = DEFAULT_LABEL_COLOR } = c.req.valid("json");
 
       const existing = await c.env.DB.prepare(
         "SELECT id FROM labels WHERE name = ?",
