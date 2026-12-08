@@ -33,8 +33,11 @@ const toIsoDates = (row: WorkRecordRow) => ({
   updated_at: new Date(row.updated_at).toISOString(),
 });
 
-/* 指定したラベル ID がすべて存在するか */
-const labelsExist = async (db: D1Database, labelIds: string[]) => {
+/* 指定したラベル ID が存在するか */
+const isAllLabelsFound = async (
+  db: D1Database,
+  labelIds: string[],
+): Promise<boolean> => {
   if (labelIds.length === 0) return true;
   const { results } = await db
     .prepare(
@@ -120,7 +123,7 @@ export const workRecordsRouters = new Hono<{
         );
       }
 
-      if (!(await labelsExist(c.env.DB, label_ids))) {
+      if (!(await isAllLabelsFound(c.env.DB, label_ids))) {
         return errorResponse(
           c,
           422,
@@ -183,7 +186,7 @@ export const workRecordsRouters = new Hono<{
       }
 
       const { label_ids } = input;
-      if (label_ids && !(await labelsExist(c.env.DB, label_ids))) {
+      if (label_ids && !(await isAllLabelsFound(c.env.DB, label_ids))) {
         return errorResponse(
           c,
           422,
