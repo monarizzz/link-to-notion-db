@@ -202,38 +202,44 @@ export const workRecordsRouters = new Hono<{
       const columns = (["title", "started_at", "ended_at"] as const).filter(
         (column) => input[column] !== undefined,
       );
-      const { meta } = await c.env.DB.prepare(
-        `UPDATE work_records SET ${[...columns, "updated_at"].map((column) => `${column} = ?`).join(", ")} WHERE id = ? AND COALESCE(?, started_at) < COALESCE(?, ended_at)`,
-      )
-        .bind(
+      const updatedAt = Date.now();
+      /*
+       * 本体とラベルを 1 つのトランザクションで書き、途中で失敗したら全体を戻す。
+       * 前後の確認で本体を更新しなかったときは、ラベルも変えない
+       */
+      const updatedInThisBatch =
+        "EXISTS (SELECT 1 FROM work_records WHERE id = ? AND updated_at = ?)";
+      const [updateResult] = await c.env.DB.batch([
+        c.env.DB.prepare(
+          `UPDATE work_records SET ${[...columns, "updated_at"].map((column) => `${column} = ?`).join(", ")} WHERE id = ? AND COALESCE(?, started_at) < COALESCE(?, ended_at)`,
+        ).bind(
           ...columns.map((column) => input[column]),
-          Date.now(),
+          updatedAt,
           id,
           input.started_at ?? null,
           input.ended_at ?? null,
-        )
-        .run();
+        ),
+        ...(label_ids
+          ? [
+              c.env.DB.prepare(
+                `DELETE FROM work_record_labels WHERE work_record_id = ? AND ${updatedInThisBatch}`,
+              ).bind(id, id, updatedAt),
+              ...label_ids.map((labelId) =>
+                c.env.DB.prepare(
+                  `INSERT INTO work_record_labels (work_record_id, label_id) SELECT ?, ? WHERE ${updatedInThisBatch}`,
+                ).bind(id, labelId, id, updatedAt),
+              ),
+            ]
+          : []),
+      ]);
 
-      if (meta.changes === 0) {
+      if (updateResult.meta.changes === 0) {
         const exists = await c.env.DB.prepare(
           "SELECT 1 FROM work_records WHERE id = ?",
         )
           .bind(id)
           .first();
         return exists ? invalidTimeRange(c) : workRecordNotFound(c);
-      }
-
-      if (label_ids) {
-        await c.env.DB.batch([
-          c.env.DB.prepare(
-            "DELETE FROM work_record_labels WHERE work_record_id = ?",
-          ).bind(id),
-          ...label_ids.map((labelId) =>
-            c.env.DB.prepare(
-              "INSERT INTO work_record_labels (work_record_id, label_id) VALUES (?, ?)",
-            ).bind(id, labelId),
-          ),
-        ]);
       }
 
       const updated = await c.env.DB.prepare(
