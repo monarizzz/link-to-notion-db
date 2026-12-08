@@ -16,7 +16,7 @@ description: main の変更を release に反映する PR を、docs/workflow/pu
 3. 設定の差分を確認する
    - `git diff --stat origin/release origin/main -- '*migrations*' '*wrangler*' '.github/'`
    - 差分があれば中身を読み、影響範囲に書く
-4. `gh pr list --base release --state open` で開いている PR を確認する
+4. `gh pr list --base release --head main --state open` で開いているリリース PR を確認する
    - あれば新しく作らず、本文を書き直して `gh pr edit <番号> --body-file <本文ファイル>` で更新する
 5. テンプレートの全節を埋めた本文を作る
    - 件名は `chore(web,server) main の変更を release に反映する`
