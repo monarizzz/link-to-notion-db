@@ -135,6 +135,23 @@ export const Selectable: Story = {
   },
 };
 
+/* 作業記録をクリックすると、その記録を受け取れる。記録の上では時間帯の選択は始まらない */
+export const RecordClickable: Story = {
+  args: { onSelect: fn(), onRecordClick: fn() },
+  play: async ({ args, canvasElement }) => {
+    const block = await within(canvasElement).findByRole("button", {
+      name: /履修登録/,
+    });
+
+    await fireEvent.click(block);
+
+    await expect(args.onRecordClick).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "1" }),
+    );
+    await expect(args.onSelect).not.toHaveBeenCalled();
+  },
+};
+
 /* 登録モーダルを開いている間は、選んだ時間帯を示したままにする */
 export const Pending: Story = {
   args: {
