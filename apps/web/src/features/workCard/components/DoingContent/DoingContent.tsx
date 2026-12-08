@@ -9,14 +9,15 @@ import StopBtn from "../StopBtn/StopBtn";
 
 type Props = {
   labels: Label[];
+  onStop: () => void;
 };
 
-const DoingContent = ({ labels }: Props) => {
+const DoingContent = ({ labels, onStop }: Props) => {
   const [start, label] = useWatch({ name: ["start", "label"] });
   const labelName = labels.find(({ id }) => id === label)?.name;
 
   return (
-    <>
+    <div className="flex items-center gap-3">
       <div className="rounded-[10px] bg-doing p-2.5">
         <Timer className="h-5 w-5 text-doing-foreground" alt="timer" />
       </div>
@@ -35,8 +36,8 @@ const DoingContent = ({ labels }: Props) => {
           </span>
         </div>
       </div>
-      <StopBtn labels={labels} />
-    </>
+      <StopBtn onClick={onStop} />
+    </div>
   );
 };
 

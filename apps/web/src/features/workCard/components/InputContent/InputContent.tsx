@@ -7,11 +7,12 @@ import PlayBtn from "../PlayBtn/PlayBtn";
 type Props = {
   labels: Label[];
   onLabelCreated: () => Promise<unknown>;
+  onStart: () => void;
 };
 
-const InputContent = ({ labels, onLabelCreated }: Props) => {
+const InputContent = ({ labels, onLabelCreated, onStart }: Props) => {
   return (
-    <>
+    <div className="flex items-center gap-3">
       <div className="rounded-md bg-primary p-2.5">
         <Pen className="size-4 text-foreground" alt="pen" />
       </div>
@@ -19,17 +20,15 @@ const InputContent = ({ labels, onLabelCreated }: Props) => {
         <span className="text-[11px] text-primary-foreground">
           何をしますか？
         </span>
-        <div>
-          <LabelSelect
-            labels={labels}
-            placeholder="作業の種類"
-            selectLabel="種類"
-            onLabelCreated={onLabelCreated}
-          />
-        </div>
+        <LabelSelect
+          labels={labels}
+          placeholder="作業の種類"
+          selectLabel="種類"
+          onLabelCreated={onLabelCreated}
+        />
       </div>
-      <PlayBtn />
-    </>
+      <PlayBtn onClick={onStart} />
+    </div>
   );
 };
 

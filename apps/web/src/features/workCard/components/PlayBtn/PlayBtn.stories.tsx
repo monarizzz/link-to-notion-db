@@ -1,22 +1,15 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useForm, FormProvider } from "react-hook-form";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { fn } from "storybook/test";
 
 import PlayBtn from "./PlayBtn";
 
-const FormDecorator = (Story: React.FC) => {
-  const methods = useForm({ defaultValues: { start: "" } });
-  return (
-    <FormProvider {...methods}>
-      <Story />
-    </FormProvider>
-  );
-};
-
 const meta = {
   component: PlayBtn,
-  decorators: [FormDecorator],
   parameters: {
     layout: "fullscreen",
+  },
+  args: {
+    onClick: fn(),
   },
 } satisfies Meta<typeof PlayBtn>;
 
