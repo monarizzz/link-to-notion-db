@@ -1,5 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 
 import { errorResponse, handleValidationResult } from "../errors";
 import {
@@ -24,8 +24,20 @@ type WorkRecordLabelRow = {
   color: string;
 };
 
-/* 指定したラベル ID がすべて存在するか */
-const labelsExist = async (db: D1Database, labelIds: string[]) => {
+/* 作業記録の行の日時を ISO 8601 にする */
+const toIsoDates = (row: WorkRecordRow) => ({
+  ...row,
+  started_at: new Date(row.started_at).toISOString(),
+  ended_at: new Date(row.ended_at).toISOString(),
+  created_at: new Date(row.created_at).toISOString(),
+  updated_at: new Date(row.updated_at).toISOString(),
+});
+
+/* 指定したラベル ID が存在するか */
+const isAllLabelsFound = async (
+  db: D1Database,
+  labelIds: string[],
+): Promise<boolean> => {
   if (labelIds.length === 0) return true;
   const { results } = await db
     .prepare(
@@ -45,15 +57,21 @@ const toResponse = async (db: D1Database, row: WorkRecordRow) => {
     .bind(row.id)
     .all<{ id: string; name: string; color: string }>();
 
-  return {
-    ...row,
-    started_at: new Date(row.started_at).toISOString(),
-    ended_at: new Date(row.ended_at).toISOString(),
-    created_at: new Date(row.created_at).toISOString(),
-    updated_at: new Date(row.updated_at).toISOString(),
-    labels,
-  };
+  return { ...toIsoDates(row), labels };
 };
+
+const invalidTimeRange = (c: Context) =>
+  errorResponse(c, 422, "INVALID_TIME_RANGE", "入力内容に誤りがあります", {
+    ended_at: ["終了日時は開始日時より後にしてください"],
+  });
+
+const workRecordNotFound = (c: Context) =>
+  errorResponse(c, 404, "WORK_RECORD_NOT_FOUND", "作業記録が見つかりません");
+
+const labelNotFound = (c: Context) =>
+  errorResponse(c, 422, "LABEL_NOT_FOUND", "入力内容に誤りがあります", {
+    label_ids: ["存在しないラベルが含まれています"],
+  });
 
 export const workRecordsRouters = new Hono<{
   Bindings: CloudflareBindings;
@@ -84,11 +102,7 @@ export const workRecordsRouters = new Hono<{
         ).bind(to, from),
       ]);
       const workRecords = (records.results as WorkRecordRow[]).map((row) => ({
-        ...row,
-        started_at: new Date(row.started_at).toISOString(),
-        ended_at: new Date(row.ended_at).toISOString(),
-        created_at: new Date(row.created_at).toISOString(),
-        updated_at: new Date(row.updated_at).toISOString(),
+        ...toIsoDates(row),
         labels: (recordLabels.results as WorkRecordLabelRow[])
           .filter((label) => label.work_record_id === row.id)
           .map(({ id, name, color }) => ({ id, name, color })),
@@ -105,23 +119,11 @@ export const workRecordsRouters = new Hono<{
       const { title, started_at, ended_at, label_ids } = c.req.valid("json");
 
       if (started_at >= ended_at) {
-        return errorResponse(
-          c,
-          422,
-          "INVALID_TIME_RANGE",
-          "入力内容に誤りがあります",
-          { ended_at: ["終了日時は開始日時より後にしてください"] },
-        );
+        return invalidTimeRange(c);
       }
 
-      if (!(await labelsExist(c.env.DB, label_ids))) {
-        return errorResponse(
-          c,
-          422,
-          "LABEL_NOT_FOUND",
-          "入力内容に誤りがあります",
-          { label_ids: ["存在しないラベルが含まれています"] },
-        );
+      if (!(await isAllLabelsFound(c.env.DB, label_ids))) {
+        return labelNotFound(c);
       }
 
       const id = crypto.randomUUID();
@@ -166,54 +168,28 @@ export const workRecordsRouters = new Hono<{
         .bind(id)
         .first<WorkRecordRow>();
       if (!current) {
-        return errorResponse(
-          c,
-          404,
-          "WORK_RECORD_NOT_FOUND",
-          "作業記録が見つかりません",
-        );
+        return workRecordNotFound(c);
       }
 
-      const updated: WorkRecordRow = {
-        ...current,
-        title: input.title === undefined ? current.title : input.title,
-        started_at: input.started_at ?? current.started_at,
-        ended_at: input.ended_at ?? current.ended_at,
-        updated_at: Date.now(),
-      };
-
-      /* 片方だけ送られても、保存済みの値と合わせて前後を確かめる */
-      if (updated.started_at >= updated.ended_at) {
-        return errorResponse(
-          c,
-          422,
-          "INVALID_TIME_RANGE",
-          "入力内容に誤りがあります",
-          { ended_at: ["終了日時は開始日時より後にしてください"] },
-        );
+      /* 開始日時 < 終了日時か */
+      const startedAt = input.started_at ?? current.started_at;
+      const endedAt = input.ended_at ?? current.ended_at;
+      if (startedAt >= endedAt) {
+        return invalidTimeRange(c);
       }
 
+      /* ラベルは既存か */
       const { label_ids } = input;
-      if (label_ids && !(await labelsExist(c.env.DB, label_ids))) {
-        return errorResponse(
-          c,
-          422,
-          "LABEL_NOT_FOUND",
-          "入力内容に誤りがあります",
-          { label_ids: ["存在しないラベルが含まれています"] },
-        );
+      if (label_ids && !(await isAllLabelsFound(c.env.DB, label_ids))) {
+        return labelNotFound(c);
       }
 
-      await c.env.DB.batch([
-        c.env.DB.prepare(
-          "UPDATE work_records SET title = ?, started_at = ?, ended_at = ?, updated_at = ? WHERE id = ?",
-        ).bind(
-          updated.title,
-          updated.started_at,
-          updated.ended_at,
-          updated.updated_at,
-          id,
-        ),
+      /* 更新する項目のフィールドを格納 */
+      const columns = (["title", "started_at", "ended_at"] as const).filter(
+        (column) => input[column] !== undefined,
+      );
+
+      const results = await c.env.DB.batch([
         ...(label_ids
           ? [
               c.env.DB.prepare(
@@ -226,7 +202,14 @@ export const workRecordsRouters = new Hono<{
               ),
             ]
           : []),
+        c.env.DB.prepare(
+          `UPDATE work_records SET ${[...columns, "updated_at"].map((column) => `${column} = ?`).join(", ")} WHERE id = ? RETURNING id, title, started_at, ended_at, created_at, updated_at`,
+        ).bind(...columns.map((column) => input[column]), Date.now(), id),
       ]);
+      const [updated] = results[results.length - 1].results as WorkRecordRow[];
+      if (!updated) {
+        return workRecordNotFound(c);
+      }
 
       return c.json(await toResponse(c.env.DB, updated), 200);
     },
@@ -243,12 +226,7 @@ export const workRecordsRouters = new Hono<{
       .run();
 
     if (meta.changes === 0) {
-      return errorResponse(
-        c,
-        404,
-        "WORK_RECORD_NOT_FOUND",
-        "作業記録が見つかりません",
-      );
+      return workRecordNotFound(c);
     }
 
     return c.body(null, 204);
