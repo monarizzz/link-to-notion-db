@@ -1,11 +1,10 @@
 import getLabels from "@/infra/api/getLabels";
 import postLabel from "@/infra/api/postLabel";
 import type { Label } from "@/infra/client";
-import { LABEL_COLORS } from "@/libs/labels/constants/labelColors";
 
 /*
  * 名前からラベルを用意する。同名のラベルがあればそれを返し、無ければ作る。
- * 色は既存のラベル数に応じて LABEL_COLORS を順に使う
+ * 色は API が決める
  */
 export const addLabel = async (
   name: string,
@@ -15,8 +14,7 @@ export const addLabel = async (
   const existing = labels.find((label) => label.name === trimmed);
   if (existing) return existing;
 
-  const color = LABEL_COLORS[labels.length % LABEL_COLORS.length];
-  const result = await postLabel({ name: trimmed, color });
+  const result = await postLabel({ name: trimmed });
   if (result.status === "created") return result.label;
 
   /* 手元の一覧が古く、同名のラベルが既に作られていた */
