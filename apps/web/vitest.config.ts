@@ -43,6 +43,7 @@ export default defineConfig({
             "date-fns",
             "lucide-react",
             "radix-ui",
+            "cmdk",
             "clsx",
             "tailwind-merge",
           ],
@@ -55,10 +56,10 @@ export default defineConfig({
             provider: playwright({}),
             instances: [{ browser: "chromium" }],
           },
-          setupFiles: [".storybook/vitest.setup.ts"],
         },
       },
       {
+        resolve: { tsconfigPaths: true },
         test: {
           name: "node",
           include: ["src/**/*.test.ts"],

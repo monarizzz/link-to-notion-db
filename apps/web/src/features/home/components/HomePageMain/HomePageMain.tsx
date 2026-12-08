@@ -19,9 +19,17 @@ type Props = {
   todayRange: { from: number; to: number };
   /* 作成に成功したあとに呼ぶ。一覧の再取得に使う */
   onCreated: () => void;
+  /* ラベルを追加したあとに呼ぶ。ラベル一覧の再取得に使う */
+  onLabelCreated: () => Promise<unknown>;
 };
 
-const HomePageMain = ({ labels, today, todayRange, onCreated }: Props) => {
+const HomePageMain = ({
+  labels,
+  today,
+  todayRange,
+  onCreated,
+  onLabelCreated,
+}: Props) => {
   const methods = useForm<DataForm>({
     resolver: zodResolver(formSchema),
     mode: "onChange",
@@ -55,7 +63,7 @@ const HomePageMain = ({ labels, today, todayRange, onCreated }: Props) => {
               format="YYYY.MM.DD"
             />
             <div className="flex w-full justify-center px-4 py-10 md:p-10">
-              <WorkCard labels={labels} />
+              <WorkCard labels={labels} onLabelCreated={onLabelCreated} />
             </div>
           </div>
         </form>

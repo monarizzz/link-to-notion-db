@@ -15,6 +15,33 @@ const postJson = (body: unknown) =>
     env,
   );
 
+describe("GET /api/labels", () => {
+  beforeAll(async () => {
+    const insert = env.DB.prepare(
+      "INSERT INTO labels (id, name, color, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+    );
+    await env.DB.batch([
+      insert.bind("get-later", "後に作成", "#222222", 2000, 2000),
+      insert.bind("get-earlier", "先に作成", "#111111", 1000, 1000),
+    ]);
+  });
+
+  it("作成順に id・name・color だけを返す", async () => {
+    const res = await app.request(
+      "/api/labels",
+      { headers: accessHeaders },
+      env,
+    );
+
+    expect(res.status).toBe(200);
+    const labels = (await res.json()) as { id: string }[];
+    expect(labels.filter((l) => l.id.startsWith("get-"))).toEqual([
+      { id: "get-earlier", name: "先に作成", color: "#111111" },
+      { id: "get-later", name: "後に作成", color: "#222222" },
+    ]);
+  });
+});
+
 describe("POST /api/labels", () => {
   beforeAll(async () => {
     const createdAt = Date.UTC(2026, 9, 26, 1, 0, 0);
@@ -32,7 +59,14 @@ describe("POST /api/labels", () => {
     expect(await res.json()).toMatchObject({ name: "学習", color: "#22c55e" });
   });
 
-  it("必須項目が無ければ 400 を返す", async () => {
+  it("色を省略すると既定の色で作成する", async () => {
+    const res = await postJson({ name: "読書" });
+
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ name: "読書", color: "#8e8e93" });
+  });
+
+  it("名前が無ければ 400 を返す", async () => {
     const res = await postJson({});
 
     expect(res.status).toBe(400);
@@ -40,7 +74,7 @@ describe("POST /api/labels", () => {
       error: {
         code: "VALIDATION_ERROR",
         message: "入力内容に誤りがあります",
-        fields: { name: ["ラベル名は必須です"], color: ["色は必須です"] },
+        fields: { name: ["ラベル名は必須です"] },
       },
     });
   });

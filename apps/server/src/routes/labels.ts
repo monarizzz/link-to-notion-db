@@ -4,12 +4,13 @@ import { Hono } from "hono";
 import { errorResponse, handleValidationResult } from "../errors";
 import { createLabelSchema, labelIdParamSchema } from "../schemas/labels";
 
+/* color を省略して作ったラベルの色。design/ui.pen の label-gray */
+const DEFAULT_LABEL_COLOR = "#8e8e93";
+
 type LabelRow = {
   id: string;
   name: string;
   color: string;
-  created_at: number;
-  updated_at: number;
 };
 
 export const labelsRouters = new Hono<{
@@ -18,14 +19,9 @@ export const labelsRouters = new Hono<{
   /* 全件取得 */
   .get("/", async (c) => {
     const { results } = await c.env.DB.prepare(
-      "SELECT id, name, color, created_at, updated_at FROM labels ORDER BY created_at",
+      "SELECT id, name, color FROM labels ORDER BY created_at",
     ).all<LabelRow>();
-    const labels = results.map((row) => ({
-      ...row,
-      created_at: new Date(row.created_at).toISOString(),
-      updated_at: new Date(row.updated_at).toISOString(),
-    }));
-    return c.json(labels, 200);
+    return c.json(results, 200);
   })
 
   /* ラベル追加 */
@@ -33,7 +29,7 @@ export const labelsRouters = new Hono<{
     "/",
     zValidator("json", createLabelSchema, handleValidationResult),
     async (c) => {
-      const { name, color } = c.req.valid("json");
+      const { name, color = DEFAULT_LABEL_COLOR } = c.req.valid("json");
 
       const existing = await c.env.DB.prepare(
         "SELECT id FROM labels WHERE name = ?",
