@@ -203,20 +203,10 @@ export const workRecordsRouters = new Hono<{
             ]
           : []),
         c.env.DB.prepare(
-          `UPDATE work_records SET ${[...columns, "updated_at"].map((column) => `${column} = ?`).join(", ")} WHERE id = ?`,
+          `UPDATE work_records SET ${[...columns, "updated_at"].map((column) => `${column} = ?`).join(", ")} WHERE id = ? RETURNING id, title, started_at, ended_at, created_at, updated_at`,
         ).bind(...columns.map((column) => input[column]), Date.now(), id),
       ]);
-      const updateResult = results[results.length - 1];
-
-      if (updateResult.meta.changes === 0) {
-        return workRecordNotFound(c);
-      }
-
-      const updated = await c.env.DB.prepare(
-        "SELECT id, title, started_at, ended_at, created_at, updated_at FROM work_records WHERE id = ?",
-      )
-        .bind(id)
-        .first<WorkRecordRow>();
+      const [updated] = results[results.length - 1].results as WorkRecordRow[];
       if (!updated) {
         return workRecordNotFound(c);
       }
