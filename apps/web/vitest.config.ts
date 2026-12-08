@@ -43,6 +43,7 @@ export default defineConfig({
             "date-fns",
             "lucide-react",
             "radix-ui",
+            "cmdk",
             "clsx",
             "tailwind-merge",
           ],
@@ -58,6 +59,7 @@ export default defineConfig({
         },
       },
       {
+        resolve: { tsconfigPaths: true },
         test: {
           name: "node",
           include: ["src/**/*.test.ts"],

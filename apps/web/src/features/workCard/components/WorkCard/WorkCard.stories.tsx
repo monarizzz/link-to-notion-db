@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useForm, FormProvider } from "react-hook-form";
+import { fn } from "storybook/test";
 
 import WorkCard from "./WorkCard";
 import DoingContent from "../DoingContent/DoingContent";
@@ -9,6 +10,9 @@ const meta: Meta<typeof WorkCard> = {
   component: WorkCard,
   parameters: {
     layout: "fullscreen",
+  },
+  args: {
+    onLabelCreated: fn(async () => undefined),
   },
   decorators: [
     (Story) => {
@@ -81,10 +85,10 @@ export const All: Story = {
         labels={sampleLabels}
       />
       <TimerInputWrapper>
-        <WorkCard labels={sampleLabels} />
+        <WorkCard labels={sampleLabels} onLabelCreated={async () => {}} />
       </TimerInputWrapper>
       <TimerDoingWrapper>
-        <WorkCard labels={sampleLabels} />
+        <WorkCard labels={sampleLabels} onLabelCreated={async () => {}} />
       </TimerDoingWrapper>
     </div>
   ),

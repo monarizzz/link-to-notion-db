@@ -10,7 +10,11 @@ import getWorkRecords from "@/infra/api/getWorkRecords";
 const Home = () => {
   const todayRange = getJstTodayRange();
 
-  const { data: labels, error: labelsErr } = useSWR("labels", getLabels);
+  const {
+    data: labels,
+    error: labelsErr,
+    mutate: mutateLabels,
+  } = useSWR("labels", getLabels);
   const {
     data: workRecords,
     error: workRecordsErr,
@@ -28,6 +32,7 @@ const Home = () => {
       today={workRecords}
       todayRange={todayRange}
       onCreated={() => mutateWorkRecords()}
+      onLabelCreated={() => mutateLabels()}
     />
   );
 };

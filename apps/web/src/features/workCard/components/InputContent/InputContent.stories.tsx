@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { FormProvider, useForm } from "react-hook-form";
+import { fn } from "storybook/test";
 
 import InputContent from "./InputContent";
 
@@ -7,6 +8,9 @@ const meta = {
   component: InputContent,
   parameters: {
     layout: "fullscreen",
+  },
+  args: {
+    onLabelCreated: fn(async () => undefined),
   },
   decorators: [
     (Story) => {

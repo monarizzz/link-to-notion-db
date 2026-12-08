@@ -7,16 +7,17 @@ import InputContent from "../InputContent/InputContent";
 
 type Props = {
   labels: Label[];
+  onLabelCreated: () => Promise<unknown>;
 };
 
-const WorkCard = ({ labels }: Props) => {
+const WorkCard = ({ labels, onLabelCreated }: Props) => {
   const [start] = useWatch({ name: ["start"] });
 
   const renderContent = () => {
     if (start) {
       return <DoingContent labels={labels} />;
     }
-    return <InputContent labels={labels} />;
+    return <InputContent labels={labels} onLabelCreated={onLabelCreated} />;
   };
 
   return (
