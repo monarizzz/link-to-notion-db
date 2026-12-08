@@ -6,9 +6,10 @@ import PlayBtn from "../PlayBtn/PlayBtn";
 
 type Props = {
   labels: Label[];
+  onLabelCreated: () => Promise<unknown>;
 };
 
-const InputContent = ({ labels }: Props) => {
+const InputContent = ({ labels, onLabelCreated }: Props) => {
   return (
     <>
       <div className="rounded-md bg-primary p-2.5">
@@ -23,6 +24,7 @@ const InputContent = ({ labels }: Props) => {
             labels={labels}
             placeholder="作業の種類"
             selectLabel="種類"
+            onLabelCreated={onLabelCreated}
           />
         </div>
       </div>

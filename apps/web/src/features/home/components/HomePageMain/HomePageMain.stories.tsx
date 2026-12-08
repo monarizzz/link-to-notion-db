@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { fn } from "storybook/test";
 
 import HomePageMain from "./HomePageMain";
 
@@ -12,6 +13,9 @@ const meta = {
         pathname: "/",
       },
     },
+  },
+  args: {
+    onLabelCreated: fn(async () => undefined),
   },
 } satisfies Meta<typeof HomePageMain>;
 

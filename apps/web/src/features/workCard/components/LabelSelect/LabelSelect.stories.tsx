@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { FormProvider, useForm } from "react-hook-form";
+import { fn } from "storybook/test";
 
 import LabelSelect from "./LabelSelect";
 
@@ -18,6 +19,9 @@ const meta: Meta<typeof LabelSelect> = {
   decorators: [FormDecorator],
   parameters: {
     layout: "fullscreen",
+  },
+  args: {
+    onLabelCreated: fn(async () => undefined),
   },
 };
 
