@@ -23,6 +23,37 @@ type WorkRecordLabelRow = {
   color: string;
 };
 
+/* 指定したラベル ID がすべて存在するか */
+const labelsExist = async (db: D1Database, labelIds: string[]) => {
+  if (labelIds.length === 0) return true;
+  const { results } = await db
+    .prepare(
+      `SELECT id FROM labels WHERE id IN (${labelIds.map(() => "?").join(", ")})`,
+    )
+    .bind(...labelIds)
+    .all<{ id: string }>();
+  return results.length === labelIds.length;
+};
+
+/* 作業記録の行に紐付いたラベルを付け、日時を ISO 8601 にして返す形にする */
+const toResponse = async (db: D1Database, row: WorkRecordRow) => {
+  const { results: labels } = await db
+    .prepare(
+      "SELECT labels.id, labels.name, labels.color FROM work_record_labels JOIN labels ON labels.id = work_record_labels.label_id WHERE work_record_labels.work_record_id = ? ORDER BY labels.created_at",
+    )
+    .bind(row.id)
+    .all<{ id: string; name: string; color: string }>();
+
+  return {
+    ...row,
+    started_at: new Date(row.started_at).toISOString(),
+    ended_at: new Date(row.ended_at).toISOString(),
+    created_at: new Date(row.created_at).toISOString(),
+    updated_at: new Date(row.updated_at).toISOString(),
+    labels,
+  };
+};
+
 export const workRecordsRouters = new Hono<{
   Bindings: CloudflareBindings;
 }>()
@@ -82,21 +113,14 @@ export const workRecordsRouters = new Hono<{
         );
       }
 
-      if (label_ids.length > 0) {
-        const { results: existingLabels } = await c.env.DB.prepare(
-          `SELECT id FROM labels WHERE id IN (${label_ids.map(() => "?").join(", ")})`,
-        )
-          .bind(...label_ids)
-          .all<{ id: string }>();
-        if (existingLabels.length !== label_ids.length) {
-          return errorResponse(
-            c,
-            422,
-            "LABEL_NOT_FOUND",
-            "入力内容に誤りがあります",
-            { label_ids: ["存在しないラベルが含まれています"] },
-          );
-        }
+      if (!(await labelsExist(c.env.DB, label_ids))) {
+        return errorResponse(
+          c,
+          422,
+          "LABEL_NOT_FOUND",
+          "入力内容に誤りがあります",
+          { label_ids: ["存在しないラベルが含まれています"] },
+        );
       }
 
       const id = crypto.randomUUID();
@@ -113,22 +137,15 @@ export const workRecordsRouters = new Hono<{
         ),
       ]);
 
-      const { results: labels } = await c.env.DB.prepare(
-        "SELECT labels.id, labels.name, labels.color FROM work_record_labels JOIN labels ON labels.id = work_record_labels.label_id WHERE work_record_labels.work_record_id = ? ORDER BY labels.created_at",
-      )
-        .bind(id)
-        .all();
-
       return c.json(
-        {
+        await toResponse(c.env.DB, {
           id,
           title,
-          started_at: new Date(started_at).toISOString(),
-          ended_at: new Date(ended_at).toISOString(),
-          created_at: new Date(now).toISOString(),
-          updated_at: new Date(now).toISOString(),
-          labels,
-        },
+          started_at,
+          ended_at,
+          created_at: now,
+          updated_at: now,
+        }),
         201,
       );
     },
