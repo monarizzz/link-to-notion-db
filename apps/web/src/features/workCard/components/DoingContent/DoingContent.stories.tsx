@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { FormProvider, useForm } from "react-hook-form";
+import { fn } from "storybook/test";
 
 import DoingContent from "./DoingContent";
 
@@ -7,6 +8,9 @@ const meta = {
   component: DoingContent,
   parameters: {
     layout: "fullscreen",
+  },
+  args: {
+    onStop: fn(),
   },
   decorators: [
     (Story) => {

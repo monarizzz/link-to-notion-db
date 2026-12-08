@@ -11,6 +11,7 @@ const meta = {
   },
   args: {
     onLabelCreated: fn(async () => undefined),
+    onStart: fn(),
   },
   decorators: [
     (Story) => {
