@@ -22,7 +22,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/* 1:00 の線（y = 56px）の近くのラベルを隠す */
+/** 1:00 の線（y = 56px）の近くのラベルを隠す */
 export const HiddenNearY: Story = {
   args: { hiddenNearY: 45 },
 };

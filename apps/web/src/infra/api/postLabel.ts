@@ -1,7 +1,7 @@
 import { apiClient } from "@/infra/client";
 import type { CreateLabelInput } from "@/infra/client";
 
-/* 同名のラベルが既にあるときは例外にせず conflict を返す。呼び出し側で既存のラベルを選ぶため */
+/** 同名のラベルが既にあるときは例外にせず conflict を返す。呼び出し側で既存のラベルを選ぶため */
 const postLabel = async (input: CreateLabelInput) => {
   const response = await apiClient().api.labels.$post({ json: input });
 

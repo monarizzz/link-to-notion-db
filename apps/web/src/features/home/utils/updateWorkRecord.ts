@@ -1,7 +1,7 @@
 import patchWorkRecord from "@/infra/api/patchWorkRecord";
 import type { DataForm } from "@/libs/zod/workRecordSchema";
 
-/* 記録フォームの値で、既存の作業記録を上書きする */
+/** 記録フォームの値で、既存の作業記録を上書きする */
 export const updateWorkRecord = (id: string, data: DataForm) =>
   patchWorkRecord(id, {
     title: data.title ?? null,

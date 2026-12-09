@@ -19,11 +19,11 @@ type Props = {
   labels: Label[];
   records: WorkRecord[];
   range: { from: number; to: number };
-  /* 作成・更新・削除に成功したあとに呼ぶ。一覧の再取得に使う */
+  /** 作成・更新・削除に成功したあとに呼ぶ。一覧の再取得に使う */
   onWorkRecordsChanged: () => void;
 };
 
-/* カレンダーで選んだ時間帯を記録モーダルから登録し、既存の記録はクリックで編集・削除する */
+/** カレンダーで選んだ時間帯を記録モーダルから登録し、既存の記録はクリックで編集・削除する */
 const CalendarSection = ({
   labels,
   records,

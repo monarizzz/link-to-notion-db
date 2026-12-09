@@ -3,14 +3,14 @@ import { formatTime } from "@/commons/calendar/utils/formatTime";
 import { toY } from "@/commons/calendar/utils/toY";
 
 type Props = {
-  /* 選んでいる時間帯（エポックミリ秒） */
+  /** 選んでいる時間帯（エポックミリ秒） */
   start: number;
   end: number;
   from: number;
   hourHeight: number;
 };
 
-/* ホバー・ドラッグで選んでいる時間帯 */
+/** ホバー・ドラッグで選んでいる時間帯 */
 const SelectionBlock = ({ start, end, from, hourHeight }: Props) => {
   const top = toY(start, from, hourHeight);
   return (

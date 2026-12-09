@@ -55,7 +55,7 @@ export const Default: Story = {
   },
 };
 
-/* 既存の記録を編集するときは削除ボタンを出す */
+/** 既存の記録を編集するときは削除ボタンを出す */
 export const Editing: Story = {
   args: { ...Default.args, onDelete: fn() },
 };

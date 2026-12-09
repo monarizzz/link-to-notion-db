@@ -10,7 +10,7 @@ type Props = {
   labels: Label[];
   placeholder: string;
   selectLabel: string;
-  /* ラベルを追加したあとに呼ぶ。一覧の再取得に使う */
+  /** ラベルを追加したあとに呼ぶ。一覧の再取得に使う */
   onLabelsChanged: () => Promise<unknown>;
 };
 

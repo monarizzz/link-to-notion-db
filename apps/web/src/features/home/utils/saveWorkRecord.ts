@@ -1,7 +1,7 @@
 import postWorkRecord from "@/infra/api/postWorkRecord";
 import type { DataForm } from "@/libs/zod/workRecordSchema";
 
-/* 記録フォームの値を作業記録として保存する */
+/** 記録フォームの値を作業記録として保存する */
 export const saveWorkRecord = (data: DataForm) =>
   postWorkRecord({
     title: data.title,
