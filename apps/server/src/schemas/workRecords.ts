@@ -22,27 +22,42 @@ const dateTime = (fieldName: string) =>
       ).getTime(),
     );
 
+const title = z
+  .string({ error: "タイトルは文字列で指定してください" })
+  .nullable()
+  .transform((value) => value || null);
+
+const labelIds = z
+  .array(z.string({ error: "ラベル ID は文字列で指定してください" }), {
+    error: "ラベル ID は配列で指定してください",
+  })
+  .nullable()
+  .transform((value) => [...new Set(value ?? [])]);
+
+const bodyError = (issue: { code: string }) =>
+  issue.code === "unrecognized_keys"
+    ? "この項目は指定できません"
+    : "リクエストボディはオブジェクトで指定してください";
+
 export const createWorkRecordSchema = z.strictObject(
   {
-    title: z
-      .string({ error: "タイトルは文字列で指定してください" })
-      .nullish()
-      .transform((value) => value || null),
+    title: title.optional().transform((value) => value ?? null),
     started_at: dateTime("開始日時"),
     ended_at: dateTime("終了日時"),
-    label_ids: z
-      .array(z.string({ error: "ラベル ID は文字列で指定してください" }), {
-        error: "ラベル ID は配列で指定してください",
-      })
-      .nullish()
-      .transform((value) => [...new Set(value ?? [])]),
+    label_ids: labelIds.optional().transform((value) => value ?? []),
   },
+  { error: bodyError },
+);
+
+/* 省略した項目は変更しない。title は null・空文字、label_ids は null・[] で空にする */
+export const updateWorkRecordSchema = z.strictObject(
   {
-    error: (issue) =>
-      issue.code === "unrecognized_keys"
-        ? "この項目は指定できません"
-        : "リクエストボディはオブジェクトで指定してください",
+    title: title.optional(),
+    started_at: dateTime("開始日時").optional(),
+    ended_at: dateTime("終了日時").optional(),
+    label_ids: labelIds.optional(),
   },
+  { error: bodyError },
 );
 
 /* 範囲の端（エポックミリ秒）を数値にする */
@@ -68,3 +83,4 @@ export const workRecordsRangeQuerySchema = z.object({
 });
 
 export type CreateWorkRecordInput = z.infer<typeof createWorkRecordSchema>;
+export type UpdateWorkRecordInput = z.infer<typeof updateWorkRecordSchema>;

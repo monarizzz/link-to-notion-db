@@ -11,10 +11,12 @@ type Props = {
   /* 表示する範囲（エポックミリ秒）。はみ出す部分は切って描く */
   range: { from: number; to: number };
   hourHeight: number;
+  /* 渡すと、クリックで記録を受け取れる。渡さなければ表示だけにし、下の時間帯の選択に操作を通す */
+  onClick?: (record: WorkRecord) => void;
 };
 
-/* 作業記録 1 件を、開始から終了の長さで描く。表示だけなので、下の時間帯の選択に操作を通す */
-const RecordBlock = ({ record, range, hourHeight }: Props) => {
+/* 作業記録 1 件を、開始から終了の長さで描く */
+const RecordBlock = ({ record, range, hourHeight, onClick }: Props) => {
   const start = Math.max(Date.parse(record.started_at), range.from);
   const end = Math.min(Date.parse(record.ended_at), range.to);
   if (start >= end) return null;
@@ -27,9 +29,15 @@ const RecordBlock = ({ record, range, hourHeight }: Props) => {
   const stacked = height >= STACK_MIN_HEIGHT;
   const color = record.labels[0]?.color;
 
+  const Root = onClick ? "button" : "div";
+
   return (
-    <div
-      className="pointer-events-none absolute right-4 left-22 flex overflow-hidden rounded-lg bg-[#323e4bcc]"
+    <Root
+      {...(onClick && {
+        type: "button" as const,
+        onClick: () => onClick(record),
+      })}
+      className={`absolute right-4 left-22 flex overflow-hidden rounded-lg bg-[#323e4bcc] text-left ${onClick ? "cursor-pointer" : "pointer-events-none"}`}
       style={{ top, height }}
     >
       {color && (
@@ -47,7 +55,7 @@ const RecordBlock = ({ record, range, hourHeight }: Props) => {
           </span>
         )}
       </div>
-    </div>
+    </Root>
   );
 };
 

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { fn } from "storybook/test";
+import { expect, fireEvent, fn, within } from "storybook/test";
 
 import CalendarSection from "./CalendarSection";
 
@@ -36,7 +36,7 @@ const meta = {
       },
     ],
     range: { from, to: from + 24 * 60 * 60 * 1000 },
-    onCreated: fn(),
+    onSaved: fn(),
   },
 } satisfies Meta<typeof CalendarSection>;
 
@@ -45,3 +45,18 @@ type Story = StoryObj<typeof meta>;
 
 /* ドラッグすると、選んだ時間帯を入れた記録モーダルが開く */
 export const Default: Story = {};
+
+/* 作業記録をクリックすると、その記録の値を入れたモーダルが削除ボタンつきで開く */
+export const EditRecord: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await fireEvent.click(await canvas.findByRole("button", { name: /朝会/ }));
+
+    await expect(await canvas.findByDisplayValue("朝会")).toBeInTheDocument();
+    await expect(canvas.getByText("0時間30分")).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("button", { name: "削除" }),
+    ).toBeInTheDocument();
+  },
+};

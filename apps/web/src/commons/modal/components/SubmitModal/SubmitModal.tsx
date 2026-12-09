@@ -4,6 +4,7 @@ import dayjs from "dayjs";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import CommonSeparator from "@/commons/layout/components/CommonSeparator/CommonSeparator";
+import DeleteButton from "@/commons/modal/components/DeleteButton/DeleteButton";
 import ModalContents from "@/commons/modal/components/ModalContents/ModalContents";
 import type { Label } from "@/infra/client";
 import { Input } from "@/libs/shadcn/ui/input";
@@ -15,9 +16,11 @@ type Props = {
   isOpenModal: boolean;
   /* 「閉じる」を押したときに呼ぶ */
   onClose: () => void;
+  /* 渡すと削除ボタンを出す。既存の記録を編集するときに使う */
+  onDelete?: () => void;
 };
 
-const SubmitModal = ({ labels, isOpenModal, onClose }: Props) => {
+const SubmitModal = ({ labels, isOpenModal, onClose, onDelete }: Props) => {
   const [start, end] = useWatch({
     name: ["start", "end"],
   });
@@ -35,9 +38,12 @@ const SubmitModal = ({ labels, isOpenModal, onClose }: Props) => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="w-125 overflow-hidden rounded-4xl bg-background">
             <div className="flex flex-col gap-2.5 p-6">
-              <span className="text-[11px] font-semibold text-primary-foreground">
-                作業時間
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-primary-foreground">
+                  作業時間
+                </span>
+                {onDelete && <DeleteButton onDelete={onDelete} />}
+              </div>
               <span className="text-[32px] font-bold text-foreground">
                 {total}
               </span>
@@ -60,6 +66,11 @@ const SubmitModal = ({ labels, isOpenModal, onClose }: Props) => {
               {errors.root?.save?.message && (
                 <p role="alert" className="text-[12px] text-[#E05252]">
                   {errors.root.save.message}
+                </p>
+              )}
+              {errors.root?.delete?.message && (
+                <p role="alert" className="text-[12px] text-[#E05252]">
+                  {errors.root.delete.message}
                 </p>
               )}
             </div>
