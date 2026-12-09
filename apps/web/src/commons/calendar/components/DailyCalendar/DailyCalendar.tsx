@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  HOURS_PER_DAY,
   MINUTE_MS,
   PADDING_TOP,
   SNAP_MINUTES,
@@ -41,7 +42,6 @@ const DailyCalendar = ({
   onRecordClick,
 }: Props) => {
   const now = useNow();
-  const hours = Math.round((range.to - range.from) / (60 * MINUTE_MS));
   const showNow = range.from <= now && now < range.to;
   const { ref, hourHeight } = useHourHeight();
 
@@ -51,7 +51,7 @@ const DailyCalendar = ({
     start: slotToTime(start),
     end: slotToTime(end),
   });
-  const handlers = useSlotSelection((hours * 60) / SNAP_MINUTES, {
+  const handlers = useSlotSelection((HOURS_PER_DAY * 60) / SNAP_MINUTES, {
     onSelectChange: (slots) => onSelectChange?.(slots && toTime(slots)),
     onSelectEnd: (slots) => onSelectEnd?.(toTime(slots)),
   });
@@ -67,14 +67,14 @@ const DailyCalendar = ({
       {hourHeight !== null && (
         <>
           <TimeGrid
-            hours={hours}
+            hours={HOURS_PER_DAY}
             hourHeight={hourHeight}
             hiddenNearY={showNow ? toY(now, range.from, hourHeight) : undefined}
           />
           {onSelectEnd && (
             <div
               className="absolute right-0 left-17.5 cursor-pointer select-none"
-              style={{ top: PADDING_TOP, height: hours * hourHeight }}
+              style={{ top: PADDING_TOP, height: HOURS_PER_DAY * hourHeight }}
               {...handlers}
             />
           )}
