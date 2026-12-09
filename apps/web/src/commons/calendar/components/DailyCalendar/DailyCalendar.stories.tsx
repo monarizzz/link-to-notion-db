@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fireEvent, fn, waitFor, within } from "storybook/test";
+import { expect, fireEvent, fn, spyOn, waitFor, within } from "storybook/test";
 
 import DailyCalendar from "./DailyCalendar";
 
 /** 2026-11-28 0:00 (JST) */
 const from = Date.parse("2026-11-28T00:00:00+09:00");
-const range = { from, to: from + 24 * 60 * 60 * 1000 };
+const DAY_MS = 24 * 60 * 60 * 1000;
+const range = { from, to: from + DAY_MS };
 
 const record = (
   id: string,
@@ -28,9 +29,11 @@ const meta = {
   parameters: {
     layout: "fullscreen",
   },
+  beforeEach: () => {
+    spyOn(Date, "now").mockReturnValue(Date.parse("2026-11-28T19:48:00+09:00"));
+  },
   args: {
     range,
-    now: Date.parse("2026-11-28T19:48:00+09:00"),
     records: [
       record("1", "履修登録", "09:00", "10:00", "#5A9EEF"),
       record("2", "UIデザインの修正", "10:30", "11:30"),
@@ -65,8 +68,12 @@ export const AcrossMidnight: Story = {
   },
 };
 
+/** 現在時刻が表示する日の外にあると、現在時刻のラベルを出さない */
 export const OtherDay: Story = {
-  args: { now: Date.parse("2026-11-29T10:00:00+09:00") },
+  args: {
+    range: { from: range.from - DAY_MS, to: range.from },
+    records: [],
+  },
 };
 
 /** ドラッグ（タッチはタップ）で時間帯を選べる */
