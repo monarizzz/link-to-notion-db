@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fireEvent, fn, within } from "storybook/test";
+import { expect, fireEvent, fn, waitFor, within } from "storybook/test";
 
 import CalendarSection from "./CalendarSection";
 
@@ -43,8 +43,39 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** ドラッグすると、選んだ時間帯を入れた記録モーダルが開く */
 export const Default: Story = {};
+
+/** ドラッグ中は選んでいる時間帯を示し、離すとその時間帯を示したまま記録モーダルが開く */
+export const SelectSlot: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const area = await waitFor(() => {
+      const element =
+        canvasElement.querySelector<HTMLElement>(".cursor-pointer");
+      if (!element) throw new Error("選択できる範囲がありません");
+      return element;
+    });
+    const { top, height } = area.getBoundingClientRect();
+    /* 1 時間あたりの高さ（px）。画面の高さで変わる */
+    const h = height / 24;
+    const pointer = { button: 0, pointerId: 1, pointerType: "mouse" };
+
+    /* 7:00 の枠から 9:30 の枠までドラッグすると 7:00 - 9:45 */
+    await fireEvent.pointerDown(area, {
+      ...pointer,
+      clientY: top + 7 * h + 2,
+    });
+    await fireEvent.pointerMove(area, { ...pointer, clientY: top + 9.6 * h });
+    await expect(canvas.getByText("07:00 - 09:45")).toBeInTheDocument();
+    await expect(canvas.queryByText("2時間45分")).toBeNull();
+
+    await fireEvent.pointerUp(area, { ...pointer, clientY: top + 9.6 * h });
+    await fireEvent.pointerLeave(area, pointer);
+
+    await expect(await canvas.findByText("2時間45分")).toBeInTheDocument();
+    await expect(canvas.getByText("07:00 - 09:45")).toBeInTheDocument();
+  },
+};
 
 /** 作業記録をクリックすると、その記録の値を入れたモーダルが削除ボタンつきで開く */
 export const EditRecord: Story = {

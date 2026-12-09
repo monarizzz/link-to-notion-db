@@ -8,7 +8,10 @@ import {
 import { toY } from "@/commons/calendar/utils/toY";
 import { useHourHeight } from "@/commons/calendar/utils/useHourHeight";
 import { useNow } from "@/commons/calendar/utils/useNow";
-import { useSlotSelection } from "@/commons/calendar/utils/useSlotSelection";
+import {
+  type SlotRange,
+  useSlotSelection,
+} from "@/commons/calendar/utils/useSlotSelection";
 import type { WorkRecord } from "@/infra/client";
 
 import NowLabel from "../NowLabel/NowLabel";
@@ -19,10 +22,12 @@ import TimeGrid from "../TimeGrid/TimeGrid";
 type Props = {
   records: WorkRecord[];
   range: { from: number; to: number };
-  /** ドラッグで選択した時間 */
-  onSelect?: (selected: { start: number; end: number }) => void;
-  /** 選んだあとも示しておく時間帯（エポックミリ秒）。登録モーダルを開いている間に使う */
-  pending?: { start: number; end: number } | null;
+  /** 示す時間帯（エポックミリ秒）。null なら示さない */
+  selected?: { start: number; end: number } | null;
+  /** ホバー・ドラッグで選んでいる時間帯。選んでいなければ null */
+  onSelectChange?: (selected: { start: number; end: number } | null) => void;
+  /** ドラッグ（タッチはタップ）で選び終わった時間帯 */
+  onSelectEnd?: (selected: { start: number; end: number }) => void;
   /** 渡すと、作業記録のクリックでその記録を受け取れる */
   onRecordClick?: (record: WorkRecord) => void;
 };
@@ -30,8 +35,9 @@ type Props = {
 const DailyCalendar = ({
   records,
   range,
-  onSelect,
-  pending,
+  selected,
+  onSelectChange,
+  onSelectEnd,
   onRecordClick,
 }: Props) => {
   const now = useNow();
@@ -41,16 +47,19 @@ const DailyCalendar = ({
 
   const slotToTime = (slot: number) =>
     range.from + slot * SNAP_MINUTES * MINUTE_MS;
-  const { selected, handlers } = useSlotSelection(
-    (hours * 60) / SNAP_MINUTES,
-    ({ start, end }) =>
-      onSelect?.({ start: slotToTime(start), end: slotToTime(end) }),
-  );
+  const toTime = ({ start, end }: SlotRange) => ({
+    start: slotToTime(start),
+    end: slotToTime(end),
+  });
+  const handlers = useSlotSelection((hours * 60) / SNAP_MINUTES, {
+    onSelectChange: (slots) => onSelectChange?.(slots && toTime(slots)),
+    onSelectEnd: (slots) => onSelectEnd?.(toTime(slots)),
+  });
 
   /* 表示する日の中に切る。重ならなければ示さない */
-  const shownPending = pending && {
-    start: Math.max(pending.start, range.from),
-    end: Math.min(pending.end, range.to),
+  const shown = selected && {
+    start: Math.max(selected.start, range.from),
+    end: Math.min(selected.end, range.to),
   };
 
   return (
@@ -62,7 +71,7 @@ const DailyCalendar = ({
             hourHeight={hourHeight}
             hiddenNearY={showNow ? toY(now, range.from, hourHeight) : undefined}
           />
-          {onSelect && (
+          {onSelectEnd && (
             <div
               className="absolute right-0 left-17.5 cursor-pointer select-none"
               style={{ top: PADDING_TOP, height: hours * hourHeight }}
@@ -78,24 +87,14 @@ const DailyCalendar = ({
               onClick={onRecordClick}
             />
           ))}
-          {shownPending
-            ? shownPending.start < shownPending.end && (
-                <SelectionBlock
-                  start={shownPending.start}
-                  end={shownPending.end}
-                  from={range.from}
-                  hourHeight={hourHeight}
-                />
-              )
-            : onSelect &&
-              selected && (
-                <SelectionBlock
-                  start={slotToTime(selected.start)}
-                  end={slotToTime(selected.end)}
-                  from={range.from}
-                  hourHeight={hourHeight}
-                />
-              )}
+          {shown && shown.start < shown.end && (
+            <SelectionBlock
+              start={shown.start}
+              end={shown.end}
+              from={range.from}
+              hourHeight={hourHeight}
+            />
+          )}
           {showNow && (
             <NowLabel now={now} from={range.from} hourHeight={hourHeight} />
           )}

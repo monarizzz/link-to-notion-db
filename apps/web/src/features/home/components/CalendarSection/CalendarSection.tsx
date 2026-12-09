@@ -44,12 +44,19 @@ const CalendarSection = ({
     name: ["start", "end"],
   });
 
-  const pending =
-    isOpenModal && Date.parse(start) < Date.parse(end)
+  /* ホバー・ドラッグで選んでいる時間帯 */
+  const [dragging, setDragging] = useState<{
+    start: number;
+    end: number;
+  } | null>(null);
+
+  const inForm =
+    Date.parse(start) < Date.parse(end)
       ? { start: Date.parse(start), end: Date.parse(end) }
       : null;
+  const selected = isOpenModal ? inForm : dragging;
 
-  const onSelect = ({ start, end }: { start: number; end: number }) => {
+  const onSelectEnd = ({ start, end }: { start: number; end: number }) => {
     methods.reset({
       start: dayjs(start).format(DATETIME_FORMAT),
       end: dayjs(end).format(DATETIME_FORMAT),
@@ -107,8 +114,9 @@ const CalendarSection = ({
       <DailyCalendar
         records={records}
         range={range}
-        onSelect={onSelect}
-        pending={pending}
+        selected={selected}
+        onSelectChange={setDragging}
+        onSelectEnd={onSelectEnd}
         onRecordClick={onRecordClick}
       />
       <FormProvider {...methods}>

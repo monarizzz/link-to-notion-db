@@ -78,7 +78,7 @@ export const OtherDay: Story = {
 
 /** ドラッグ（タッチはタップ）で時間帯を選べる */
 export const Selectable: Story = {
-  args: { onSelect: fn() },
+  args: { onSelectChange: fn(), onSelectEnd: fn() },
   play: async ({ args, canvasElement }) => {
     const area = await waitFor(() => {
       const element =
@@ -109,8 +109,13 @@ export const Selectable: Story = {
       clientY: top + 7 * h + 2,
     });
     await fireEvent.pointerMove(area, { ...pointer, clientY: top + 9.6 * h });
+    /* ドラッグ中も選んでいる時間帯を受け取れる */
+    await expect(args.onSelectChange).toHaveBeenLastCalledWith({
+      start: hour(7),
+      end: hour(9.75),
+    });
     await fireEvent.pointerUp(area, { ...pointer, clientY: top + 9.6 * h });
-    await expect(args.onSelect).toHaveBeenLastCalledWith({
+    await expect(args.onSelectEnd).toHaveBeenLastCalledWith({
       start: hour(7),
       end: hour(9.75),
     });
@@ -121,7 +126,7 @@ export const Selectable: Story = {
       clientY: top + 3 * h + 2,
     });
     await fireEvent.pointerUp(area, { ...pointer, clientY: top + 2 * h + 2 });
-    await expect(args.onSelect).toHaveBeenLastCalledWith({
+    await expect(args.onSelectEnd).toHaveBeenLastCalledWith({
       start: hour(2),
       end: hour(3.25),
     });
@@ -130,7 +135,7 @@ export const Selectable: Story = {
     const touch = { ...pointer, pointerId: 2, pointerType: "touch" };
     await fireEvent.pointerDown(area, { ...touch, clientY: top + 12 * h + 2 });
     await fireEvent.pointerUp(area, { ...touch, clientY: top + 12 * h + 4 });
-    await expect(args.onSelect).toHaveBeenLastCalledWith({
+    await expect(args.onSelectEnd).toHaveBeenLastCalledWith({
       start: hour(12),
       end: hour(12.25),
     });
@@ -138,13 +143,13 @@ export const Selectable: Story = {
     /* 指が動いたらスクロールとみなして選ばない */
     await fireEvent.pointerDown(area, { ...touch, clientY: top + 14 * h });
     await fireEvent.pointerUp(area, { ...touch, clientY: top + 15 * h });
-    await expect(args.onSelect).toHaveBeenCalledTimes(3);
+    await expect(args.onSelectEnd).toHaveBeenCalledTimes(3);
   },
 };
 
 /** 作業記録をクリックすると、その記録を受け取れる。記録の上では時間帯の選択は始まらない */
 export const RecordClickable: Story = {
-  args: { onSelect: fn(), onRecordClick: fn() },
+  args: { onSelectEnd: fn(), onRecordClick: fn() },
   play: async ({ args, canvasElement }) => {
     const block = await within(canvasElement).findByRole("button", {
       name: /履修登録/,
@@ -155,14 +160,14 @@ export const RecordClickable: Story = {
     await expect(args.onRecordClick).toHaveBeenCalledWith(
       expect.objectContaining({ id: "1" }),
     );
-    await expect(args.onSelect).not.toHaveBeenCalled();
+    await expect(args.onSelectEnd).not.toHaveBeenCalled();
   },
 };
 
-/** 登録モーダルを開いている間は、選んだ時間帯を示したままにする */
-export const Pending: Story = {
+/** 渡した時間帯を示す */
+export const Selected: Story = {
   args: {
-    pending: {
+    selected: {
       start: Date.parse("2026-11-28T11:00:00+09:00"),
       end: Date.parse("2026-11-28T12:45:00+09:00"),
     },
@@ -170,9 +175,9 @@ export const Pending: Story = {
 };
 
 /** 選んだ時間帯が表示する日と重ならなければ示さない */
-export const PendingOutOfRange: Story = {
+export const SelectedOutOfRange: Story = {
   args: {
-    pending: {
+    selected: {
       start: Date.parse("2026-11-27T11:00:00+09:00"),
       end: Date.parse("2026-11-27T12:45:00+09:00"),
     },
