@@ -46,7 +46,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 /** ドラッグ中は選んでいる時間帯を示し、離すとその時間帯を示したまま記録モーダルが開く */
-export const SelectSlot: Story = {
+export const CreateRecord: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const area = await waitFor(() => {

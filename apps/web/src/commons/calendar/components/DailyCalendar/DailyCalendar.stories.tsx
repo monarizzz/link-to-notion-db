@@ -157,9 +157,9 @@ export const RecordClickable: Story = {
 };
 
 /** 渡した時間帯を示す */
-export const Selected: Story = {
+export const Highlight: Story = {
   args: {
-    selected: {
+    highlight: {
       start: Date.parse("2026-11-28T11:00:00+09:00"),
       end: Date.parse("2026-11-28T12:45:00+09:00"),
     },
@@ -167,9 +167,9 @@ export const Selected: Story = {
 };
 
 /** 選んだ時間帯が表示する日と重ならなければ示さない */
-export const SelectedOutOfRange: Story = {
+export const HighlightOutOfRange: Story = {
   args: {
-    selected: {
+    highlight: {
       start: Date.parse("2026-11-27T11:00:00+09:00"),
       end: Date.parse("2026-11-27T12:45:00+09:00"),
     },

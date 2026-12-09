@@ -24,10 +24,10 @@ type Props = {
   records: WorkRecord[];
   range: { from: number; to: number };
   /** 示す時間帯（エポックミリ秒）。null なら示さない */
-  selected?: { start: number; end: number } | null;
-  /** ホバー・ドラッグで選んでいる時間帯。選んでいなければ null */
+  highlight?: { start: number; end: number } | null;
+  /** ドラッグで選んでいる時間帯 */
   onSelectChange?: (selected: { start: number; end: number } | null) => void;
-  /** ドラッグ（タッチはタップ）で選び終わった時間帯 */
+  /** ドラッグで選び終わった時間帯 */
   onSelectEnd?: (selected: { start: number; end: number }) => void;
   /** 渡すと、作業記録のクリックでその記録を受け取れる */
   onRecordClick?: (record: WorkRecord) => void;
@@ -36,7 +36,7 @@ type Props = {
 const DailyCalendar = ({
   records,
   range,
-  selected,
+  highlight,
   onSelectChange,
   onSelectEnd,
   onRecordClick,
@@ -44,11 +44,15 @@ const DailyCalendar = ({
   const now = useNow();
   const { ref, hourHeight } = useHourHeight();
 
+  /**
+   * スロット番号を時刻に直す
+   * スロットは縦軸を 0:00 から SNAP_MINUTES ごとに区切った 1 マス（0:00〜0:15 が 0）
+   */
   const slotToTime = (slot: number) =>
     range.from + slot * SNAP_MINUTES * MINUTE_MS;
-  const toTime = ({ start, end }: SlotRange) => ({
-    start: slotToTime(start),
-    end: slotToTime(end),
+  const toTime = (slots: SlotRange) => ({
+    start: slotToTime(slots.start),
+    end: slotToTime(slots.end),
   });
   const handlers = useSlotSelection((HOURS_PER_DAY * 60) / SNAP_MINUTES, {
     onSelectChange: (slots) => onSelectChange?.(slots && toTime(slots)),
@@ -56,9 +60,9 @@ const DailyCalendar = ({
   });
 
   /* 表示する日の中に切る。重ならなければ示さない */
-  const shown = selected && {
-    start: Math.max(selected.start, range.from),
-    end: Math.min(selected.end, range.to),
+  const shown = highlight && {
+    start: Math.max(highlight.start, range.from),
+    end: Math.min(highlight.end, range.to),
   };
 
   return (
