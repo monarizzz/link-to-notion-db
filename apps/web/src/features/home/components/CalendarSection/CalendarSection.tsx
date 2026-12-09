@@ -25,7 +25,6 @@ type Props = {
 
 /* カレンダーで選んだ時間帯を記録モーダルから登録し、既存の記録はクリックで編集・削除する */
 const CalendarSection = ({ labels, records, range, onSaved }: Props) => {
-  /* タイマーの入力と混ざらないよう、フォームを分ける */
   const methods = useForm<DataForm>({
     resolver: zodResolver(formSchema),
     mode: "onChange",
@@ -34,11 +33,12 @@ const CalendarSection = ({ labels, records, range, onSaved }: Props) => {
   /* 編集中の作業記録の ID。新規登録のときは null */
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  /* モーダルで開始・終了を直しても追従するよう、フォームの値から示す */
+  /* モーダルで開始・終了を直しても追従するよう、フォームの値で範囲を表示する */
   const [start, end] = useWatch({
     control: methods.control,
     name: ["start", "end"],
   });
+
   const pending =
     isOpenModal && Date.parse(start) < Date.parse(end)
       ? { start: Date.parse(start), end: Date.parse(end) }
