@@ -10,7 +10,7 @@ const meta = {
     layout: "fullscreen",
   },
   args: {
-    onLabelCreated: fn(async () => undefined),
+    onLabelsChanged: fn(async () => undefined),
     onStart: fn(),
   },
   decorators: [

@@ -20,11 +20,11 @@ type Props = {
   records: WorkRecord[];
   range: { from: number; to: number };
   /* 作成・更新・削除に成功したあとに呼ぶ。一覧の再取得に使う */
-  onSaved: () => void;
+  onWorkRecordsChanged: () => void;
 };
 
 /* カレンダーで選んだ時間帯を記録モーダルから登録し、既存の記録はクリックで編集・削除する */
-const CalendarSection = ({ labels, records, range, onSaved }: Props) => {
+const CalendarSection = ({ labels, records, range, onWorkRecordsChanged }: Props) => {
   const methods = useForm<DataForm>({
     resolver: zodResolver(formSchema),
     mode: "onChange",
@@ -78,7 +78,7 @@ const CalendarSection = ({ labels, records, range, onSaved }: Props) => {
     }
 
     setIsOpenModal(false);
-    onSaved();
+    onWorkRecordsChanged();
   };
 
   const onDelete = async () => {
@@ -94,7 +94,7 @@ const CalendarSection = ({ labels, records, range, onSaved }: Props) => {
     }
 
     setIsOpenModal(false);
-    onSaved();
+    onWorkRecordsChanged();
   };
 
   return (

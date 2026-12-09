@@ -28,7 +28,7 @@ const meta = {
       { id: "3", name: "勉強", color: "#5BB98C" },
       { id: "4", name: "健康", color: "#D9534F" },
     ],
-    onLabelCreated: fn(async () => undefined),
+    onLabelsChanged: fn(async () => undefined),
   },
   decorators: [withForm({ start: null, end: null })],
 } satisfies Meta<typeof WorkCard>;

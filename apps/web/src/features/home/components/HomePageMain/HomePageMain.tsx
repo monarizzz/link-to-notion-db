@@ -17,18 +17,18 @@ type Props = {
   labels: Label[];
   today: WorkRecord[];
   todayRange: { from: number; to: number };
-  /* 作成に成功したあとに呼ぶ。一覧の再取得に使う */
-  onCreated: () => void;
+  /* 作業記録の作成・編集・削除のあとに呼ぶ。一覧の再取得に使う */
+  onWorkRecordsChanged: () => void;
   /* ラベルを追加したあとに呼ぶ。ラベル一覧の再取得に使う */
-  onLabelCreated: () => Promise<unknown>;
+  onLabelsChanged: () => Promise<unknown>;
 };
 
 const HomePageMain = ({
   labels,
   today,
   todayRange,
-  onCreated,
-  onLabelCreated,
+  onWorkRecordsChanged,
+  onLabelsChanged,
 }: Props) => {
   const methods = useForm<DataForm>({
     resolver: zodResolver(formSchema),
@@ -47,7 +47,7 @@ const HomePageMain = ({
     }
 
     methods.reset();
-    onCreated();
+    onWorkRecordsChanged();
   };
 
   return (
@@ -63,7 +63,7 @@ const HomePageMain = ({
               format="YYYY.MM.DD"
             />
             <div className="flex w-full justify-center px-4 py-10 md:p-10">
-              <WorkCard labels={labels} onLabelCreated={onLabelCreated} />
+              <WorkCard labels={labels} onLabelsChanged={onLabelsChanged} />
             </div>
           </div>
         </form>
@@ -77,7 +77,7 @@ const HomePageMain = ({
             labels={labels}
             records={today}
             range={todayRange}
-            onSaved={onCreated}
+            onWorkRecordsChanged={onWorkRecordsChanged}
           />
         </div>
       </div>

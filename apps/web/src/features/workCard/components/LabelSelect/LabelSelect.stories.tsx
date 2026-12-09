@@ -21,7 +21,7 @@ const meta: Meta<typeof LabelSelect> = {
     layout: "fullscreen",
   },
   args: {
-    onLabelCreated: fn(async () => undefined),
+    onLabelsChanged: fn(async () => undefined),
   },
 };
 

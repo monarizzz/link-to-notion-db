@@ -6,11 +6,11 @@ import LabelSelect from "../LabelSelect/LabelSelect";
 
 type Props = {
   labels: Label[];
-  onLabelCreated: () => Promise<unknown>;
+  onLabelsChanged: () => Promise<unknown>;
   onStart: () => void;
 };
 
-const InputContent = ({ labels, onLabelCreated, onStart }: Props) => {
+const InputContent = ({ labels, onLabelsChanged, onStart }: Props) => {
   return (
     <>
       <div className="rounded-md bg-primary p-2.5">
@@ -24,7 +24,7 @@ const InputContent = ({ labels, onLabelCreated, onStart }: Props) => {
           labels={labels}
           placeholder="作業の種類"
           selectLabel="種類"
-          onLabelCreated={onLabelCreated}
+          onLabelsChanged={onLabelsChanged}
         />
       </div>
       <button
