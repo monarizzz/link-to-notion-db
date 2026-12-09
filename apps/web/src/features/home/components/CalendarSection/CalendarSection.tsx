@@ -24,7 +24,12 @@ type Props = {
 };
 
 /* カレンダーで選んだ時間帯を記録モーダルから登録し、既存の記録はクリックで編集・削除する */
-const CalendarSection = ({ labels, records, range, onWorkRecordsChanged }: Props) => {
+const CalendarSection = ({
+  labels,
+  records,
+  range,
+  onWorkRecordsChanged,
+}: Props) => {
   const methods = useForm<DataForm>({
     resolver: zodResolver(formSchema),
     mode: "onChange",
