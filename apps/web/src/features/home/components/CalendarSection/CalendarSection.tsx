@@ -84,7 +84,7 @@ const CalendarSection = ({
     } catch (error) {
       console.error(error);
       methods.setError("root.save", {
-        message: "作業記録を保存できませんでした。もう一度お試しください。",
+        message: "作業記録を保存できませんでした。",
       });
       return;
     }
@@ -100,7 +100,7 @@ const CalendarSection = ({
     } catch (error) {
       console.error(error);
       methods.setError("root.delete", {
-        message: "作業記録を削除できませんでした。もう一度お試しください。",
+        message: "作業記録を削除できませんでした。",
       });
       return;
     }
