@@ -68,14 +68,6 @@ export const AcrossMidnight: Story = {
   },
 };
 
-/** 現在時刻が表示する日の外にあると、現在時刻のラベルを出さない */
-export const OtherDay: Story = {
-  args: {
-    range: { from: range.from - DAY_MS, to: range.from },
-    records: [],
-  },
-};
-
 /** ドラッグ（タッチはタップ）で時間帯を選べる */
 export const Selectable: Story = {
   args: { onSelectChange: fn(), onSelectEnd: fn() },

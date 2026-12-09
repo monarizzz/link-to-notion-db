@@ -42,7 +42,6 @@ const DailyCalendar = ({
   onRecordClick,
 }: Props) => {
   const now = useNow();
-  const showNow = range.from <= now && now < range.to;
   const { ref, hourHeight } = useHourHeight();
 
   const slotToTime = (slot: number) =>
@@ -69,7 +68,7 @@ const DailyCalendar = ({
           <TimeGrid
             hours={HOURS_PER_DAY}
             hourHeight={hourHeight}
-            hiddenNearY={showNow ? toY(now, range.from, hourHeight) : undefined}
+            hiddenNearY={toY(now, range.from, hourHeight)}
           />
           {onSelectEnd && (
             <div
@@ -95,9 +94,7 @@ const DailyCalendar = ({
               hourHeight={hourHeight}
             />
           )}
-          {showNow && (
-            <NowLabel now={now} from={range.from} hourHeight={hourHeight} />
-          )}
+          <NowLabel now={now} from={range.from} hourHeight={hourHeight} />
         </>
       )}
     </div>
