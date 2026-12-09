@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { sign } from "hono/jwt";
 import type { JWTPayload } from "hono/utils/jwt/types";
 
-/* Access の代わりに JWT に署名する鍵。kid は Access の公開鍵の一覧から鍵を選ぶのに使われる */
+/** Access の代わりに JWT に署名する鍵。kid は Access の公開鍵の一覧から鍵を選ぶのに使われる */
 const generateKeyPair = async (kid: string) => {
   const { privateKey, publicKey } = (await crypto.subtle.generateKey(
     {
@@ -29,14 +29,14 @@ const generateKeyPair = async (kid: string) => {
 };
 
 const accessKey = await generateKeyPair("test-key");
-/* 公開鍵の一覧に載っていない鍵。kid を同じにして、署名だけが合わない JWT を作る */
+/** 公開鍵の一覧に載っていない鍵。kid を同じにして、署名だけが合わない JWT を作る */
 export const otherKey = await generateKeyPair("test-key");
 
 export const certsUrl = `${env.ACCESS_TEAM_DOMAIN}/cdn-cgi/access/certs`;
 export const certsResponse = () =>
   Response.json({ keys: [accessKey.publicJwk] });
 
-/* Access が発行するのと同じ形の JWT を作る。overrides で項目を差し替えてテストする */
+/** Access が発行するのと同じ形の JWT を作る。overrides で項目を差し替えてテストする */
 export const signAccessJwt = (
   overrides: JWTPayload = {},
   key: { privateJwk: JsonWebKey & { kid: string } } = accessKey,
@@ -57,7 +57,7 @@ export const signAccessJwt = (
   );
 };
 
-/* ルートのテストで使う、Access を通ってきたリクエストのヘッダー */
+/** ルートのテストで使う、Access を通ってきたリクエストのヘッダー */
 export const accessHeaders = {
   "Cf-Access-Jwt-Assertion": await signAccessJwt(),
 };
