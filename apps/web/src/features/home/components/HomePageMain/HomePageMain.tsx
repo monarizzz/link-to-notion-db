@@ -17,9 +17,9 @@ type Props = {
   labels: Label[];
   today: WorkRecord[];
   todayRange: { from: number; to: number };
-  /** 作業記録の作成・編集・削除のあとに呼ぶ。一覧の再取得に使う */
+  /** 作業記録の作成・編集・削除時の再取得 */
   onWorkRecordsChanged: () => void;
-  /** ラベルを追加したあとに呼ぶ。ラベル一覧の再取得に使う */
+  /** ラベルの作成・編集・削除時の再取得 */
   onLabelsChanged: () => Promise<unknown>;
 };
 
