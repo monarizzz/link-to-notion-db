@@ -19,8 +19,6 @@ import TimeGrid from "../TimeGrid/TimeGrid";
 type Props = {
   records: WorkRecord[];
   range: { from: number; to: number };
-  /** 現在時刻（エポックミリ秒）。省略すると 1 分ごとに更新する */
-  now?: number;
   /** ドラッグで選択した時間 */
   onSelect?: (selected: { start: number; end: number }) => void;
   /** 選んだあとも示しておく時間帯（エポックミリ秒）。登録モーダルを開いている間に使う */
@@ -32,12 +30,11 @@ type Props = {
 const DailyCalendar = ({
   records,
   range,
-  now: fixedNow,
   onSelect,
   pending,
   onRecordClick,
 }: Props) => {
-  const now = useNow(fixedNow);
+  const now = useNow();
   const hours = Math.round((range.to - range.from) / (60 * MINUTE_MS));
   const showNow = range.from <= now && now < range.to;
   const { ref, hourHeight } = useHourHeight();
