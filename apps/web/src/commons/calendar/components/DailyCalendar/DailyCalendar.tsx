@@ -20,8 +20,6 @@ type Props = {
   records: WorkRecord[];
   /** 表示する 1 日の範囲（エポックミリ秒）。to は含まない */
   range: { from: number; to: number };
-  /** 現在時刻（エポックミリ秒）。省略すると 1 分ごとに更新する */
-  now?: number;
   /** 渡すと、ドラッグ（タッチはタップ）で選んだ時間帯（エポックミリ秒）を受け取れる */
   onSelect?: (selected: { start: number; end: number }) => void;
   /** 選んだあとも示しておく時間帯（エポックミリ秒）。登録モーダルを開いている間に使う */
@@ -33,12 +31,11 @@ type Props = {
 const DailyCalendar = ({
   records,
   range,
-  now: fixedNow,
   onSelect,
   pending,
   onRecordClick,
 }: Props) => {
-  const now = useNow(fixedNow);
+  const now = useNow();
   const hours = Math.round((range.to - range.from) / (60 * MINUTE_MS));
   const showNow = range.from <= now && now < range.to;
   const { ref, hourHeight } = useHourHeight();
