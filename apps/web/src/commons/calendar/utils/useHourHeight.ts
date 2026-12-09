@@ -5,7 +5,7 @@ import {
   PADDING_TOP,
 } from "@/commons/calendar/constants/dailyCalendar";
 
-/* 返す ref を付けた要素の高さに 24 時間分が収まるよう、1 時間あたりの高さ（px）を求める */
+/** 返す ref を付けた要素の高さに 24 時間分が収まるよう、1 時間あたりの高さ（px）を求める */
 export const useHourHeight = () => {
   const ref = useRef<HTMLDivElement>(null);
   const [hourHeight, setHourHeight] = useState<number | null>(null);

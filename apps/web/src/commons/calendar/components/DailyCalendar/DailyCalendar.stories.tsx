@@ -3,7 +3,7 @@ import { expect, fireEvent, fn, waitFor, within } from "storybook/test";
 
 import DailyCalendar from "./DailyCalendar";
 
-/* 2026-11-28 0:00 (JST) */
+/** 2026-11-28 0:00 (JST) */
 const from = Date.parse("2026-11-28T00:00:00+09:00");
 const range = { from, to: from + 24 * 60 * 60 * 1000 };
 
@@ -49,7 +49,7 @@ export const Empty: Story = {
   args: { records: [] },
 };
 
-/* 前日から続く記録は 0:00 から、翌日へ続く記録は 24:00 までを表示する */
+/** 前日から続く記録は 0:00 から、翌日へ続く記録は 24:00 までを表示する */
 export const AcrossMidnight: Story = {
   args: {
     records: [
@@ -69,7 +69,7 @@ export const OtherDay: Story = {
   args: { now: Date.parse("2026-11-29T10:00:00+09:00") },
 };
 
-/* ドラッグ（タッチはタップ）で時間帯を選べる */
+/** ドラッグ（タッチはタップ）で時間帯を選べる */
 export const Selectable: Story = {
   args: { onSelect: fn() },
   play: async ({ args, canvasElement }) => {
@@ -135,7 +135,7 @@ export const Selectable: Story = {
   },
 };
 
-/* 作業記録をクリックすると、その記録を受け取れる。記録の上では時間帯の選択は始まらない */
+/** 作業記録をクリックすると、その記録を受け取れる。記録の上では時間帯の選択は始まらない */
 export const RecordClickable: Story = {
   args: { onSelect: fn(), onRecordClick: fn() },
   play: async ({ args, canvasElement }) => {
@@ -152,7 +152,7 @@ export const RecordClickable: Story = {
   },
 };
 
-/* 登録モーダルを開いている間は、選んだ時間帯を示したままにする */
+/** 登録モーダルを開いている間は、選んだ時間帯を示したままにする */
 export const Pending: Story = {
   args: {
     pending: {
@@ -162,7 +162,7 @@ export const Pending: Story = {
   },
 };
 
-/* 選んだ時間帯が表示する日と重ならなければ示さない */
+/** 選んだ時間帯が表示する日と重ならなければ示さない */
 export const PendingOutOfRange: Story = {
   args: {
     pending: {

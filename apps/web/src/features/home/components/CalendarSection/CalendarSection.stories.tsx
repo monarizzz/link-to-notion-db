@@ -3,7 +3,7 @@ import { expect, fireEvent, fn, within } from "storybook/test";
 
 import CalendarSection from "./CalendarSection";
 
-/* 2026-11-28 0:00 (JST) */
+/** 2026-11-28 0:00 (JST) */
 const from = Date.parse("2026-11-28T00:00:00+09:00");
 
 const meta = {
@@ -43,10 +43,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/* ドラッグすると、選んだ時間帯を入れた記録モーダルが開く */
+/** ドラッグすると、選んだ時間帯を入れた記録モーダルが開く */
 export const Default: Story = {};
 
-/* 作業記録をクリックすると、その記録の値を入れたモーダルが削除ボタンつきで開く */
+/** 作業記録をクリックすると、その記録の値を入れたモーダルが削除ボタンつきで開く */
 export const EditRecord: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

@@ -14,9 +14,9 @@ import "@/libs/dayjs/config";
 type Props = {
   labels: Label[];
   isOpenModal: boolean;
-  /* 「閉じる」を押したときに呼ぶ */
+  /** 「閉じる」を押したときに呼ぶ */
   onClose: () => void;
-  /* 渡すと削除ボタンを出す。既存の記録を編集するときに使う */
+  /** 渡すと削除ボタンを出す。既存の記録を編集するときに使う */
   onDelete?: () => void;
 };
 

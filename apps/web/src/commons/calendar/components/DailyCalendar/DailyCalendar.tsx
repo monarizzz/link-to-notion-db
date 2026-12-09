@@ -18,15 +18,15 @@ import TimeGrid from "../TimeGrid/TimeGrid";
 
 type Props = {
   records: WorkRecord[];
-  /* 表示する 1 日の範囲（エポックミリ秒）。to は含まない */
+  /** 表示する 1 日の範囲（エポックミリ秒）。to は含まない */
   range: { from: number; to: number };
-  /* 現在時刻（エポックミリ秒）。省略すると 1 分ごとに更新する */
+  /** 現在時刻（エポックミリ秒）。省略すると 1 分ごとに更新する */
   now?: number;
-  /* 渡すと、ドラッグ（タッチはタップ）で選んだ時間帯（エポックミリ秒）を受け取れる */
+  /** 渡すと、ドラッグ（タッチはタップ）で選んだ時間帯（エポックミリ秒）を受け取れる */
   onSelect?: (selected: { start: number; end: number }) => void;
-  /* 選んだあとも示しておく時間帯（エポックミリ秒）。登録モーダルを開いている間に使う */
+  /** 選んだあとも示しておく時間帯（エポックミリ秒）。登録モーダルを開いている間に使う */
   pending?: { start: number; end: number } | null;
-  /* 渡すと、作業記録のクリックでその記録を受け取れる */
+  /** 渡すと、作業記録のクリックでその記録を受け取れる */
   onRecordClick?: (record: WorkRecord) => void;
 };
 

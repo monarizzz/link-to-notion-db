@@ -24,7 +24,7 @@ type WorkRecordLabelRow = {
   color: string;
 };
 
-/* 作業記録の行の日時を ISO 8601 にする */
+/** 作業記録の行の日時を ISO 8601 にする */
 const toIsoDates = (row: WorkRecordRow) => ({
   ...row,
   started_at: new Date(row.started_at).toISOString(),
@@ -33,7 +33,7 @@ const toIsoDates = (row: WorkRecordRow) => ({
   updated_at: new Date(row.updated_at).toISOString(),
 });
 
-/* 指定したラベル ID が存在するか */
+/** 指定したラベル ID が存在するか */
 const isAllLabelsFound = async (
   db: D1Database,
   labelIds: string[],
@@ -48,7 +48,7 @@ const isAllLabelsFound = async (
   return results.length === labelIds.length;
 };
 
-/* 作業記録の行に紐付いたラベルを付け、日時を ISO 8601 にして返す形にする */
+/** 作業記録の行に紐付いたラベルを付け、日時を ISO 8601 にして返す形にする */
 const toResponse = async (db: D1Database, row: WorkRecordRow) => {
   const { results: labels } = await db
     .prepare(

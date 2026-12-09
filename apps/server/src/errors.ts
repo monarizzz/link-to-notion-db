@@ -13,10 +13,10 @@ export type ErrorCode =
   | "WORK_RECORD_NOT_FOUND"
   | "UNAUTHORIZED";
 
-/* fields は項目名をキーにして、フォームの各項目にそのまま表示できるようにする */
+/** fields は項目名をキーにして、フォームの各項目にそのまま表示できるようにする */
 export type ErrorFields = Record<string, string[]>;
 
-/* status をエラーのステータス（4xx・5xx）に限り、RPC の型でエラーが 200 の body に混ざらないようにする */
+/** status をエラーのステータス（4xx・5xx）に限り、RPC の型でエラーが 200 の body に混ざらないようにする */
 export const errorResponse = (
   c: Context,
   status: ClientErrorStatusCode | ServerErrorStatusCode,
@@ -25,7 +25,7 @@ export const errorResponse = (
   fields: ErrorFields = {},
 ) => c.json({ error: { code, message, fields } }, status);
 
-/* Zod の issue を項目名ごとにまとめる。余分なキーはそのキー名に付ける */
+/** Zod の issue を項目名ごとにまとめる。余分なキーはそのキー名に付ける */
 const toErrorFields = (error: z.core.$ZodError): ErrorFields => {
   /* キーはクライアントが決めるので、toString などの継承プロパティと衝突しないようにする */
   const fields: ErrorFields = Object.create(null);

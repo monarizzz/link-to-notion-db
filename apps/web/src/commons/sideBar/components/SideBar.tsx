@@ -4,7 +4,7 @@ import type { WorkRecord } from "@/infra/client";
 
 type Props = {
   today: WorkRecord[];
-  /* 集計する範囲（エポックミリ秒、to は含まない）。範囲の外にはみ出した分は数えない */
+  /** 集計する範囲（エポックミリ秒、to は含まない）。範囲の外にはみ出した分は数えない */
   range: { from: number; to: number };
 };
 

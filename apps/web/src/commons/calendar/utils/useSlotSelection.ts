@@ -4,10 +4,10 @@ import { TAP_TOLERANCE } from "@/commons/calendar/constants/dailyCalendar";
 
 type PointerEvent = React.PointerEvent<HTMLElement>;
 
-/* 選んだ範囲。SNAP_MINUTES 刻みの番号で、end は含まない */
+/** 選んだ範囲。SNAP_MINUTES 刻みの番号で、end は含まない */
 export type SlotRange = { start: number; end: number };
 
-/*
+/**
  * 時間帯の選択。返す handlers を、0:00 から始まる要素に付ける。
  * マウスはドラッグで選び、タッチはスクロールと区別するため指を離したときに 1 枠選ぶ
  */
@@ -19,7 +19,7 @@ export const useSlotSelection = (
   const [anchor, setAnchor] = useState<number | null>(null);
   const [tapY, setTapY] = useState<number | null>(null);
 
-  /* 要素の高さを slots 等分した枠のうち、ポインタのある枠 */
+  /** 要素の高さを slots 等分した枠のうち、ポインタのある枠 */
   const toSlot = (e: PointerEvent) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const slot = Math.floor(((e.clientY - rect.top) / rect.height) * slots);
