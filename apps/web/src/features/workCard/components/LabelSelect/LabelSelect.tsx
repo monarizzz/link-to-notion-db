@@ -11,14 +11,14 @@ type Props = {
   placeholder: string;
   selectLabel: string;
   /* ラベルを追加したあとに呼ぶ。一覧の再取得に使う */
-  onLabelCreated: () => Promise<unknown>;
+  onLabelsChanged: () => Promise<unknown>;
 };
 
 const LabelSelect = ({
   labels,
   placeholder,
   selectLabel,
-  onLabelCreated,
+  onLabelsChanged,
 }: Props) => {
   const { control } = useFormContext();
   const [isCreating, setIsCreating] = useState(false);
@@ -43,7 +43,7 @@ const LabelSelect = ({
             setErrorMessage(undefined);
             try {
               const label = await addLabel(name, labels);
-              await onLabelCreated();
+              await onLabelsChanged();
               onChange(label.id);
             } catch (error) {
               console.error(error);

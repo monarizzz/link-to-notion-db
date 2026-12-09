@@ -15,7 +15,7 @@ const meta = {
     },
   },
   args: {
-    onLabelCreated: fn(async () => undefined),
+    onLabelsChanged: fn(async () => undefined),
   },
 } satisfies Meta<typeof HomePageMain>;
 
@@ -56,6 +56,6 @@ export const Default: Story = {
       from: new Date("2026-05-03T00:00:00+09:00").getTime(),
       to: new Date("2026-05-04T00:00:00+09:00").getTime(),
     },
-    onCreated: () => {},
+    onWorkRecordsChanged: () => {},
   },
 };

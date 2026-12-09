@@ -10,10 +10,10 @@ import InputContent from "../InputContent/InputContent";
 
 type Props = {
   labels: Label[];
-  onLabelCreated: () => Promise<unknown>;
+  onLabelsChanged: () => Promise<unknown>;
 };
 
-const WorkCard = ({ labels, onLabelCreated }: Props) => {
+const WorkCard = ({ labels, onLabelsChanged }: Props) => {
   const { setValue } = useFormContext();
   const [start, end] = useWatch({ name: ["start", "end"] });
 
@@ -31,7 +31,7 @@ const WorkCard = ({ labels, onLabelCreated }: Props) => {
         ) : (
           <InputContent
             labels={labels}
-            onLabelCreated={onLabelCreated}
+            onLabelsChanged={onLabelsChanged}
             onStart={() => setNow("start")}
           />
         )}

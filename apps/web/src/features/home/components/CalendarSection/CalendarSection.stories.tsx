@@ -36,7 +36,7 @@ const meta = {
       },
     ],
     range: { from, to: from + 24 * 60 * 60 * 1000 },
-    onSaved: fn(),
+    onWorkRecordsChanged: fn(),
   },
 } satisfies Meta<typeof CalendarSection>;
 

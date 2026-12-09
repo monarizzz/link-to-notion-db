@@ -7,9 +7,9 @@ import HomePageMain from "@/features/home/components/HomePageMain/HomePageMain";
 import getLabels from "@/infra/api/getLabels";
 import getWorkRecords from "@/infra/api/getWorkRecords";
 
-const Home = () => {
-  const todayRange = getJstTodayRange();
+const todayRange = getJstTodayRange();
 
+const Home = () => {
   const {
     data: labels,
     error: labelsErr,
@@ -31,8 +31,8 @@ const Home = () => {
       labels={labels}
       today={workRecords}
       todayRange={todayRange}
-      onCreated={() => mutateWorkRecords()}
-      onLabelCreated={() => mutateLabels()}
+      onWorkRecordsChanged={() => mutateWorkRecords()}
+      onLabelsChanged={() => mutateLabels()}
     />
   );
 };
