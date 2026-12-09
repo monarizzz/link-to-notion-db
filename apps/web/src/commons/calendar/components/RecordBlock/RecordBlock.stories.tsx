@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { fn } from "storybook/test";
 
 import RecordBlock from "./RecordBlock";
 
@@ -54,4 +55,9 @@ export const WithoutLabel: Story = {
 
 export const WithoutTitle: Story = {
   args: { record: record(null, "00:00", "02:00", "#FFB547") },
+};
+
+/* onClick を渡すとクリックできる */
+export const Clickable: Story = {
+  args: { onClick: fn() },
 };

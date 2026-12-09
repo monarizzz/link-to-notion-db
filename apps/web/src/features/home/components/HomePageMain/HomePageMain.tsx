@@ -77,7 +77,7 @@ const HomePageMain = ({
             labels={labels}
             records={today}
             range={todayRange}
-            onCreated={onCreated}
+            onSaved={onCreated}
           />
         </div>
       </div>

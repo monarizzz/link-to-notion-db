@@ -26,6 +26,8 @@ type Props = {
   onSelect?: (selected: { start: number; end: number }) => void;
   /* 選んだあとも示しておく時間帯（エポックミリ秒）。登録モーダルを開いている間に使う */
   pending?: { start: number; end: number } | null;
+  /* 渡すと、作業記録のクリックでその記録を受け取れる */
+  onRecordClick?: (record: WorkRecord) => void;
 };
 
 const DailyCalendar = ({
@@ -34,6 +36,7 @@ const DailyCalendar = ({
   now: fixedNow,
   onSelect,
   pending,
+  onRecordClick,
 }: Props) => {
   const now = useNow(fixedNow);
   const hours = Math.round((range.to - range.from) / (60 * MINUTE_MS));
@@ -76,6 +79,7 @@ const DailyCalendar = ({
               record={record}
               range={range}
               hourHeight={hourHeight}
+              onClick={onRecordClick}
             />
           ))}
           {shownPending
