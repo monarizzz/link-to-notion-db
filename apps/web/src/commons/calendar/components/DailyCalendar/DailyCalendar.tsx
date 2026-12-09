@@ -18,9 +18,8 @@ import TimeGrid from "../TimeGrid/TimeGrid";
 
 type Props = {
   records: WorkRecord[];
-  /** 表示する 1 日の範囲（エポックミリ秒）。to は含まない */
   range: { from: number; to: number };
-  /** 渡すと、ドラッグ（タッチはタップ）で選んだ時間帯（エポックミリ秒）を受け取れる */
+  /** ドラッグで選択した時間 */
   onSelect?: (selected: { start: number; end: number }) => void;
   /** 選んだあとも示しておく時間帯（エポックミリ秒）。登録モーダルを開いている間に使う */
   pending?: { start: number; end: number } | null;

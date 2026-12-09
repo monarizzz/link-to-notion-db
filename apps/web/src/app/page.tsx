@@ -23,6 +23,7 @@ const Home = () => {
     getWorkRecords(todayRange.from, todayRange.to),
   );
 
+  //TODO:スケルトンにする
   if (labelsErr || workRecordsErr) return <div>エラーです</div>;
   if (!labels || !workRecords) return <div>読み込み中...</div>;
 
