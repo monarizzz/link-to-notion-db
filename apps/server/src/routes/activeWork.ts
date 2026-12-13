@@ -1,0 +1,58 @@
+import { zValidator } from "@hono/zod-validator";
+import { Hono } from "hono";
+
+import { isAllLabelsFound } from "../db/labels";
+import { errorResponse, handleValidationResult } from "../errors";
+import { startActiveWorkSchema } from "../schemas/activeWork";
+
+/** 計測中の記録は 1 件だけなので、id は常にこの値 */
+const ACTIVE_WORK_ID = 1;
+
+export const activeWorkRouters = new Hono<{
+  Bindings: CloudflareBindings;
+}>()
+  /* 計測の開始。開始時刻はサーバーの時刻にする */
+  .post(
+    "/",
+    zValidator("json", startActiveWorkSchema, handleValidationResult),
+    async (c) => {
+      const { label_id } = c.req.valid("json");
+
+      if (label_id && !(await isAllLabelsFound(c.env.DB, [label_id]))) {
+        return errorResponse(
+          c,
+          422,
+          "LABEL_NOT_FOUND",
+          "入力内容に誤りがあります",
+          { label_id: ["存在しないラベルです"] },
+        );
+      }
+
+      const now = Date.now();
+
+      /* 計測中の記録があれば何もしない。確認と作成を 1 文にして、同時に開始されても 1 件だけ作る */
+      const { meta } = await c.env.DB.prepare(
+        "INSERT INTO active_work (id, label_id, started_at, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO NOTHING",
+      )
+        .bind(ACTIVE_WORK_ID, label_id, now, now)
+        .run();
+      if (meta.changes === 0) {
+        return errorResponse(
+          c,
+          409,
+          "ACTIVE_WORK_CONFLICT",
+          "すでに計測中の作業があります",
+        );
+      }
+
+      const label = label_id
+        ? await c.env.DB.prepare(
+            "SELECT id, name, color FROM labels WHERE id = ?",
+          )
+            .bind(label_id)
+            .first<{ id: string; name: string; color: string }>()
+        : null;
+
+      return c.json({ started_at: new Date(now).toISOString(), label }, 201);
+    },
+  );
