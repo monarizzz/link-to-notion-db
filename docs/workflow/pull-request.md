@@ -18,3 +18,14 @@
 ## Issue のラベル
 
 - 種別に合うラベルを付ける（[対応表](git-commit-principles.md#種別)）
+
+## 親と子
+
+機能の追加は、機能単位の親 Issue・親 PR と、作業単位の子 Issue・子 PR に分ける。
+
+- 親 Issue: [parent_template.md](../../.github/ISSUE_TEMPLATE/parent_template.md) で、実現したいことと必要な機能を書く
+- 子 Issue: 作業ごとに作り、親 Issue のサブ Issue にする。1 子 Issue = 1 子 PR
+- 親 PR: 親ブランチから `main` 宛て。最初の子 PR を親ブランチにマージしてから作る
+- 子 PR: 子の作業ブランチから親ブランチ宛て。本文の「関連 Issue」には親 Issue を `Refs #<番号>` で書く
+- 子 PR はマージしても子 Issue が閉じない（`Close` が効くのは `main` 宛てだけ）。親 PR の「関連 Issue」に、親 Issue と子 Issue をすべて `Close #<番号>` で書く
+- 子 PR は親ブランチに、親 PR は `main` に、どちらもマージコミットで入れる
