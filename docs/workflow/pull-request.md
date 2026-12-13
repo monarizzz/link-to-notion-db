@@ -23,6 +23,12 @@
 
 機能の追加は、機能単位の親 Issue・親 PR と、作業単位の子 Issue・子 PR に分ける。
 
+理由:
+
+- 1 Issue = 1 PR で `main` に出すと、Issue が作業の並びになり、どの機能に向かっているのかが見えない。親 Issue に実現したいことを書き、子 Issue をその下に並べて見えるようにする
+- 子 PR は小さく保ち、AI にも人にもレビューしやすくする。機能全体は親 PR で追う
+- マージコミットで入れると、`git log --first-parent main` で機能の一覧を、子 PR のマージで作業の履歴を追える
+
 - 親 Issue: [parent_template.md](../../.github/ISSUE_TEMPLATE/parent_template.md) で、実現したいことと必要な機能を書く
 - 子 Issue: 作業ごとに作り、親 Issue のサブ Issue にする。1 子 Issue = 1 子 PR
 - 親 PR: 親ブランチから `main` 宛て。最初の子 PR を親ブランチにマージしてから作る
