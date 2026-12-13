@@ -2,8 +2,18 @@ import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 
 import { isAllLabelsFound } from "../db/labels";
-import { errorResponse, handleValidationResult } from "../errors";
+import {
+  prepareInsertWorkRecord,
+  toWorkRecordResponse,
+} from "../db/workRecords";
+import {
+  errorResponse,
+  handleValidationResult,
+  invalidTimeRange,
+  labelNotFound,
+} from "../errors";
 import { startActiveWorkSchema } from "../schemas/activeWork";
+import { createWorkRecordSchema } from "../schemas/workRecords";
 
 /** 計測中の記録は 1 件だけなので、id は常にこの値 */
 const ACTIVE_WORK_ID = 1;
@@ -111,4 +121,51 @@ export const activeWorkRouters = new Hono<{
       .run();
 
     return c.body(null, 204);
-  });
+  })
+
+  /* 計測の終了。作業記録の作成と計測中の記録の片付けを 1 つのトランザクションで行う */
+  .post(
+    "/finish",
+    zValidator("json", createWorkRecordSchema, handleValidationResult),
+    async (c) => {
+      const { title, started_at, ended_at, label_ids } = c.req.valid("json");
+
+      if (started_at >= ended_at) {
+        return invalidTimeRange(c);
+      }
+
+      if (!(await isAllLabelsFound(c.env.DB, label_ids))) {
+        return labelNotFound(c);
+      }
+
+      const now = Date.now();
+      const row = {
+        id: crypto.randomUUID(),
+        title,
+        started_at,
+        ended_at,
+        created_at: now,
+        updated_at: now,
+      };
+
+      /* 作成は計測中の記録があるときだけにし、同じ batch の最後で片付ける。計測中でなければ何も変わらない */
+      const results = await c.env.DB.batch([
+        ...prepareInsertWorkRecord(c.env.DB, row, label_ids, {
+          isOnlyWhileActiveWork: true,
+        }),
+        c.env.DB.prepare("DELETE FROM active_work WHERE id = ?").bind(
+          ACTIVE_WORK_ID,
+        ),
+      ]);
+      if (results[results.length - 1].meta.changes === 0) {
+        return errorResponse(
+          c,
+          404,
+          "ACTIVE_WORK_NOT_FOUND",
+          "計測中の作業がありません",
+        );
+      }
+
+      return c.json(await toWorkRecordResponse(c.env.DB, row), 201);
+    },
+  );
