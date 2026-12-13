@@ -38,3 +38,4 @@
 ## Storybook
 
 - Story を書く際は `parameters.layout` に基本的に `"fullscreen"` を設定すること（レビュー指摘としては不要）
+- `pnpm test:storybook` は手元で実行しない。Story のテストは CI で回る
