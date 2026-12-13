@@ -10,7 +10,7 @@ import WorkCard from "@/features/workCard/components/WorkCard/WorkCard";
 import type { Label, WorkRecord } from "@/infra/client";
 import { DataForm, formSchema } from "@/libs/zod/workRecordSchema";
 
-import { saveWorkRecord } from "../../utils/saveWorkRecord";
+import { saveMeasuredWorkRecord } from "../../utils/saveMeasuredWorkRecord";
 import CalendarSection from "../CalendarSection/CalendarSection";
 
 type Props = {
@@ -37,7 +37,7 @@ const HomePageMain = ({
 
   const onSubmit = async (data: DataForm) => {
     try {
-      await saveWorkRecord(data);
+      await saveMeasuredWorkRecord(data);
     } catch (error) {
       console.error(error);
       methods.setError("root.save", {
