@@ -7,13 +7,13 @@ import WorkCard from "./WorkCard";
 
 const withForm = (
   defaultValues: Record<string, unknown>,
-  finishErrorMessage?: string,
+  rootError?: { name: "root.start" | "root.finish"; message: string },
 ) => {
   const FormDecorator = (Story: React.FC) => {
     const methods = useForm({ defaultValues });
     useEffect(() => {
-      if (finishErrorMessage) {
-        methods.setError("root.finish", { message: finishErrorMessage });
+      if (rootError) {
+        methods.setError(rootError.name, { message: rootError.message });
       }
     }, [methods]);
     return (
@@ -38,6 +38,7 @@ const meta = {
       { id: "4", name: "健康", color: "#D9534F" },
     ],
     onLabelsChanged: fn(async () => undefined),
+    onStart: fn(async () => undefined),
   },
   decorators: [withForm({ start: null, end: null })],
 } satisfies Meta<typeof WorkCard>;
@@ -47,12 +48,51 @@ type Story = StoryObj<typeof meta>;
 
 export const Input: Story = {};
 
+/** 開始の送信中は、もう一度押しても開始しない */
+export const Starting: Story = {
+  args: {
+    onStart: fn(() => new Promise<void>(() => {})),
+  },
+  play: async ({ args, canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", {
+      name: "計測を開始",
+    });
+
+    await fireEvent.click(button);
+    await waitFor(() => expect(button).toBeDisabled());
+    await fireEvent.click(button);
+
+    await expect(args.onStart).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** 開始に失敗したときは、計測を始めずにカードの下に伝える */
+export const StartFailed: Story = {
+  decorators: [
+    withForm(
+      { start: null, end: null },
+      {
+        name: "root.start",
+        message: "計測を開始できませんでした。もう一度お試しください。",
+      },
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole("alert"),
+    ).toHaveTextContent("計測を開始できませんでした。もう一度お試しください。");
+  },
+};
+
 /** ほかの画面で先に記録されていたときは、計測していない状態でカードの下に伝える */
 export const FinishedElsewhere: Story = {
   decorators: [
     withForm(
       { start: null, end: null },
-      "この計測は、ほかの画面ですでに記録されています。",
+      {
+        name: "root.finish",
+        message: "この計測は、ほかの画面ですでに記録されています。",
+      },
     ),
   ],
   play: async ({ canvasElement }) => {
@@ -67,18 +107,17 @@ export const FinishedElsewhereThenStart: Story = {
   decorators: [
     withForm(
       { start: null, end: null },
-      "この計測は、ほかの画面ですでに記録されています。",
+      {
+        name: "root.finish",
+        message: "この計測は、ほかの画面ですでに記録されています。",
+      },
     ),
   ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByRole("alert");
 
-    const startButton = canvasElement
-      .querySelector('svg[alt="play"]')
-      ?.closest("button");
-    if (!startButton) throw new Error("開始ボタンがありません");
-    await fireEvent.click(startButton);
+    await fireEvent.click(canvas.getByRole("button", { name: "計測を開始" }));
 
     await waitFor(() => expect(canvas.queryByRole("alert")).toBeNull());
   },
