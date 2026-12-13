@@ -1,7 +1,7 @@
 import { apiClient } from "@/infra/client";
 
-/** 計測中の記録を取得する。計測中でなければ null を返す */
-const getActiveWork = async () => {
+/** 計測中の記録を、開始が新しい順に取得する。計測中でなければ空の配列を返す */
+const getActiveWorks = async () => {
   const response = await apiClient().api["active-work"].$get();
 
   if (!response.ok) {
@@ -11,4 +11,4 @@ const getActiveWork = async () => {
   return response.json();
 };
 
-export default getActiveWork;
+export default getActiveWorks;

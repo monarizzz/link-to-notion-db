@@ -28,14 +28,15 @@ export type UpdateWorkRecordInput = InferRequestType<
 >["json"];
 
 export type FinishActiveWorkInput = InferRequestType<
-  ApiClient["api"]["active-work"]["finish"]["$post"]
+  ApiClient["api"]["active-work"][":id"]["finish"]["$post"]
 >["json"];
 
 export type StartActiveWorkInput = InferRequestType<
   ApiClient["api"]["active-work"]["$post"]
 >["json"];
 
-/** 計測中の記録。計測中でなければ API は null を返す */
-export type ActiveWork = NonNullable<
-  InferResponseType<ApiClient["api"]["active-work"]["$get"], 200>
->;
+/** 計測中の記録 */
+export type ActiveWork = InferResponseType<
+  ApiClient["api"]["active-work"]["$get"],
+  200
+>[number];
