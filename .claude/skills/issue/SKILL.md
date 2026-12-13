@@ -24,7 +24,7 @@ description: docs/workflow/pull-request.md と .github/ISSUE_TEMPLATE/ に沿っ
    - 依存・後続の Issue があれば「関連情報」に `Refs #<番号>` で書く
 4. `gh issue create --title "<件名>" --label <ラベル> --body-file <本文ファイル>` で作成する
    - 件名の形式は docs/workflow/pull-request.md に従う
-   - ラベルは種別に合うもの（[対応表](../../../docs/workflow/git-commit-principles.md#種別)）
+   - ラベルは種別に合うもの（[対応表](../../../docs/workflow/git-commit-principles.md#種別)）。子 Issue には付けず、`--label` を省く
 5. 子 Issue なら、親 Issue のサブ Issue にする
    - `gh api repos/{owner}/{repo}/issues/<親の番号>/sub_issues -F sub_issue_id=<子の id>`（子の id は `gh api repos/{owner}/{repo}/issues/<子の番号> --jq .id`）
 6. 作成した Issue の URL を返す
