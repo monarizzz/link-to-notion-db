@@ -88,7 +88,9 @@ export const Stop: Story = {
 
     await userEvent.click(canvas.getByRole("button", { name: "計測を終了" }));
 
-    await expect(await canvas.findByText("作業時間")).toBeInTheDocument();
+    await expect(
+      await canvas.findByText("何をしましたか？"),
+    ).toBeInTheDocument();
   },
 };
 
@@ -103,7 +105,7 @@ export const StopThenClose: Story = {
       await canvas.findByRole("button", { name: "閉じる" }),
     );
 
-    await expect(canvas.queryByText("作業時間")).toBeNull();
+    await expect(canvas.queryByText("何をしましたか？")).toBeNull();
     await expect(canvas.getByText(/^\d{2}:\d{2}~$/)).toBeInTheDocument();
   },
 };
