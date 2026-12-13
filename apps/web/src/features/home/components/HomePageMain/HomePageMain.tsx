@@ -36,8 +36,9 @@ const HomePageMain = ({
   });
 
   const onSubmit = async (data: DataForm) => {
+    let result: Awaited<ReturnType<typeof saveMeasuredWorkRecord>>;
     try {
-      await saveMeasuredWorkRecord(data);
+      result = await saveMeasuredWorkRecord(data);
     } catch (error) {
       console.error(error);
       methods.setError("root.save", {
@@ -47,6 +48,12 @@ const HomePageMain = ({
     }
 
     methods.reset();
+    /* ほかの画面で先に記録されていた。この計測は記録済みなので、計測していない状態に戻して伝える */
+    if (result.status === "notFound") {
+      methods.setError("root.finish", {
+        message: "この計測は、ほかの画面ですでに記録されています。",
+      });
+    }
     onWorkRecordsChanged();
   };
 
