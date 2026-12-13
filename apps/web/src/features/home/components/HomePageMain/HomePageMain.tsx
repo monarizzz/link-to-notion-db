@@ -20,43 +20,50 @@ import CalendarSection from "../CalendarSection/CalendarSection";
 
 type Props = {
   labels: Label[];
-  /** 計測中の記録。計測中でなければ null。ページを開いたときにあれば、その開始時刻からタイマーを続ける */
-  activeWork: ActiveWork | null;
+  /** 計測中の記録。開始が新しい順。最新の 1 件を計測カードに出し、ページを開いたときはその開始時刻からタイマーを続ける */
+  activeWorks: ActiveWork[];
   today: WorkRecord[];
   todayRange: { from: number; to: number };
   /** 作業記録の作成・編集・削除時の再取得 */
   onWorkRecordsChanged: () => void;
-  /** 計測の開始・記録で、計測中の記録を差し替える。計測していない状態にするときは null */
-  onActiveWorkChanged: (activeWork: ActiveWork | null) => void;
+  /** 計測を開始したときに、作った計測中の記録を加える */
+  onActiveWorkStarted: (activeWork: ActiveWork) => void;
+  /** 計測を記録したときに、その計測中の記録を外す */
+  onActiveWorkFinished: (activeWorkId: string) => void;
   /** ラベルの作成・編集・削除時の再取得 */
   onLabelsChanged: () => Promise<unknown>;
 };
 
 const HomePageMain = ({
   labels,
-  activeWork,
+  activeWorks,
   today,
   todayRange,
   onWorkRecordsChanged,
-  onActiveWorkChanged,
+  onActiveWorkStarted,
+  onActiveWorkFinished,
   onLabelsChanged,
 }: Props) => {
+  const activeWork = activeWorks[0] ?? null;
   /* 計測を止めたあとに、記録モーダルで記録する内容 */
   const methods = useForm<DataForm>({
     resolver: zodResolver(formSchema),
     mode: "onChange",
   });
-  /** 計測を止めた時刻。止めている間は記録モーダルを開く */
-  const [stoppedAt, setStoppedAt] = useState<string | null>(null);
+  /** 止めた計測の id と止めた時刻。止めている間は記録モーダルを開く。記録するまでに計測中の記録が取り直されても、止めた計測を記録する */
+  const [stopped, setStopped] = useState<{
+    activeWorkId: string;
+    endedAt: string;
+  } | null>(null);
   /** カードの下に出す、開始の失敗やほかの画面での記録のお知らせ */
   const [cardErrorMessage, setCardErrorMessage] = useState<string>();
 
   const onStart = async (label: string | undefined) => {
     setCardErrorMessage(undefined);
 
-    let result: Awaited<ReturnType<typeof startActiveWork>>;
+    let started: ActiveWork;
     try {
-      result = await startActiveWork(label);
+      started = await startActiveWork(label);
     } catch (error) {
       console.error(error);
       setCardErrorMessage(
@@ -65,28 +72,26 @@ const HomePageMain = ({
       return;
     }
 
-    if (result.status === "conflict") {
-      setCardErrorMessage("ほかの画面で計測中の作業があります。");
-      return;
-    }
-
-    onActiveWorkChanged(result.activeWork);
+    onActiveWorkStarted(started);
   };
 
-  const onStop = (stopped: ActiveWork) => {
+  const onStop = (stoppedWork: ActiveWork) => {
     const end = dayjs().format(DATETIME_FORMAT);
     methods.reset({
-      start: dayjs(stopped.started_at).format(DATETIME_FORMAT),
+      start: dayjs(stoppedWork.started_at).format(DATETIME_FORMAT),
       end,
-      label: stopped.label?.id,
+      label: stoppedWork.label?.id,
     });
-    setStoppedAt(end);
+    setStopped({ activeWorkId: stoppedWork.id, endedAt: end });
   };
 
   const onSubmit = async (data: DataForm) => {
+    /* 記録モーダルは止めている間だけ開く */
+    if (!stopped) return;
+
     let result: Awaited<ReturnType<typeof saveMeasuredWorkRecord>>;
     try {
-      result = await saveMeasuredWorkRecord(data);
+      result = await saveMeasuredWorkRecord(stopped.activeWorkId, data);
     } catch (error) {
       console.error(error);
       methods.setError("root.save", {
@@ -95,10 +100,10 @@ const HomePageMain = ({
       return;
     }
 
-    setStoppedAt(null);
-    onActiveWorkChanged(null);
+    setStopped(null);
+    onActiveWorkFinished(stopped.activeWorkId);
     /* ほかの画面で先に記録されていた。この計測は記録済みなので、計測していない状態に戻して伝える */
-    if (result.status === "notFound") {
+    if (result.status !== "created") {
       setCardErrorMessage("この計測は、ほかの画面ですでに記録されています。");
     }
     onWorkRecordsChanged();
@@ -107,10 +112,7 @@ const HomePageMain = ({
   return (
     <>
       <div className="flex min-h-dvh flex-col items-center justify-center bg-background pb-[10dvh]">
-        <CurrentTime
-          start={activeWork?.started_at}
-          end={stoppedAt ?? undefined}
-        />
+        <CurrentTime start={activeWork?.started_at} end={stopped?.endedAt} />
         <CurrentDate
           color="var(--primary-foreground)"
           fontSizeProps={"14px"}
@@ -132,8 +134,8 @@ const HomePageMain = ({
         <form onSubmit={methods.handleSubmit(onSubmit)}>
           <SubmitModal
             labels={labels}
-            isOpenModal={stoppedAt !== null}
-            onClose={() => setStoppedAt(null)}
+            isOpenModal={stopped !== null}
+            onClose={() => setStopped(null)}
           />
         </form>
       </FormProvider>
