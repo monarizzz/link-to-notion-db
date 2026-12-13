@@ -1,6 +1,7 @@
 import { zValidator } from "@hono/zod-validator";
 import { type Context, Hono } from "hono";
 
+import { isAllLabelsFound } from "../db/labels";
 import { errorResponse, handleValidationResult } from "../errors";
 import {
   createWorkRecordSchema,
@@ -32,21 +33,6 @@ const toIsoDates = (row: WorkRecordRow) => ({
   created_at: new Date(row.created_at).toISOString(),
   updated_at: new Date(row.updated_at).toISOString(),
 });
-
-/** 指定したラベル ID が存在するか */
-const isAllLabelsFound = async (
-  db: D1Database,
-  labelIds: string[],
-): Promise<boolean> => {
-  if (labelIds.length === 0) return true;
-  const { results } = await db
-    .prepare(
-      `SELECT id FROM labels WHERE id IN (${labelIds.map(() => "?").join(", ")})`,
-    )
-    .bind(...labelIds)
-    .all<{ id: string }>();
-  return results.length === labelIds.length;
-};
 
 /** 作業記録の行に紐付いたラベルを付け、日時を ISO 8601 にして返す形にする */
 const toResponse = async (db: D1Database, row: WorkRecordRow) => {

@@ -27,7 +27,8 @@ const title = z
   .nullable()
   .transform((value) => value || null);
 
-const labelIds = z
+/** 重複を除いた配列にする。null は空配列として扱う */
+export const labelIds = z
   .array(z.string({ error: "ラベル ID は文字列で指定してください" }), {
     error: "ラベル ID は配列で指定してください",
   })
