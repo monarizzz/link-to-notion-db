@@ -102,4 +102,13 @@ export const activeWorkRouters = new Hono<{
 
       return c.json({ started_at: new Date(now).toISOString(), label }, 201);
     },
-  );
+  )
+
+  /* 計測中の記録の片付け。計測中でなくても片付いた状態なので 204 を返す */
+  .delete("/", async (c) => {
+    await c.env.DB.prepare("DELETE FROM active_work WHERE id = ?")
+      .bind(ACTIVE_WORK_ID)
+      .run();
+
+    return c.body(null, 204);
+  });

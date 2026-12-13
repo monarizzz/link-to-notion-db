@@ -217,3 +217,41 @@ describe("POST /api/active-work", () => {
     });
   });
 });
+
+describe("DELETE /api/active-work", () => {
+  const del = () =>
+    app.request(
+      "/api/active-work",
+      { method: "DELETE", headers: accessHeaders },
+      env,
+    );
+
+  it("計測中の記録を消して 204 を返し、ラベルは残す", async () => {
+    await postJson({ label_id: "label-1" });
+
+    const res = await del();
+
+    expect(res.status).toBe(204);
+    expect(await activeWork()).toBeNull();
+    expect(
+      await env.DB.prepare(
+        "SELECT id FROM labels WHERE id = 'label-1'",
+      ).first(),
+    ).toEqual({ id: "label-1" });
+  });
+
+  it("計測中でなくても 204 を返す", async () => {
+    const res = await del();
+
+    expect(res.status).toBe(204);
+  });
+
+  it("片付けたあとは、もう一度開始できる", async () => {
+    await postJson({});
+    await del();
+
+    const res = await postJson({});
+
+    expect(res.status).toBe(201);
+  });
+});
