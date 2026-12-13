@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fireEvent, fn, spyOn, waitFor, within } from "storybook/test";
+import { expect, fireEvent, fn, waitFor, within } from "storybook/test";
 
 import DailyCalendar from "./DailyCalendar";
 
@@ -30,7 +30,12 @@ const meta = {
     layout: "fullscreen",
   },
   beforeEach: () => {
-    spyOn(Date, "now").mockReturnValue(Date.parse("2026-11-28T19:48:00+09:00"));
+    /* spyOn(Date, "now") だとテストが終わらなくなるため、直接差し替えて後で戻す */
+    const realNow = Date.now;
+    Date.now = () => Date.parse("2026-11-28T19:48:00+09:00");
+    return () => {
+      Date.now = realNow;
+    };
   },
   args: {
     range,
