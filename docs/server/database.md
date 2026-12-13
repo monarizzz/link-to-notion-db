@@ -26,8 +26,16 @@ erDiagram
         TEXT label_id PK, FK "ON DELETE CASCADE"
     }
 
+    active_work {
+        INTEGER id PK "CHECK id = 1"
+        TEXT label_id FK "NULL 可, ON DELETE SET NULL"
+        INTEGER started_at "NOT NULL"
+        INTEGER created_at "NOT NULL"
+    }
+
     work_records ||--o{ work_record_labels : "work_record_id"
     labels ||--o{ work_record_labels : "label_id"
+    labels |o--o| active_work : "label_id"
 ```
 
 ## 方針
@@ -37,7 +45,8 @@ erDiagram
   - API の JSON では ISO 8601（`2026-10-25T01:00:00.000Z`）で返す
 - 削除は物理削除。誤削除は D1 の Time Travel で戻す
 - 1 件の作業記録にラベルを複数付けられる（`work_record_labels`）
-- 作業記録は終了してから作る。計測中の状態はサーバーに保存しない
+- 作業記録は終了してから作る。計測中の記録は `active_work` に 1 件だけ持つ
+- 計測中の記録のラベルは 1 つだけ（`active_work.label_id`）。ラベルは作業の分類で、中身はタイトルで補う
 - `title` は NULL を許可する（フォームで任意入力のため）
 - `color` はアプリ独自の色の値（`#3b82f6` など）
 - 利用者は 1 人なので `user_id` は持たない
