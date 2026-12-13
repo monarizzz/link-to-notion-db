@@ -312,7 +312,19 @@ describe("POST /api/active-work/:id/finish", () => {
     expect(await activeWork(other)).not.toBeNull();
   });
 
-  it("計測中の記録が無ければ 404 を返し、作業記録を作らない", async () => {
+  it("すでに記録した計測をもう一度終了したら、作らずにその作業記録を 200 で返す", async () => {
+    const id = await start({ label_id: "label-1" });
+    const first = await (await finish(id, validBody)).json();
+    const before = await counts();
+
+    const res = await finish(id, { ...validBody, title: "再送" });
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(first);
+    expect(await counts()).toEqual(before);
+  });
+
+  it("計測中の記録も作業記録も無ければ 404 を返し、作業記録を作らない", async () => {
     const before = await counts();
 
     const res = await finish("missing", validBody);

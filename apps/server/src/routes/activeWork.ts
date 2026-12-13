@@ -5,6 +5,7 @@ import { isAllLabelsFound } from "../db/labels";
 import {
   prepareInsertWorkRecord,
   toWorkRecordResponse,
+  type WorkRecordRow,
 } from "../db/workRecords";
 import {
   errorResponse,
@@ -146,6 +147,16 @@ export const activeWorkRouters = new Hono<{
         c.env.DB.prepare("DELETE FROM active_work WHERE id = ?").bind(id),
       ]);
       if (results[results.length - 1].meta.changes === 0) {
+        /* 再送やほかの画面で、この計測をすでに記録していれば、作らずにその記録を返す */
+        const recorded = await c.env.DB.prepare(
+          "SELECT id, title, started_at, ended_at, created_at, updated_at FROM work_records WHERE id = ?",
+        )
+          .bind(id)
+          .first<WorkRecordRow>();
+        if (recorded) {
+          return c.json(await toWorkRecordResponse(c.env.DB, recorded), 200);
+        }
+
         return errorResponse(
           c,
           404,
