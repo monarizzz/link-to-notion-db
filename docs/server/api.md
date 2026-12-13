@@ -31,6 +31,7 @@
 | `INVALID_TIME_RANGE` | 422 | 開始日時が終了日時以降 |
 | `LABEL_NOT_FOUND` | 422 | 存在しないラベル ID が含まれる |
 | `WORK_RECORD_NOT_FOUND` | 404 | 指定した ID の作業記録が無い |
+| `ACTIVE_WORK_CONFLICT` | 409 | すでに計測中の作業がある |
 
 次の 2 つは Hono（`zValidator`）の標準の挙動に任せている。
 
