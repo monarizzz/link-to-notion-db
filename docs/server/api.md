@@ -32,6 +32,7 @@
 | `LABEL_NOT_FOUND` | 422 | 存在しないラベル ID が含まれる |
 | `WORK_RECORD_NOT_FOUND` | 404 | 指定した ID の作業記録が無い |
 | `ACTIVE_WORK_CONFLICT` | 409 | すでに計測中の作業がある |
+| `ACTIVE_WORK_NOT_FOUND` | 404 | 計測を終えようとしたが、計測中の作業が無い |
 
 次の 2 つは Hono（`zValidator`）の標準の挙動に任せている。
 

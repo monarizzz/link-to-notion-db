@@ -31,29 +31,38 @@ export const toWorkRecordResponse = async (
   return { ...toWorkRecordIsoDates(row), labels };
 };
 
-/** 作業記録とラベルの紐付けを作る文。batch に渡して 1 つのトランザクションで実行する */
+/**
+ * 作業記録とラベルの紐付けを作る文。batch に渡して 1 つのトランザクションで実行する。
+ * isOnlyWhileActiveWork なら、計測中の記録があるときだけ作る
+ */
 export const prepareInsertWorkRecord = (
   db: D1Database,
   row: WorkRecordRow,
   labelIds: string[],
-) => [
-  db
-    .prepare(
-      "INSERT INTO work_records (id, title, started_at, ended_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
-    )
-    .bind(
-      row.id,
-      row.title,
-      row.started_at,
-      row.ended_at,
-      row.created_at,
-      row.updated_at,
-    ),
-  ...labelIds.map((labelId) =>
+  { isOnlyWhileActiveWork = false } = {},
+) => {
+  const condition = isOnlyWhileActiveWork
+    ? " WHERE EXISTS (SELECT 1 FROM active_work)"
+    : "";
+  return [
     db
       .prepare(
-        "INSERT INTO work_record_labels (work_record_id, label_id) VALUES (?, ?)",
+        `INSERT INTO work_records (id, title, started_at, ended_at, created_at, updated_at) SELECT ?, ?, ?, ?, ?, ?${condition}`,
       )
-      .bind(row.id, labelId),
-  ),
-];
+      .bind(
+        row.id,
+        row.title,
+        row.started_at,
+        row.ended_at,
+        row.created_at,
+        row.updated_at,
+      ),
+    ...labelIds.map((labelId) =>
+      db
+        .prepare(
+          `INSERT INTO work_record_labels (work_record_id, label_id) SELECT ?, ?${condition}`,
+        )
+        .bind(row.id, labelId),
+    ),
+  ];
+};
