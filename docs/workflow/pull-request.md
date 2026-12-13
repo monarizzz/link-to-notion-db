@@ -45,5 +45,5 @@
 
 ### 子
 
-- Issue: 作業ごとに作り、親 Issue のサブ Issue にする。1 子 Issue = 1 子 PR
+- Issue: 作業ごとに作り、親 Issue のサブ Issue にする。1 子 Issue = 1 子 PR。「目的・背景」は「なし」とし、作業に要る事実は「詳細」に書く
 - PR: 子の作業ブランチから親ブランチ宛て。「関連 Issue」には親 Issue を `Refs #<番号>` で書く。`Close` は `main` 宛てでしか効かないため、子 Issue は親 PR で閉じる
