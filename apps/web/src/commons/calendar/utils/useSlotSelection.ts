@@ -7,13 +7,20 @@ type PointerEvent = React.PointerEvent<HTMLElement>;
 /** 選んだ範囲。SNAP_MINUTES 刻みの番号で、end は含まない */
 export type SlotRange = { start: number; end: number };
 
+type Callbacks = {
+  /** ホバー・ドラッグで選んでいる範囲が変わるたびに呼ぶ。選んでいなければ null */
+  onSelectChange?: (selected: SlotRange | null) => void;
+  /** ドラッグ（タッチはタップ）で選び終わったときに呼ぶ */
+  onSelectEnd?: (selected: SlotRange) => void;
+};
+
 /**
  * 時間帯の選択。返す handlers を、0:00 から始まる要素に付ける。
  * マウスはドラッグで選び、タッチはスクロールと区別するため指を離したときに 1 枠選ぶ
  */
 export const useSlotSelection = (
   slots: number,
-  onSelect: (selected: SlotRange) => void,
+  { onSelectChange, onSelectEnd }: Callbacks,
 ) => {
   const [hover, setHover] = useState<number | null>(null);
   const [anchor, setAnchor] = useState<number | null>(null);
@@ -31,9 +38,19 @@ export const useSlotSelection = (
     end: Math.max(a, b) + 1,
   });
 
+  /** ポインタの状態を変え、選んでいる範囲が変わったら知らせる */
+  const update = (nextHover: number | null, nextAnchor: number | null) => {
+    if (nextHover !== hover || nextAnchor !== anchor) {
+      onSelectChange?.(
+        nextHover === null ? null : between(nextAnchor ?? nextHover, nextHover),
+      );
+    }
+    setHover(nextHover);
+    setAnchor(nextAnchor);
+  };
+
   const reset = () => {
-    setHover(null);
-    setAnchor(null);
+    update(null, null);
     setTapY(null);
   };
 
@@ -45,31 +62,28 @@ export const useSlotSelection = (
         return;
       }
       e.currentTarget.setPointerCapture(e.pointerId);
-      setAnchor(toSlot(e));
-      setHover(toSlot(e));
+      update(toSlot(e), toSlot(e));
     },
     onPointerMove: (e: PointerEvent) => {
-      if (e.pointerType === "mouse") setHover(toSlot(e));
+      if (e.pointerType === "mouse") update(toSlot(e), anchor);
     },
     onPointerUp: (e: PointerEvent) => {
       if (e.pointerType !== "mouse") {
         if (tapY !== null && Math.abs(e.clientY - tapY) < TAP_TOLERANCE) {
-          onSelect(between(toSlot(e), toSlot(e)));
+          onSelectEnd?.(between(toSlot(e), toSlot(e)));
         }
         reset();
         return;
       }
       if (anchor === null) return;
-      onSelect(between(anchor, toSlot(e)));
-      setAnchor(null);
+      onSelectEnd?.(between(anchor, toSlot(e)));
+      update(toSlot(e), null);
     },
     onPointerLeave: () => {
-      if (anchor === null) setHover(null);
+      if (anchor === null) update(null, null);
     },
     onPointerCancel: reset,
   };
 
-  const selected = hover === null ? null : between(anchor ?? hover, hover);
-
-  return { selected, handlers };
+  return handlers;
 };
