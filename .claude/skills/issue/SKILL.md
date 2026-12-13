@@ -10,11 +10,12 @@ description: docs/workflow/pull-request.md と .github/ISSUE_TEMPLATE/ に沿っ
 ## 作成するとき
 
 1. docs/workflow/pull-request.md と、使うテンプレートを `.github/ISSUE_TEMPLATE/` から読む
+   - 機能単位の親 Issue → `parent_template.md`
    - 機能の追加・変更 → `enhancement_template.md`
    - 不具合 → `bug_template.md`
    - それ以外（refactor / docs / ci / chore） → `task_template.md`
 2. 分割するか決める
-   - 1 Issue = 1 PR で閉じられる単位にする
+   - 1 Issue = 1 PR で閉じられる単位にする。複数の PR が要る機能は、親 Issue と子 Issue に分ける（[親と子](../../../docs/workflow/pull-request.md#親と子)）
    - 分割の仕方はユーザーに確認する
 3. テンプレートの全節を埋めた本文を作る
    - 見出しはすべて残し、HTML コメントは消す
@@ -24,7 +25,9 @@ description: docs/workflow/pull-request.md と .github/ISSUE_TEMPLATE/ に沿っ
 4. `gh issue create --title "<件名>" --label <ラベル> --body-file <本文ファイル>` で作成する
    - 件名の形式は docs/workflow/pull-request.md に従う
    - ラベルは種別に合うもの（[対応表](../../../docs/workflow/git-commit-principles.md#種別)）
-5. 作成した Issue の URL を返す
+5. 子 Issue なら、親 Issue のサブ Issue にする
+   - `gh api repos/{owner}/{repo}/issues/<親の番号>/sub_issues -F sub_issue_id=<子の id>`（子の id は `gh api repos/{owner}/{repo}/issues/<子の番号> --jq .id`）
+6. 作成した Issue の URL を返す
 
 ## 「決めること」が決まったとき
 

@@ -7,6 +7,7 @@
 <!--
 このPRで閉じる Issue: Close #123
 関連するだけの Issue: Refs #123
+子 PR は親 Issue を Refs、親 PR は親 Issue と子 Issue をすべて Close で書く
 無い場合は N/A と記載
 -->
 
