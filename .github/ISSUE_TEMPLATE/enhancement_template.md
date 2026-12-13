@@ -2,7 +2,7 @@
 name: 機能の追加・変更
 about: 機能の追加・既存機能の変更に使うテンプレートです
 title: 'feat '
-labels: enhancement
+labels: 機能の追加・変更
 assignees: ''
 ---
 

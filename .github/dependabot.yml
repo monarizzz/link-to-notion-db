@@ -1,6 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
+    labels: ["依存更新"]
     directory: /
     schedule:
       interval: weekly
@@ -10,6 +11,7 @@ updates:
 
   # pnpm のワークスペースは、ルートと各アプリの package.json をそれぞれ対象にする
   - package-ecosystem: npm
+    labels: ["依存更新"]
     directories:
       - /
       - /apps/*
