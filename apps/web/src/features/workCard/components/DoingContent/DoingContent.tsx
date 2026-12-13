@@ -1,5 +1,4 @@
 import dayjs from "dayjs";
-import { useWatch } from "react-hook-form";
 
 import type { Label } from "@/infra/client";
 import Check from "@public/check.svg";
@@ -8,11 +7,14 @@ import "@/libs/dayjs/config";
 
 type Props = {
   labels: Label[];
+  /** 計測の開始時刻 */
+  start: string;
+  /** 計測中の作業のラベルの ID。選んでいなければ undefined */
+  label: string | undefined;
   onStop: () => void;
 };
 
-const DoingContent = ({ labels, onStop }: Props) => {
-  const [start, label] = useWatch({ name: ["start", "label"] });
+const DoingContent = ({ labels, start, label, onStop }: Props) => {
   const labelName = labels.find(({ id }) => id === label)?.name;
 
   return (
@@ -37,6 +39,7 @@ const DoingContent = ({ labels, onStop }: Props) => {
       </div>
       <button
         type="button"
+        aria-label="計測を終了"
         onClick={onStop}
         className="rounded-3xl bg-doing p-[3.5px] shadow-[0_0_12px_rgba(53,127,246,0.2)]"
       >

@@ -1,9 +1,6 @@
-import dayjs from "dayjs";
-import { useFormContext, useWatch } from "react-hook-form";
+import { useState } from "react";
 
-import SubmitModal from "@/commons/modal/components/SubmitModal/SubmitModal";
-import type { Label } from "@/infra/client";
-import { DATETIME_FORMAT } from "@/libs/dayjs/config";
+import type { ActiveWork, Label } from "@/infra/client";
 
 import DoingContent from "../DoingContent/DoingContent";
 import InputContent from "../InputContent/InputContent";
@@ -11,39 +8,60 @@ import InputContent from "../InputContent/InputContent";
 type Props = {
   labels: Label[];
   onLabelsChanged: () => Promise<unknown>;
+  /** 計測中の記録。計測中でなければ null */
+  activeWork: ActiveWork | null;
+  /** 選んだラベルで計測を始める。開始時刻はサーバーが決める */
+  onStart: (label: string | undefined) => Promise<void>;
+  /** 計測を止める。記録するために、止めた計測中の記録を渡す */
+  onStop: (activeWork: ActiveWork) => void;
+  /** 開始の失敗や、ほかの画面での記録をカードの下に出す */
+  errorMessage?: string;
 };
 
-const WorkCard = ({ labels, onLabelsChanged }: Props) => {
-  const { setValue } = useFormContext();
-  const [start, end] = useWatch({ name: ["start", "end"] });
+const WorkCard = ({
+  labels,
+  onLabelsChanged,
+  activeWork,
+  onStart,
+  onStop,
+  errorMessage,
+}: Props) => {
+  const [isStarting, setIsStarting] = useState(false);
 
-  const setNow = (name: "start" | "end") =>
-    setValue(name, dayjs().format(DATETIME_FORMAT), {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
+  const handleStart = async (label: string | undefined) => {
+    setIsStarting(true);
+    try {
+      await onStart(label);
+    } finally {
+      setIsStarting(false);
+    }
+  };
 
   return (
-    <>
-      <div className="flex w-full max-w-90 items-center gap-3 rounded-3xl bg-[#3A3A3A] px-4 py-3.5">
-        {start ? (
-          <DoingContent labels={labels} onStop={() => setNow("end")} />
+    <div className="flex w-full max-w-90 flex-col gap-2">
+      <div className="flex w-full items-center gap-3 rounded-3xl bg-[#3A3A3A] px-4 py-3.5">
+        {activeWork ? (
+          <DoingContent
+            labels={labels}
+            start={activeWork.started_at}
+            label={activeWork.label?.id}
+            onStop={() => onStop(activeWork)}
+          />
         ) : (
           <InputContent
             labels={labels}
             onLabelsChanged={onLabelsChanged}
-            onStart={() => setNow("start")}
+            onStart={handleStart}
+            isStarting={isStarting}
           />
         )}
       </div>
-      <SubmitModal
-        labels={labels}
-        isOpenModal={Boolean(start && end)}
-        onClose={() =>
-          setValue("end", null, { shouldDirty: true, shouldValidate: true })
-        }
-      />
-    </>
+      {errorMessage && (
+        <p role="alert" className="px-4 text-[11px] text-destructive">
+          {errorMessage}
+        </p>
+      )}
+    </div>
   );
 };
 

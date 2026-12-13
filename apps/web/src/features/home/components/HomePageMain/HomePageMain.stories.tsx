@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { fn } from "storybook/test";
+import dayjs from "dayjs";
+import { expect, fn, userEvent, within } from "storybook/test";
 
 import HomePageMain from "./HomePageMain";
 
@@ -15,6 +16,9 @@ const meta = {
     },
   },
   args: {
+    activeWorks: [],
+    onActiveWorkStarted: fn(),
+    onActiveWorkFinished: fn(),
     onLabelsChanged: fn(async () => undefined),
   },
 } satisfies Meta<typeof HomePageMain>;
@@ -57,5 +61,88 @@ export const Default: Story = {
       to: new Date("2026-05-04T00:00:00+09:00").getTime(),
     },
     onWorkRecordsChanged: () => {},
+  },
+};
+
+/** ページを開いたときに計測中なら、その開始時刻とラベルで計測中の表示にする */
+export const RestoredActiveWork: Story = {
+  args: {
+    ...Default.args,
+    activeWorks: [
+      {
+        id: "active-1",
+        started_at: "2026-05-03T01:00:00.000Z",
+        label: { id: "1", name: "開発", color: "#4A90D9" },
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    /* 表示する時刻は実行環境のタイムゾーンで変わるので、形だけを確かめる */
+    await expect(await canvas.findByText(/^\d{2}:\d{2}~$/)).toBeInTheDocument();
+    await expect(canvas.queryByText("何をしますか？")).toBeNull();
+  },
+};
+
+/** 計測中の記録が複数あれば、開始が最も新しいものを出す */
+export const LatestActiveWork: Story = {
+  args: {
+    ...Default.args,
+    activeWorks: [
+      {
+        id: "active-2",
+        started_at: "2026-05-03T03:00:00.000Z",
+        label: { id: "2", name: "会議", color: "#E5A04B" },
+      },
+      {
+        id: "active-1",
+        started_at: "2026-05-03T01:00:00.000Z",
+        label: { id: "1", name: "開発", color: "#4A90D9" },
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* 表示する時刻は実行環境のタイムゾーンで変わるので、同じタイムゾーンで期待する文言を作る */
+    const startText = (startedAt: string) =>
+      `${dayjs(startedAt).format("HH:mm")}~`;
+
+    await expect(
+      await canvas.findByText(startText("2026-05-03T03:00:00.000Z")),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.queryByText(startText("2026-05-03T01:00:00.000Z")),
+    ).toBeNull();
+  },
+};
+
+/** 計測を止めると、記録モーダルを開く */
+export const Stop: Story = {
+  args: RestoredActiveWork.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "計測を終了" }));
+
+    await expect(
+      await canvas.findByText("何をしましたか？"),
+    ).toBeInTheDocument();
+  },
+};
+
+/** 記録モーダルを閉じると、計測中の表示に戻る */
+export const StopThenClose: Story = {
+  args: RestoredActiveWork.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "計測を終了" }));
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "閉じる" }),
+    );
+
+    await expect(canvas.queryByText("何をしましたか？")).toBeNull();
+    await expect(canvas.getByText(/^\d{2}:\d{2}~$/)).toBeInTheDocument();
   },
 };

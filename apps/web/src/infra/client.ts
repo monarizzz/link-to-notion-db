@@ -26,3 +26,17 @@ export type CreateLabelInput = InferRequestType<
 export type UpdateWorkRecordInput = InferRequestType<
   ApiClient["api"]["work-records"][":id"]["$patch"]
 >["json"];
+
+export type FinishActiveWorkInput = InferRequestType<
+  ApiClient["api"]["active-work"][":id"]["finish"]["$post"]
+>["json"];
+
+export type StartActiveWorkInput = InferRequestType<
+  ApiClient["api"]["active-work"]["$post"]
+>["json"];
+
+/** 計測中の記録 */
+export type ActiveWork = InferResponseType<
+  ApiClient["api"]["active-work"]["$get"],
+  200
+>[number];

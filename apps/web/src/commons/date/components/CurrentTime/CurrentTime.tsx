@@ -2,19 +2,25 @@
 
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
-import { useWatch } from "react-hook-form";
 
 import "@/libs/dayjs/config";
 import { getCurrent } from "../../utils/getCurrent";
 
-const CurrentTime = () => {
+type Props = {
+  /** 計測の開始時刻。渡すと、現在時刻の代わりに経過時間を出す */
+  start?: string;
+  /** 計測を止めた時刻。start と一緒に渡すと、経過時間をこの時刻で止める */
+  end?: string;
+};
+
+const CurrentTime = ({ start, end }: Props) => {
   const [time, setTime] = useState(getCurrent("HH:mm"));
   const [, setTick] = useState(1);
 
-  const [start, end] = useWatch({ name: ["start", "end"] });
+  const isStopped = Boolean(start && end);
 
   useEffect(() => {
-    if (end) return;
+    if (isStopped) return;
 
     const interval = setInterval(() => {
       setTime(getCurrent("HH:mm"));
@@ -22,7 +28,7 @@ const CurrentTime = () => {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [end]);
+  }, [isStopped]);
 
   return (
     <span
@@ -31,7 +37,7 @@ const CurrentTime = () => {
     >
       {start ? (
         <span>
-          {dayjs.duration(dayjs().diff(dayjs(start))).format("HH:mm:ss")}
+          {dayjs.duration(dayjs(end).diff(dayjs(start))).format("HH:mm:ss")}
         </span>
       ) : (
         time
