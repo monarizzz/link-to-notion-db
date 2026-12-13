@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import dayjs from "dayjs";
 import { FormProvider, useForm } from "react-hook-form";
 
 import CurrentDate from "@/commons/date/components/CurrentDate/CurrentDate";
@@ -8,9 +9,11 @@ import CurrentTime from "@/commons/date/components/CurrentTime/CurrentTime";
 import SideBar from "@/commons/sideBar/components/SideBar";
 import WorkCard from "@/features/workCard/components/WorkCard/WorkCard";
 import type { Label, WorkRecord } from "@/infra/client";
+import { DATETIME_FORMAT } from "@/libs/dayjs/config";
 import { DataForm, formSchema } from "@/libs/zod/workRecordSchema";
 
 import { saveMeasuredWorkRecord } from "../../utils/saveMeasuredWorkRecord";
+import { startActiveWork } from "../../utils/startActiveWork";
 import CalendarSection from "../CalendarSection/CalendarSection";
 
 type Props = {
@@ -34,6 +37,34 @@ const HomePageMain = ({
     resolver: zodResolver(formSchema),
     mode: "onChange",
   });
+
+  const onStart = async () => {
+    methods.clearErrors("root.start");
+
+    let result: Awaited<ReturnType<typeof startActiveWork>>;
+    try {
+      result = await startActiveWork(methods.getValues("label"));
+    } catch (error) {
+      console.error(error);
+      methods.setError("root.start", {
+        message: "計測を開始できませんでした。もう一度お試しください。",
+      });
+      return;
+    }
+
+    if (result.status === "conflict") {
+      methods.setError("root.start", {
+        message: "ほかの画面で計測中の作業があります。",
+      });
+      return;
+    }
+
+    methods.setValue(
+      "start",
+      dayjs(result.activeWork.started_at).format(DATETIME_FORMAT),
+      { shouldDirty: true, shouldValidate: true },
+    );
+  };
 
   const onSubmit = async (data: DataForm) => {
     let result: Awaited<ReturnType<typeof saveMeasuredWorkRecord>>;
@@ -70,7 +101,11 @@ const HomePageMain = ({
               format="YYYY.MM.DD"
             />
             <div className="flex w-full justify-center px-4 py-10 md:p-10">
-              <WorkCard labels={labels} onLabelsChanged={onLabelsChanged} />
+              <WorkCard
+                labels={labels}
+                onLabelsChanged={onLabelsChanged}
+                onStart={onStart}
+              />
             </div>
           </div>
         </form>

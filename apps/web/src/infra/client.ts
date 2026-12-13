@@ -30,3 +30,7 @@ export type UpdateWorkRecordInput = InferRequestType<
 export type FinishActiveWorkInput = InferRequestType<
   ApiClient["api"]["active-work"]["finish"]["$post"]
 >["json"];
+
+export type StartActiveWorkInput = InferRequestType<
+  ApiClient["api"]["active-work"]["$post"]
+>["json"];
