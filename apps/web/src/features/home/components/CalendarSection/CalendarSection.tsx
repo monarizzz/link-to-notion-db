@@ -19,82 +19,94 @@ type Props = {
   labels: Label[];
   records: WorkRecord[];
   range: { from: number; to: number };
-  /* 作成・更新・削除に成功したあとに呼ぶ。一覧の再取得に使う */
-  onSaved: () => void;
+  /** 作業記録の作成・更新・削除に成功したら呼ぶ（再取得用） */
+  onWorkRecordsChanged: () => void;
 };
 
-/* カレンダーで選んだ時間帯を記録モーダルから登録し、既存の記録はクリックで編集・削除する */
-const CalendarSection = ({ labels, records, range, onSaved }: Props) => {
+/** カレンダーで選んだ時間帯を記録モーダルから登録し、既存の記録はクリックで編集・削除する */
+const CalendarSection = ({
+  labels,
+  records,
+  range,
+  onWorkRecordsChanged,
+}: Props) => {
   const methods = useForm<DataForm>({
     resolver: zodResolver(formSchema),
     mode: "onChange",
   });
   const [isOpenModal, setIsOpenModal] = useState(false);
-  /* 編集中の作業記録の ID。新規登録のときは null */
-  const [editingId, setEditingId] = useState<string | null>(null);
-
-  /* モーダルで開始・終了を直しても追従するよう、フォームの値で範囲を表示する */
   const [start, end] = useWatch({
     control: methods.control,
     name: ["start", "end"],
   });
 
-  const pending =
-    isOpenModal && Date.parse(start) < Date.parse(end)
-      ? { start: Date.parse(start), end: Date.parse(end) }
-      : null;
+  /** ドラッグして選択している時間 */
+  const [selecting, setSelecting] = useState<{
+    start: number;
+    end: number;
+  } | null>(null);
 
-  const onSelect = ({ start, end }: { start: number; end: number }) => {
+  /** 編集中の作業記録の ID。新規登録のときは null */
+  const [isEditingId, setIsEditingId] = useState<string | null>(null);
+
+  /** カレンダー上の選択範囲 */
+  const highlight = isOpenModal
+    ? { start: Date.parse(start), end: Date.parse(end) }
+    : selecting;
+
+  /** カレンダー上の選択範囲から新規登録のモーダルを開く */
+  const openCreateModal = ({ start, end }: { start: number; end: number }) => {
     methods.reset({
       start: dayjs(start).format(DATETIME_FORMAT),
       end: dayjs(end).format(DATETIME_FORMAT),
     });
-    setEditingId(null);
+    setIsEditingId(null);
     setIsOpenModal(true);
   };
 
-  const onRecordClick = (record: WorkRecord) => {
+  /** 既存の記録から編集用のモーダルを開く */
+  const openEditModal = (record: WorkRecord) => {
     methods.reset({
       start: dayjs(record.started_at).format(DATETIME_FORMAT),
       end: dayjs(record.ended_at).format(DATETIME_FORMAT),
       title: record.title ?? "",
       label: record.labels[0]?.id,
     });
-    setEditingId(record.id);
+    setIsEditingId(record.id);
     setIsOpenModal(true);
   };
 
   const onSubmit = async (data: DataForm) => {
     try {
-      await (editingId
-        ? updateWorkRecord(editingId, data)
+      await (isEditingId
+        ? updateWorkRecord(isEditingId, data)
         : saveWorkRecord(data));
     } catch (error) {
       console.error(error);
       methods.setError("root.save", {
-        message: "作業記録を保存できませんでした。もう一度お試しください。",
+        message: "作業記録を保存できませんでした。",
       });
       return;
     }
 
     setIsOpenModal(false);
-    onSaved();
+    onWorkRecordsChanged();
   };
 
   const onDelete = async () => {
-    if (!editingId) return;
+    if (!isEditingId) return;
     try {
-      await deleteWorkRecord(editingId);
+      await deleteWorkRecord(isEditingId);
     } catch (error) {
       console.error(error);
       methods.setError("root.delete", {
-        message: "作業記録を削除できませんでした。もう一度お試しください。",
+        message: "作業記録を削除できませんでした。",
       });
       return;
     }
 
     setIsOpenModal(false);
-    onSaved();
+    onWorkRecordsChanged();
   };
 
   return (
@@ -102,9 +114,10 @@ const CalendarSection = ({ labels, records, range, onSaved }: Props) => {
       <DailyCalendar
         records={records}
         range={range}
-        onSelect={onSelect}
-        pending={pending}
-        onRecordClick={onRecordClick}
+        highlight={highlight}
+        onSelectChange={setSelecting}
+        onSelectEnd={openCreateModal}
+        onRecordClick={openEditModal}
       />
       <FormProvider {...methods}>
         <form onSubmit={methods.handleSubmit(onSubmit)}>
@@ -112,7 +125,7 @@ const CalendarSection = ({ labels, records, range, onSaved }: Props) => {
             labels={labels}
             isOpenModal={isOpenModal}
             onClose={() => setIsOpenModal(false)}
-            onDelete={editingId ? onDelete : undefined}
+            onDelete={isEditingId ? onDelete : undefined}
           />
         </form>
       </FormProvider>

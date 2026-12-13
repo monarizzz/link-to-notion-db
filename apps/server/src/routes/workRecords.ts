@@ -1,21 +1,24 @@
 import { zValidator } from "@hono/zod-validator";
 import { type Context, Hono } from "hono";
 
-import { errorResponse, handleValidationResult } from "../errors";
+import { isAllLabelsFound } from "../db/labels";
+import {
+  prepareInsertWorkRecord,
+  toWorkRecordIsoDates,
+  toWorkRecordResponse,
+  type WorkRecordRow,
+} from "../db/workRecords";
+import {
+  errorResponse,
+  handleValidationResult,
+  invalidTimeRange,
+  labelNotFound,
+} from "../errors";
 import {
   createWorkRecordSchema,
   updateWorkRecordSchema,
   workRecordsRangeQuerySchema,
 } from "../schemas/workRecords";
-
-type WorkRecordRow = {
-  id: string;
-  title: string | null;
-  started_at: number;
-  ended_at: number;
-  created_at: number;
-  updated_at: number;
-};
 
 type WorkRecordLabelRow = {
   work_record_id: string;
@@ -24,54 +27,8 @@ type WorkRecordLabelRow = {
   color: string;
 };
 
-/* 作業記録の行の日時を ISO 8601 にする */
-const toIsoDates = (row: WorkRecordRow) => ({
-  ...row,
-  started_at: new Date(row.started_at).toISOString(),
-  ended_at: new Date(row.ended_at).toISOString(),
-  created_at: new Date(row.created_at).toISOString(),
-  updated_at: new Date(row.updated_at).toISOString(),
-});
-
-/* 指定したラベル ID が存在するか */
-const isAllLabelsFound = async (
-  db: D1Database,
-  labelIds: string[],
-): Promise<boolean> => {
-  if (labelIds.length === 0) return true;
-  const { results } = await db
-    .prepare(
-      `SELECT id FROM labels WHERE id IN (${labelIds.map(() => "?").join(", ")})`,
-    )
-    .bind(...labelIds)
-    .all<{ id: string }>();
-  return results.length === labelIds.length;
-};
-
-/* 作業記録の行に紐付いたラベルを付け、日時を ISO 8601 にして返す形にする */
-const toResponse = async (db: D1Database, row: WorkRecordRow) => {
-  const { results: labels } = await db
-    .prepare(
-      "SELECT labels.id, labels.name, labels.color FROM work_record_labels JOIN labels ON labels.id = work_record_labels.label_id WHERE work_record_labels.work_record_id = ? ORDER BY labels.created_at",
-    )
-    .bind(row.id)
-    .all<{ id: string; name: string; color: string }>();
-
-  return { ...toIsoDates(row), labels };
-};
-
-const invalidTimeRange = (c: Context) =>
-  errorResponse(c, 422, "INVALID_TIME_RANGE", "入力内容に誤りがあります", {
-    ended_at: ["終了日時は開始日時より後にしてください"],
-  });
-
 const workRecordNotFound = (c: Context) =>
   errorResponse(c, 404, "WORK_RECORD_NOT_FOUND", "作業記録が見つかりません");
-
-const labelNotFound = (c: Context) =>
-  errorResponse(c, 422, "LABEL_NOT_FOUND", "入力内容に誤りがあります", {
-    label_ids: ["存在しないラベルが含まれています"],
-  });
 
 export const workRecordsRouters = new Hono<{
   Bindings: CloudflareBindings;
@@ -102,7 +59,7 @@ export const workRecordsRouters = new Hono<{
         ).bind(to, from),
       ]);
       const workRecords = (records.results as WorkRecordRow[]).map((row) => ({
-        ...toIsoDates(row),
+        ...toWorkRecordIsoDates(row),
         labels: (recordLabels.results as WorkRecordLabelRow[])
           .filter((label) => label.work_record_id === row.id)
           .map(({ id, name, color }) => ({ id, name, color })),
@@ -129,28 +86,17 @@ export const workRecordsRouters = new Hono<{
       const id = crypto.randomUUID();
       const now = Date.now();
 
-      await c.env.DB.batch([
-        c.env.DB.prepare(
-          "INSERT INTO work_records (id, title, started_at, ended_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
-        ).bind(id, title, started_at, ended_at, now, now),
-        ...label_ids.map((labelId) =>
-          c.env.DB.prepare(
-            "INSERT INTO work_record_labels (work_record_id, label_id) VALUES (?, ?)",
-          ).bind(id, labelId),
-        ),
-      ]);
+      const row = {
+        id,
+        title,
+        started_at,
+        ended_at,
+        created_at: now,
+        updated_at: now,
+      };
+      await c.env.DB.batch(prepareInsertWorkRecord(c.env.DB, row, label_ids));
 
-      return c.json(
-        await toResponse(c.env.DB, {
-          id,
-          title,
-          started_at,
-          ended_at,
-          created_at: now,
-          updated_at: now,
-        }),
-        201,
-      );
+      return c.json(await toWorkRecordResponse(c.env.DB, row), 201);
     },
   )
 
@@ -211,7 +157,7 @@ export const workRecordsRouters = new Hono<{
         return workRecordNotFound(c);
       }
 
-      return c.json(await toResponse(c.env.DB, updated), 200);
+      return c.json(await toWorkRecordResponse(c.env.DB, updated), 200);
     },
   )
 

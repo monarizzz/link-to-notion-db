@@ -1,6 +1,6 @@
 ---
 name: start
-description: 最新の main から作業ブランチを切り、リモートで削除済みのローカルブランチを片付ける。作業を始めるとき、Issue に取りかかるときに使う。使い方 /start <種別>/<内容>
+description: 最新の main（子の作業なら親ブランチ）から作業ブランチを切り、リモートで削除済みのローカルブランチを片付ける。作業を始めるとき、Issue に取りかかるときに使う。使い方 /start <種別>/<内容> [親ブランチ]
 ---
 
 # /start
@@ -12,7 +12,11 @@ description: 最新の main から作業ブランチを切り、リモートで�
 1. `git status --short` で未コミットの変更を確認する
    - 変更があれば止めて、どう扱うかユーザーに確認する
 2. `git fetch --prune` する
-3. `git switch main` して `git pull` する
+3. 起点のブランチ（親ブランチの指定があればそれ、無ければ `main`）に `git switch` して `git pull` する
+   - 子 Issue に取りかかるときは、親 Issue の親ブランチを起点にする
+   - 親ブランチがまだ無ければ、`main` から親ブランチ（`<種別>/<機能>`）を切り、次を行う
+     - `git commit --allow-empty -m "<種別> <機能> の作業を始める"` で空コミットを積み、`git push -u origin HEAD` する
+     - `/pr` の手順で、親 Issue を閉じる親 PR を `main` 宛てにドラフト（`--draft`）で作る
 4. `git branch -vv` で `gone` のブランチを探し、`git branch -d` で削除する
    - `-d` で消せない（マージされていない）ものは消さずに報告する
 5. ブランチ名を決める

@@ -3,9 +3,10 @@ import { expect, fireEvent, fn, waitFor, within } from "storybook/test";
 
 import DailyCalendar from "./DailyCalendar";
 
-/* 2026-11-28 0:00 (JST) */
+/** 2026-11-28 0:00 (JST) */
 const from = Date.parse("2026-11-28T00:00:00+09:00");
-const range = { from, to: from + 24 * 60 * 60 * 1000 };
+const DAY_MS = 24 * 60 * 60 * 1000;
+const range = { from, to: from + DAY_MS };
 
 const record = (
   id: string,
@@ -28,9 +29,16 @@ const meta = {
   parameters: {
     layout: "fullscreen",
   },
+  beforeEach: () => {
+    /* spyOn(Date, "now") だとテストが終わらなくなるため、直接差し替えて後で戻す */
+    const realNow = Date.now;
+    Date.now = () => Date.parse("2026-11-28T19:48:00+09:00");
+    return () => {
+      Date.now = realNow;
+    };
+  },
   args: {
     range,
-    now: Date.parse("2026-11-28T19:48:00+09:00"),
     records: [
       record("1", "履修登録", "09:00", "10:00", "#5A9EEF"),
       record("2", "UIデザインの修正", "10:30", "11:30"),
@@ -49,7 +57,7 @@ export const Empty: Story = {
   args: { records: [] },
 };
 
-/* 前日から続く記録は 0:00 から、翌日へ続く記録は 24:00 までを表示する */
+/** 前日から続く記録は 0:00 から、翌日へ続く記録は 24:00 までを表示する */
 export const AcrossMidnight: Story = {
   args: {
     records: [
@@ -65,13 +73,9 @@ export const AcrossMidnight: Story = {
   },
 };
 
-export const OtherDay: Story = {
-  args: { now: Date.parse("2026-11-29T10:00:00+09:00") },
-};
-
-/* ドラッグ（タッチはタップ）で時間帯を選べる */
+/** ドラッグ（タッチはタップ）で時間帯を選べる */
 export const Selectable: Story = {
-  args: { onSelect: fn() },
+  args: { onSelectChange: fn(), onSelectEnd: fn() },
   play: async ({ args, canvasElement }) => {
     const area = await waitFor(() => {
       const element =
@@ -102,8 +106,13 @@ export const Selectable: Story = {
       clientY: top + 7 * h + 2,
     });
     await fireEvent.pointerMove(area, { ...pointer, clientY: top + 9.6 * h });
+    /* ドラッグ中も選んでいる時間帯を受け取れる */
+    await expect(args.onSelectChange).toHaveBeenLastCalledWith({
+      start: hour(7),
+      end: hour(9.75),
+    });
     await fireEvent.pointerUp(area, { ...pointer, clientY: top + 9.6 * h });
-    await expect(args.onSelect).toHaveBeenLastCalledWith({
+    await expect(args.onSelectEnd).toHaveBeenLastCalledWith({
       start: hour(7),
       end: hour(9.75),
     });
@@ -114,7 +123,7 @@ export const Selectable: Story = {
       clientY: top + 3 * h + 2,
     });
     await fireEvent.pointerUp(area, { ...pointer, clientY: top + 2 * h + 2 });
-    await expect(args.onSelect).toHaveBeenLastCalledWith({
+    await expect(args.onSelectEnd).toHaveBeenLastCalledWith({
       start: hour(2),
       end: hour(3.25),
     });
@@ -123,7 +132,7 @@ export const Selectable: Story = {
     const touch = { ...pointer, pointerId: 2, pointerType: "touch" };
     await fireEvent.pointerDown(area, { ...touch, clientY: top + 12 * h + 2 });
     await fireEvent.pointerUp(area, { ...touch, clientY: top + 12 * h + 4 });
-    await expect(args.onSelect).toHaveBeenLastCalledWith({
+    await expect(args.onSelectEnd).toHaveBeenLastCalledWith({
       start: hour(12),
       end: hour(12.25),
     });
@@ -131,13 +140,13 @@ export const Selectable: Story = {
     /* 指が動いたらスクロールとみなして選ばない */
     await fireEvent.pointerDown(area, { ...touch, clientY: top + 14 * h });
     await fireEvent.pointerUp(area, { ...touch, clientY: top + 15 * h });
-    await expect(args.onSelect).toHaveBeenCalledTimes(3);
+    await expect(args.onSelectEnd).toHaveBeenCalledTimes(3);
   },
 };
 
-/* 作業記録をクリックすると、その記録を受け取れる。記録の上では時間帯の選択は始まらない */
+/** 作業記録をクリックすると、その記録を受け取れる。記録の上では時間帯の選択は始まらない */
 export const RecordClickable: Story = {
-  args: { onSelect: fn(), onRecordClick: fn() },
+  args: { onSelectEnd: fn(), onRecordClick: fn() },
   play: async ({ args, canvasElement }) => {
     const block = await within(canvasElement).findByRole("button", {
       name: /履修登録/,
@@ -148,24 +157,24 @@ export const RecordClickable: Story = {
     await expect(args.onRecordClick).toHaveBeenCalledWith(
       expect.objectContaining({ id: "1" }),
     );
-    await expect(args.onSelect).not.toHaveBeenCalled();
+    await expect(args.onSelectEnd).not.toHaveBeenCalled();
   },
 };
 
-/* 登録モーダルを開いている間は、選んだ時間帯を示したままにする */
-export const Pending: Story = {
+/** 渡した時間帯を示す */
+export const Highlight: Story = {
   args: {
-    pending: {
+    highlight: {
       start: Date.parse("2026-11-28T11:00:00+09:00"),
       end: Date.parse("2026-11-28T12:45:00+09:00"),
     },
   },
 };
 
-/* 選んだ時間帯が表示する日と重ならなければ示さない */
-export const PendingOutOfRange: Story = {
+/** 選んだ時間帯が表示する日と重ならなければ示さない */
+export const HighlightOutOfRange: Story = {
   args: {
-    pending: {
+    highlight: {
       start: Date.parse("2026-11-27T11:00:00+09:00"),
       end: Date.parse("2026-11-27T12:45:00+09:00"),
     },

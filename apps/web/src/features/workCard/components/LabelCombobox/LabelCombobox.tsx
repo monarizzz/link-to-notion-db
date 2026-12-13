@@ -23,7 +23,7 @@ type Props = {
   placeholder: string;
   selectLabel: string;
   onSelect: (id: string) => void;
-  /* 入力した名前に一致するラベルが無いときに、その名前で呼ぶ */
+  /** 入力した名前に一致するラベルが無いときに、その名前で呼ぶ */
   onCreate: (name: string) => void;
   isCreating?: boolean;
   errorMessage?: string;

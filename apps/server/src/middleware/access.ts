@@ -3,7 +3,7 @@ import { verifyWithJwks } from "hono/jwt";
 
 import { errorResponse } from "../errors";
 
-/* Cloudflare Access を通ってきたリクエストかを確かめる */
+/** Cloudflare Access を通ってきたリクエストかを確かめる */
 export const accessJwt = createMiddleware<{ Bindings: CloudflareBindings }>(
   async (c, next) => {
     if (c.env.SKIP_ACCESS_JWT === "true") return await next();

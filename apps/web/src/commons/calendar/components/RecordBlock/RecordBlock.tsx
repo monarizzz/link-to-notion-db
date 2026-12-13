@@ -8,14 +8,14 @@ import type { WorkRecord } from "@/infra/client";
 
 type Props = {
   record: WorkRecord;
-  /* 表示する範囲（エポックミリ秒）。はみ出す部分は切って描く */
+  /** 表示する範囲（エポックミリ秒）。はみ出す部分は切って描く */
   range: { from: number; to: number };
   hourHeight: number;
-  /* 渡すと、クリックで記録を受け取れる。渡さなければ表示だけにし、下の時間帯の選択に操作を通す */
+  /** 渡すと、クリックで記録を受け取れる。渡さなければ表示だけにし、下の時間帯の選択に操作を通す */
   onClick?: (record: WorkRecord) => void;
 };
 
-/* 作業記録 1 件を、開始から終了の長さで描く */
+/** 作業記録 1 件を、開始から終了の長さで描く */
 const RecordBlock = ({ record, range, hourHeight, onClick }: Props) => {
   const start = Math.max(Date.parse(record.started_at), range.from);
   const end = Math.min(Date.parse(record.ended_at), range.to);

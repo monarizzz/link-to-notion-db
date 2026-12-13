@@ -1,27 +1,33 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { FormProvider, useForm } from "react-hook-form";
+import { useState } from "react";
 import { fn } from "storybook/test";
 
 import LabelSelect from "./LabelSelect";
 
-const FormDecorator = (Story: React.ComponentType) => {
-  const methods = useForm();
-  return (
-    <FormProvider {...methods}>
-      <Story />
-    </FormProvider>
-  );
-};
-
 const meta: Meta<typeof LabelSelect> = {
   title: "features/modal/components/LabelSelect",
   component: LabelSelect,
-  decorators: [FormDecorator],
   parameters: {
     layout: "fullscreen",
   },
   args: {
-    onLabelCreated: fn(async () => undefined),
+    value: undefined,
+    onChange: fn(),
+    onLabelsChanged: fn(async () => undefined),
+  },
+  /* 選んだラベルを表示に反映するため、値を Story の中で持つ */
+  render: function Render(args) {
+    const [value, setValue] = useState(args.value);
+    return (
+      <LabelSelect
+        {...args}
+        value={value}
+        onChange={(id) => {
+          setValue(id);
+          args.onChange(id);
+        }}
+      />
+    );
   },
 };
 

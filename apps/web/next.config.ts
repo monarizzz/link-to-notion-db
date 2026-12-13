@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* 本番は Cloudflare が /api/* を API の Worker へ振り分ける。Web から API へ中継する経路を本番に作らないよう、next dev のときだけ流す */
+  /** 本番は Cloudflare が /api/* を API の Worker へ振り分ける。Web から API へ中継する経路を本番に作らないよう、next dev のときだけ流す */
   async rewrites() {
     if (process.env.NODE_ENV !== "development") {
       return [];

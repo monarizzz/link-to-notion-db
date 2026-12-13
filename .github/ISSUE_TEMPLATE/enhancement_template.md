@@ -1,8 +1,8 @@
 ---
-name: 機能の追加・変更
-about: 機能の追加・既存機能の変更に使うテンプレートです
-title: 'feat '
-labels: enhancement
+name: 新規機能・機能変更・機能削除
+about: 機能の追加・変更・削除に使うテンプレートです。件名の種別は作業に合わせて替えます
+title: 'add '
+labels: ''
 assignees: ''
 ---
 

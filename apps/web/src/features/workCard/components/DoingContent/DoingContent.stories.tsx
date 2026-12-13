@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { FormProvider, useForm } from "react-hook-form";
 import { fn } from "storybook/test";
 
 import DoingContent from "./DoingContent";
@@ -10,23 +9,10 @@ const meta = {
     layout: "fullscreen",
   },
   args: {
+    start: "2026-03-24T10:00:00.000+0900",
+    label: "1",
     onStop: fn(),
   },
-  decorators: [
-    (Story) => {
-      const methods = useForm({
-        defaultValues: {
-          start: "2026-03-24T10:00:00.000+0900",
-          label: "1",
-        },
-      });
-      return (
-        <FormProvider {...methods}>
-          <Story />
-        </FormProvider>
-      );
-    },
-  ],
 } satisfies Meta<typeof DoingContent>;
 
 export default meta;
@@ -55,20 +41,8 @@ export const Default: Story = {
 };
 
 export const NoLabel: Story = {
-  args: Default.args,
-  decorators: [
-    (Story) => {
-      const methods = useForm({
-        defaultValues: {
-          start: "2026-03-24T10:00:00.000+0900",
-          label: undefined,
-        },
-      });
-      return (
-        <FormProvider {...methods}>
-          <Story />
-        </FormProvider>
-      );
-    },
-  ],
+  args: {
+    ...Default.args,
+    label: undefined,
+  },
 };

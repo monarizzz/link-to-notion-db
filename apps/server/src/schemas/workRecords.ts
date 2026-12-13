@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/* タイムゾーンの無い日時は日本時間として扱う */
+/** タイムゾーンの無い日時は日本時間として扱う */
 const dateTime = (fieldName: string) =>
   z
     .string({
@@ -49,7 +49,7 @@ export const createWorkRecordSchema = z.strictObject(
   { error: bodyError },
 );
 
-/* 省略した項目は変更しない。title は null・空文字、label_ids は null・[] で空にする */
+/** 省略した項目は変更しない。title は null・空文字、label_ids は null・[] で空にする */
 export const updateWorkRecordSchema = z.strictObject(
   {
     title: title.optional(),
@@ -60,7 +60,7 @@ export const updateWorkRecordSchema = z.strictObject(
   { error: bodyError },
 );
 
-/* 範囲の端（エポックミリ秒）を数値にする */
+/** 範囲の端（エポックミリ秒）を数値にする */
 const epochMillis = (fieldName: string) =>
   z
     .string({

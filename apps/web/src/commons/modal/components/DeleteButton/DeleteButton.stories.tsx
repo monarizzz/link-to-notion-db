@@ -16,7 +16,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/* 1 回目は確認に切り替わるだけで、2 回目で削除する */
+/** 1 回目は確認に切り替わるだけで、2 回目で削除する */
 export const Confirm: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);

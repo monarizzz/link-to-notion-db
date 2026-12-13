@@ -35,7 +35,7 @@ describe("GET /api/work-records", () => {
   const get = (query: string) =>
     app.request(`/api/work-records${query}`, { headers: accessHeaders }, env);
 
-  /* 日本時間の日時をエポックミリ秒にする */
+  /** 日本時間の日時をエポックミリ秒にする */
   const jst = (dateTime: string) => new Date(`${dateTime}+09:00`).getTime();
 
   const from = jst("2030-01-10T00:00");
@@ -339,7 +339,7 @@ describe("PATCH /api/work-records/:id", () => {
   const patchJson = (id: string, body: unknown) =>
     patch(id, JSON.stringify(body));
 
-  /* 更新の対象にする作業記録を作る */
+  /** 更新の対象にする作業記録を作る */
   const create = async () =>
     (await (
       await postJson({ ...validBody, title: "実装", label_ids: ["label-1"] })

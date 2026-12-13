@@ -1,6 +1,6 @@
 import { apiClient } from "@/infra/client";
 
-/* from・to はエポックミリ秒。範囲と重なる記録を返す */
+/** from・to はエポックミリ秒。範囲と重なる記録を返す */
 const getWorkRecords = async (from: number, to: number) => {
   const response = await apiClient().api["work-records"].$get({
     query: { from: String(from), to: String(to) },

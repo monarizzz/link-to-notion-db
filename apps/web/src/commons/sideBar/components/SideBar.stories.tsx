@@ -56,7 +56,7 @@ export const Default: Story = {
   },
 };
 
-/* 前日 23:00〜今日 1:00 の記録は、今日の 1 時間分だけ数える */
+/** 前日 23:00〜今日 1:00 の記録は、今日の 1 時間分だけ数える */
 export const CrossDay: Story = {
   args: {
     today: [

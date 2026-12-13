@@ -3,7 +3,7 @@ import { fn } from "storybook/test";
 
 import RecordBlock from "./RecordBlock";
 
-/* 2026-11-28 0:00 (JST) */
+/** 2026-11-28 0:00 (JST) */
 const from = Date.parse("2026-11-28T00:00:00+09:00");
 
 const record = (
@@ -44,7 +44,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/* 低い記録は時刻とタイトルを横に並べる */
+/** 低い記録は時刻とタイトルを横に並べる */
 export const Short: Story = {
   args: { record: record("面接準備", "00:00", "00:05", "#32D583") },
 };
@@ -57,7 +57,7 @@ export const WithoutTitle: Story = {
   args: { record: record(null, "00:00", "02:00", "#FFB547") },
 };
 
-/* onClick を渡すとクリックできる */
+/** onClick を渡すとクリックできる */
 export const Clickable: Story = {
   args: { onClick: fn() },
 };

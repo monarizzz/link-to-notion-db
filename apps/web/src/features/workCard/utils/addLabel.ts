@@ -2,7 +2,7 @@ import getLabels from "@/infra/api/getLabels";
 import postLabel from "@/infra/api/postLabel";
 import type { Label } from "@/infra/client";
 
-/*
+/**
  * 名前からラベルを用意する。同名のラベルがあればそれを返し、無ければ作る。
  * 色を選ぶ UI がまだ無いため、色は送らず API が決めた色で作る
  */
