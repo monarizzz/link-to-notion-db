@@ -1,8 +1,8 @@
 ---
 name: 機能（親）
 about: 機能単位の親 Issue に使うテンプレートです。作業は子 Issue に分けてサブ Issue にします
-title: 'feat '
-labels: 機能の追加・変更
+title: 'add '
+labels: 新規機能
 assignees: ''
 ---
 
