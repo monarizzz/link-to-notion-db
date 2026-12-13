@@ -31,7 +31,7 @@
 ### 親
 
 - Issue: [parent_template.md](../../.github/ISSUE_TEMPLATE/parent_template.md) で、実現したいことと必要な機能を書く
-- PR: 親ブランチから `main` 宛て。最初の子 PR を親ブランチにマージしてから作る。「関連 Issue」に、親 Issue と子 Issue をすべて `Close #<番号>` で書く
+- PR: 親ブランチから `main` 宛て。最初の子 Issue に取りかかるときに、空コミットを積んでドラフトで作り、子 Issue がすべて終わったらレビュー待ちにする。「関連 Issue」に、親 Issue と子 Issue をすべて `Close #<番号>` で書く
 
 ### 子
 
