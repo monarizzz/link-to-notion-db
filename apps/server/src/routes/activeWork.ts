@@ -11,6 +11,38 @@ const ACTIVE_WORK_ID = 1;
 export const activeWorkRouters = new Hono<{
   Bindings: CloudflareBindings;
 }>()
+  /* 計測中の記録の取得。計測中でなければ null を返す */
+  .get("/", async (c) => {
+    const row = await c.env.DB.prepare(
+      "SELECT active_work.started_at, labels.id AS label_id, labels.name AS label_name, labels.color AS label_color FROM active_work LEFT JOIN labels ON labels.id = active_work.label_id WHERE active_work.id = ?",
+    )
+      .bind(ACTIVE_WORK_ID)
+      .first<{
+        started_at: number;
+        label_id: string | null;
+        label_name: string | null;
+        label_color: string | null;
+      }>();
+    if (!row) {
+      return c.json(null, 200);
+    }
+
+    return c.json(
+      {
+        started_at: new Date(row.started_at).toISOString(),
+        label:
+          row.label_id !== null
+            ? {
+                id: row.label_id,
+                name: row.label_name!,
+                color: row.label_color!,
+              }
+            : null,
+      },
+      200,
+    );
+  })
+
   /* 計測の開始。開始時刻はサーバーの時刻にする */
   .post(
     "/",

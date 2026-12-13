@@ -35,6 +35,49 @@ beforeEach(async () => {
   await env.DB.prepare("DELETE FROM active_work").run();
 });
 
+describe("GET /api/active-work", () => {
+  const get = () =>
+    app.request("/api/active-work", { headers: accessHeaders }, env);
+
+  it("計測中でなければ 200 で null を返す", async () => {
+    const res = await get();
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toBeNull();
+  });
+
+  it("計測中の記録の開始時刻とラベルを返す", async () => {
+    await env.DB.prepare(
+      "INSERT INTO active_work (id, label_id, started_at, created_at) VALUES (1, 'label-1', ?, ?)",
+    )
+      .bind(Date.UTC(2026, 11, 13, 1, 0, 0), Date.UTC(2026, 11, 13, 1, 0, 0))
+      .run();
+
+    const res = await get();
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      started_at: "2026-12-13T01:00:00.000Z",
+      label: { id: "label-1", name: "開発", color: "#111111" },
+    });
+  });
+
+  it("ラベルが無い計測中の記録は label を null で返す", async () => {
+    await env.DB.prepare(
+      "INSERT INTO active_work (id, label_id, started_at, created_at) VALUES (1, NULL, ?, ?)",
+    )
+      .bind(Date.UTC(2026, 11, 13, 1, 0, 0), Date.UTC(2026, 11, 13, 1, 0, 0))
+      .run();
+
+    const res = await get();
+
+    expect(await res.json()).toEqual({
+      started_at: "2026-12-13T01:00:00.000Z",
+      label: null,
+    });
+  });
+});
+
 describe("POST /api/active-work", () => {
   describe("計測中の作業が無いとき", () => {
     it("サーバーの時刻を開始時刻にして計測中の記録を作り、ラベルを返す", async () => {
