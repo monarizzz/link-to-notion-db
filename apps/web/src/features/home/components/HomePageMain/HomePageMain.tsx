@@ -8,16 +8,19 @@ import CurrentDate from "@/commons/date/components/CurrentDate/CurrentDate";
 import CurrentTime from "@/commons/date/components/CurrentTime/CurrentTime";
 import SideBar from "@/commons/sideBar/components/SideBar";
 import WorkCard from "@/features/workCard/components/WorkCard/WorkCard";
-import type { Label, WorkRecord } from "@/infra/client";
+import type { ActiveWork, Label, WorkRecord } from "@/infra/client";
 import { DATETIME_FORMAT } from "@/libs/dayjs/config";
 import { DataForm, formSchema } from "@/libs/zod/workRecordSchema";
 
 import { saveMeasuredWorkRecord } from "../../utils/saveMeasuredWorkRecord";
 import { startActiveWork } from "../../utils/startActiveWork";
+import { toRestoredFormValues } from "../../utils/toRestoredFormValues";
 import CalendarSection from "../CalendarSection/CalendarSection";
 
 type Props = {
   labels: Label[];
+  /** ページを開いたときの計測中の記録。あればその開始時刻からタイマーを続ける */
+  activeWork: ActiveWork | null;
   today: WorkRecord[];
   todayRange: { from: number; to: number };
   /** 作業記録の作成・編集・削除時の再取得 */
@@ -28,6 +31,7 @@ type Props = {
 
 const HomePageMain = ({
   labels,
+  activeWork,
   today,
   todayRange,
   onWorkRecordsChanged,
@@ -36,6 +40,7 @@ const HomePageMain = ({
   const methods = useForm<DataForm>({
     resolver: zodResolver(formSchema),
     mode: "onChange",
+    defaultValues: toRestoredFormValues(activeWork),
   });
 
   const onStart = async () => {
@@ -78,7 +83,13 @@ const HomePageMain = ({
       return;
     }
 
-    methods.reset();
+    /* 引数なしの reset() は初期値（復元した計測）に戻すので、項目ごとに空の値を渡す */
+    methods.reset({
+      start: undefined,
+      end: undefined,
+      label: undefined,
+      title: undefined,
+    });
     /* ほかの画面で先に記録されていた。この計測は記録済みなので、計測していない状態に戻して伝える */
     if (result.status === "notFound") {
       methods.setError("root.finish", {

@@ -34,3 +34,8 @@ export type FinishActiveWorkInput = InferRequestType<
 export type StartActiveWorkInput = InferRequestType<
   ApiClient["api"]["active-work"]["$post"]
 >["json"];
+
+/** 計測中の記録。計測中でなければ API は null を返す */
+export type ActiveWork = NonNullable<
+  InferResponseType<ApiClient["api"]["active-work"]["$get"], 200>
+>;

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 
 import HomePageMain from "./HomePageMain";
 
@@ -15,6 +15,7 @@ const meta = {
     },
   },
   args: {
+    activeWork: null,
     onLabelsChanged: fn(async () => undefined),
   },
 } satisfies Meta<typeof HomePageMain>;
@@ -57,5 +58,23 @@ export const Default: Story = {
       to: new Date("2026-05-04T00:00:00+09:00").getTime(),
     },
     onWorkRecordsChanged: () => {},
+  },
+};
+
+/** ページを開いたときに計測中なら、その開始時刻とラベルで計測中の表示にする */
+export const RestoredActiveWork: Story = {
+  args: {
+    ...Default.args,
+    activeWork: {
+      started_at: "2026-05-03T01:00:00.000Z",
+      label: { id: "1", name: "開発", color: "#4A90D9" },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    /* 表示する時刻は実行環境のタイムゾーンで変わるので、形だけを確かめる */
+    await expect(await canvas.findByText(/^\d{2}:\d{2}~$/)).toBeInTheDocument();
+    await expect(canvas.queryByText("何をしますか？")).toBeNull();
   },
 };
