@@ -1,6 +1,6 @@
 ---
 name: pr
-description: 現在のブランチから main 宛ての PR を、docs/workflow/pull-request.md とテンプレートに沿って作成する。「PR 作って」と頼まれたときや、Issue の解決で PR を作るときに使う
+description: 現在のブランチから main 宛て（子の作業なら親ブランチ宛て）の PR を、docs/workflow/pull-request.md とテンプレートに沿って作成する。「PR 作って」と頼まれたときや、Issue の解決で PR を作るときに使う
 ---
 
 # /pr
@@ -10,18 +10,20 @@ description: 現在のブランチから main 宛ての PR を、docs/workflow/p
 ## 手順
 
 1. docs/workflow/pull-request.md と `.github/PULL_REQUEST_TEMPLATE.md` を読む
-2. 差分とコミット履歴を確認する
-   - `git fetch` のうえ `git log --oneline origin/main..HEAD` と `git diff origin/main...HEAD`
+2. 宛先（`<base>`）を決める
+   - 子の作業ブランチなら親ブランチ、それ以外は `main`（[親と子](../../../docs/workflow/pull-request.md#親と子)）
+3. 差分とコミット履歴を確認する
+   - `git fetch` のうえ `git log --oneline origin/<base>..HEAD` と `git diff origin/<base>...HEAD`
    - 未 push のコミットがあれば `git push -u origin HEAD`
-3. 関連 Issue を特定する
+4. 関連 Issue を特定する
    - ブランチ名・コミット本文・会話から探し、`gh issue view <番号>` で内容を確認する
-4. テンプレートの全節を埋めた本文を作る
+5. テンプレートの全節を埋めた本文を作る
    - 見出しはすべて残し、HTML コメントは消す
    - 差分・コミット・Issue から判断できない節（レビュー観点・動作確認など）は推測で埋めず、作成前にユーザーに確認する
-5. `gh pr create --base main --title "<件名>" --body-file <本文ファイル>` で作成する
+6. `gh pr create --base <base> --title "<件名>" --body-file <本文ファイル>` で作成する
    - 件名の形式は docs/workflow/pull-request.md に従う
-6. 関連 Issue に種別ラベル（[対応表](../../../docs/workflow/git-commit-principles.md#種別)）が無ければ `gh issue edit <番号> --add-label <ラベル>` で付ける
-7. 作成した PR の URL を返す
+7. 関連 Issue に種別ラベル（[対応表](../../../docs/workflow/git-commit-principles.md#種別)）が無ければ `gh issue edit <番号> --add-label <ラベル>` で付ける
+8. 作成した PR の URL を返す
 
 ## 既存 PR を更新するとき
 
