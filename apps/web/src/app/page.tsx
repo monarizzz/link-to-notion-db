@@ -23,12 +23,12 @@ const Home = () => {
   } = useSWR(["workRecords", todayRange], () =>
     getWorkRecords(todayRange.from, todayRange.to),
   );
-
-  /* 計測中でなければ null が返る。フォームの初期値にするので、取得できるまで描画しない */
-  const { data: activeWork, error: activeWorkErr } = useSWR(
-    "activeWork",
-    getActiveWork,
-  );
+  /** 計測中でなければnull */
+  const {
+    data: activeWork,
+    error: activeWorkErr,
+    mutate: mutateActiveWork,
+  } = useSWR("activeWork", getActiveWork);
 
   //TODO:スケルトンにする
   if (labelsErr || workRecordsErr || activeWorkErr)
@@ -43,6 +43,9 @@ const Home = () => {
       today={workRecords}
       todayRange={todayRange}
       onWorkRecordsChanged={() => mutateWorkRecords()}
+      onActiveWorkChanged={(activeWork) =>
+        mutateActiveWork(activeWork, { revalidate: false })
+      }
       onLabelsChanged={() => mutateLabels()}
     />
   );

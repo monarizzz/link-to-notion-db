@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 
 import HomePageMain from "./HomePageMain";
 
@@ -16,6 +16,7 @@ const meta = {
   },
   args: {
     activeWork: null,
+    onActiveWorkChanged: fn(),
     onLabelsChanged: fn(async () => undefined),
   },
 } satisfies Meta<typeof HomePageMain>;
@@ -76,5 +77,33 @@ export const RestoredActiveWork: Story = {
     /* 表示する時刻は実行環境のタイムゾーンで変わるので、形だけを確かめる */
     await expect(await canvas.findByText(/^\d{2}:\d{2}~$/)).toBeInTheDocument();
     await expect(canvas.queryByText("何をしますか？")).toBeNull();
+  },
+};
+
+/** 計測を止めると、記録モーダルを開く */
+export const Stop: Story = {
+  args: RestoredActiveWork.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "計測を終了" }));
+
+    await expect(await canvas.findByText("作業時間")).toBeInTheDocument();
+  },
+};
+
+/** 記録モーダルを閉じると、計測中の表示に戻る */
+export const StopThenClose: Story = {
+  args: RestoredActiveWork.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "計測を終了" }));
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "閉じる" }),
+    );
+
+    await expect(canvas.queryByText("作業時間")).toBeNull();
+    await expect(canvas.getByText(/^\d{2}:\d{2}~$/)).toBeInTheDocument();
   },
 };
