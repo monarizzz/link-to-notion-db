@@ -255,3 +255,96 @@ describe("DELETE /api/active-work", () => {
     expect(res.status).toBe(201);
   });
 });
+
+describe("POST /api/active-work/finish", () => {
+  const finish = (body: unknown) =>
+    app.request(
+      "/api/active-work/finish",
+      {
+        method: "POST",
+        headers: { ...accessHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      },
+      env,
+    );
+
+  const workRecord = (id: string) =>
+    env.DB.prepare("SELECT id FROM work_records WHERE id = ?").bind(id).first();
+
+  const validBody = {
+    title: "設計",
+    started_at: "2026-12-13T10:00:00+09:00",
+    ended_at: "2026-12-13T11:00:00+09:00",
+    label_ids: ["label-1"],
+  };
+
+  it("作業記録を作って 201 で返し、計測中の記録を片付ける", async () => {
+    await postJson({ label_id: "label-1" });
+
+    const res = await finish(validBody);
+
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as { id: string };
+    expect(body).toMatchObject({
+      title: "設計",
+      started_at: "2026-12-13T01:00:00.000Z",
+      ended_at: "2026-12-13T02:00:00.000Z",
+      labels: [{ id: "label-1", name: "開発", color: "#111111" }],
+    });
+    expect(await workRecord(body.id)).toEqual({ id: body.id });
+    expect(await activeWork()).toBeNull();
+  });
+
+  it("計測中でなければ 404 を返し、作業記録を作らない", async () => {
+    const counts = () =>
+      env.DB.prepare(
+        "SELECT (SELECT COUNT(*) FROM work_records) AS records, (SELECT COUNT(*) FROM work_record_labels) AS labels",
+      ).first();
+    const before = await counts();
+
+    const res = await finish(validBody);
+
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: {
+        code: "ACTIVE_WORK_NOT_FOUND",
+        message: "計測中の作業がありません",
+        fields: {},
+      },
+    });
+    expect(await counts()).toEqual(before);
+  });
+
+  it("開始日時が終了日時以降なら 422 を返し、計測中の記録を残す", async () => {
+    await postJson({});
+
+    const res = await finish({
+      ...validBody,
+      ended_at: validBody.started_at,
+    });
+
+    expect(res.status).toBe(422);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe(
+      "INVALID_TIME_RANGE",
+    );
+    expect(await activeWork()).not.toBeNull();
+  });
+
+  it("存在しないラベルなら 422 を返し、計測中の記録を残す", async () => {
+    await postJson({});
+
+    const res = await finish({ ...validBody, label_ids: ["missing"] });
+
+    expect(res.status).toBe(422);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe(
+      "LABEL_NOT_FOUND",
+    );
+    expect(await activeWork()).not.toBeNull();
+  });
+
+  it("必須項目が無ければ 400 を返す", async () => {
+    const res = await finish({ title: "設計" });
+
+    expect(res.status).toBe(400);
+  });
+});
