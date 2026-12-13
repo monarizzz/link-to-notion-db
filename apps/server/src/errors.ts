@@ -57,3 +57,13 @@ export const handleValidationResult = (
     );
   }
 };
+
+export const invalidTimeRange = (c: Context) =>
+  errorResponse(c, 422, "INVALID_TIME_RANGE", "入力内容に誤りがあります", {
+    ended_at: ["終了日時は開始日時より後にしてください"],
+  });
+
+export const labelNotFound = (c: Context) =>
+  errorResponse(c, 422, "LABEL_NOT_FOUND", "入力内容に誤りがあります", {
+    label_ids: ["存在しないラベルが含まれています"],
+  });
