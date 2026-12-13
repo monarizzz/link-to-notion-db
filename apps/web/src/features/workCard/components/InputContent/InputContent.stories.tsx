@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { FormProvider, useForm } from "react-hook-form";
 import { fn } from "storybook/test";
 
 import InputContent from "./InputContent";
@@ -13,16 +12,6 @@ const meta = {
     onLabelsChanged: fn(async () => undefined),
     onStart: fn(),
   },
-  decorators: [
-    (Story) => {
-      const methods = useForm();
-      return (
-        <FormProvider {...methods}>
-          <Story />
-        </FormProvider>
-      );
-    },
-  ],
 } satisfies Meta<typeof InputContent>;
 
 export default meta;
