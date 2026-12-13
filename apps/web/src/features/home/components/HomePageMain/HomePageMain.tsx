@@ -83,8 +83,13 @@ const HomePageMain = ({
       return;
     }
 
-    /* 初期値（復元した計測）に戻さないよう、空の値でリセットする */
-    methods.reset({});
+    /* 引数なしの reset() は初期値（復元した計測）に戻すので、項目ごとに空の値を渡す */
+    methods.reset({
+      start: undefined,
+      end: undefined,
+      label: undefined,
+      title: undefined,
+    });
     /* ほかの画面で先に記録されていた。この計測は記録済みなので、計測していない状態に戻して伝える */
     if (result.status === "notFound") {
       methods.setError("root.finish", {
