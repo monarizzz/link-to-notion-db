@@ -12,6 +12,7 @@ import {
 import WorkCard from "./WorkCard";
 
 const activeWork = {
+  id: "active-1",
   started_at: "2026-03-24T10:00:00.000+09:00",
   label: { id: "1", name: "仕事", color: "#4A90D9" },
 };

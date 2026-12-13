@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import dayjs from "dayjs";
 import { expect, fn, userEvent, within } from "storybook/test";
 
 import HomePageMain from "./HomePageMain";
@@ -15,8 +16,9 @@ const meta = {
     },
   },
   args: {
-    activeWork: null,
-    onActiveWorkChanged: fn(),
+    activeWorks: [],
+    onActiveWorkStarted: fn(),
+    onActiveWorkFinished: fn(),
     onLabelsChanged: fn(async () => undefined),
   },
 } satisfies Meta<typeof HomePageMain>;
@@ -66,10 +68,13 @@ export const Default: Story = {
 export const RestoredActiveWork: Story = {
   args: {
     ...Default.args,
-    activeWork: {
-      started_at: "2026-05-03T01:00:00.000Z",
-      label: { id: "1", name: "開発", color: "#4A90D9" },
-    },
+    activeWorks: [
+      {
+        id: "active-1",
+        started_at: "2026-05-03T01:00:00.000Z",
+        label: { id: "1", name: "開発", color: "#4A90D9" },
+      },
+    ],
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -77,6 +82,38 @@ export const RestoredActiveWork: Story = {
     /* 表示する時刻は実行環境のタイムゾーンで変わるので、形だけを確かめる */
     await expect(await canvas.findByText(/^\d{2}:\d{2}~$/)).toBeInTheDocument();
     await expect(canvas.queryByText("何をしますか？")).toBeNull();
+  },
+};
+
+/** 計測中の記録が複数あれば、開始が最も新しいものを出す */
+export const LatestActiveWork: Story = {
+  args: {
+    ...Default.args,
+    activeWorks: [
+      {
+        id: "active-2",
+        started_at: "2026-05-03T03:00:00.000Z",
+        label: { id: "2", name: "会議", color: "#E5A04B" },
+      },
+      {
+        id: "active-1",
+        started_at: "2026-05-03T01:00:00.000Z",
+        label: { id: "1", name: "開発", color: "#4A90D9" },
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* 表示する時刻は実行環境のタイムゾーンで変わるので、同じタイムゾーンで期待する文言を作る */
+    const startText = (startedAt: string) =>
+      `${dayjs(startedAt).format("HH:mm")}~`;
+
+    await expect(
+      await canvas.findByText(startText("2026-05-03T03:00:00.000Z")),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.queryByText(startText("2026-05-03T01:00:00.000Z")),
+    ).toBeNull();
   },
 };
 

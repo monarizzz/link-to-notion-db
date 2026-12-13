@@ -4,7 +4,7 @@ import useSWR from "swr";
 
 import { getJstTodayRange } from "@/commons/date/utils/getJstTodayRange";
 import HomePageMain from "@/features/home/components/HomePageMain/HomePageMain";
-import getActiveWork from "@/infra/api/getActiveWork";
+import getActiveWorks from "@/infra/api/getActiveWorks";
 import getLabels from "@/infra/api/getLabels";
 import getWorkRecords from "@/infra/api/getWorkRecords";
 
@@ -23,28 +23,35 @@ const Home = () => {
   } = useSWR(["workRecords", todayRange], () =>
     getWorkRecords(todayRange.from, todayRange.to),
   );
-  /** 計測中でなければnull */
+  /** 計測中の記録。開始が新しい順 */
   const {
-    data: activeWork,
-    error: activeWorkErr,
-    mutate: mutateActiveWork,
-  } = useSWR("activeWork", getActiveWork);
+    data: activeWorks,
+    error: activeWorksErr,
+    mutate: mutateActiveWorks,
+  } = useSWR("activeWorks", getActiveWorks);
 
   //TODO:スケルトンにする
-  if (labelsErr || workRecordsErr || activeWorkErr)
+  if (labelsErr || workRecordsErr || activeWorksErr)
     return <div>エラーです</div>;
-  if (!labels || !workRecords || activeWork === undefined)
-    return <div>読み込み中...</div>;
+  if (!labels || !workRecords || !activeWorks) return <div>読み込み中...</div>;
 
   return (
     <HomePageMain
       labels={labels}
-      activeWork={activeWork}
+      activeWorks={activeWorks}
       today={workRecords}
       todayRange={todayRange}
       onWorkRecordsChanged={() => mutateWorkRecords()}
-      onActiveWorkChanged={(activeWork) =>
-        mutateActiveWork(activeWork, { revalidate: false })
+      onActiveWorkStarted={(started) =>
+        mutateActiveWorks((current = []) => [started, ...current], {
+          revalidate: false,
+        })
+      }
+      onActiveWorkFinished={(activeWorkId) =>
+        mutateActiveWorks(
+          (current = []) => current.filter(({ id }) => id !== activeWorkId),
+          { revalidate: false },
+        )
       }
       onLabelsChanged={() => mutateLabels()}
     />
