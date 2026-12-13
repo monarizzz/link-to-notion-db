@@ -27,7 +27,7 @@ erDiagram
     }
 
     active_work {
-        INTEGER id PK "CHECK id = 1"
+        TEXT id PK "UUID"
         TEXT label_id FK "NULL 可, ON DELETE SET NULL"
         INTEGER started_at "NOT NULL"
         INTEGER created_at "NOT NULL"
@@ -45,7 +45,8 @@ erDiagram
   - API の JSON では ISO 8601（`2026-10-25T01:00:00.000Z`）で返す
 - 削除は物理削除。誤削除は D1 の Time Travel で戻す
 - 1 件の作業記録にラベルを複数付けられる（`work_record_labels`）
-- 作業記録は終了してから作る。計測中の記録は `active_work` に 1 件だけ持つ
+- 作業記録は終了してから作る。計測中の記録は `active_work` に持ち、終了し忘れたものが残っても新しく始められるよう件数を限らない
+- 終了時に作る作業記録の id は、計測中の記録の id と同じにする
 - 計測中の記録のラベルは 1 つだけ（`active_work.label_id`）。ラベルは作業の分類で、中身はタイトルで補う
 - `title` は NULL を許可する（フォームで任意入力のため）
 - `color` はアプリ独自の色の値（`#3b82f6` など）
