@@ -10,7 +10,6 @@ erDiagram
         TEXT color "NOT NULL"
         INTEGER created_at "NOT NULL"
         INTEGER updated_at "NOT NULL"
-        INTEGER active_work_id FK "NULL 可, ON DELETE SET NULL"
     }
 
     work_records {
@@ -29,13 +28,14 @@ erDiagram
 
     active_work {
         INTEGER id PK "CHECK id = 1"
+        TEXT label_id FK "NULL 可, ON DELETE SET NULL"
         INTEGER started_at "NOT NULL"
         INTEGER created_at "NOT NULL"
     }
 
     work_records ||--o{ work_record_labels : "work_record_id"
     labels ||--o{ work_record_labels : "label_id"
-    active_work |o--o{ labels : "active_work_id"
+    labels |o--o| active_work : "label_id"
 ```
 
 ## 方針
@@ -46,7 +46,7 @@ erDiagram
 - 削除は物理削除。誤削除は D1 の Time Travel で戻す
 - 1 件の作業記録にラベルを複数付けられる（`work_record_labels`）
 - 作業記録は終了してから作る。計測中の記録は `active_work` に 1 件だけ持つ
-- 計測中の記録に選んだラベルは `labels.active_work_id` で紐付ける。1 対多なので中間テーブルは作らない
+- 計測中の記録のラベルは 1 つだけ（`active_work.label_id`）。ラベルは作業の分類で、中身はタイトルで補う
 - `title` は NULL を許可する（フォームで任意入力のため）
 - `color` はアプリ独自の色の値（`#3b82f6` など）
 - 利用者は 1 人なので `user_id` は持たない
