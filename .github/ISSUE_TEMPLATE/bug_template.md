@@ -2,7 +2,7 @@
 name: バグ報告
 about: 不具合の報告・修正依頼に使うテンプレートです
 title: 'fix '
-labels: bug
+labels: ''
 assignees: ''
 ---
 
