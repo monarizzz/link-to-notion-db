@@ -69,6 +69,17 @@ describe("POST /api/active-work", () => {
       expect(((await res.json()) as { label: unknown }).label).toBeNull();
       expect((await activeWork())?.label_id).toBeNull();
     });
+
+    it("ボディ無しなら、ラベル無しで開始する", async () => {
+      const res = await app.request(
+        "/api/active-work",
+        { method: "POST", headers: accessHeaders },
+        env,
+      );
+
+      expect(res.status).toBe(201);
+      expect(((await res.json()) as { label: unknown }).label).toBeNull();
+    });
   });
 
   describe("計測中の作業があるとき", () => {
@@ -128,6 +139,30 @@ describe("POST /api/active-work", () => {
         ((await res.json()) as { error: { fields: unknown } }).error.fields,
       ).toEqual({ started_at: ["この項目は指定できません"] });
     });
+
+    it.each([
+      ["text/plain", { "Content-Type": "text/plain" }],
+      ["指定なし", {}],
+    ])(
+      "Content-Type が %s でボディがあれば 400 を返し、開始しない",
+      async (_, contentType) => {
+        const res = await app.request(
+          "/api/active-work",
+          {
+            method: "POST",
+            headers: { ...accessHeaders, ...contentType },
+            body: JSON.stringify({ label_id: "label-1" }),
+          },
+          env,
+        );
+
+        expect(res.status).toBe(400);
+        expect(
+          ((await res.json()) as { error: { code: string } }).error.code,
+        ).toBe("VALIDATION_ERROR");
+        expect(await activeWork()).toBeNull();
+      },
+    );
 
     it("label_id が文字列でなければ 400 を返す", async () => {
       const res = await postJson({ label_id: ["label-1"] });

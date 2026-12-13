@@ -14,6 +14,21 @@ export const activeWorkRouters = new Hono<{
   /* 計測の開始。開始時刻はサーバーの時刻にする */
   .post(
     "/",
+    /* ボディは任意なので、JSON 以外のボディを zValidator が空として扱うとラベル無しで開始してしまう。ボディがあるときは JSON に限る */
+    async (c, next) => {
+      const isJson = /^application\/([a-z-.]+\+)?json(\s*;.*)?$/i.test(
+        c.req.header("Content-Type") ?? "",
+      );
+      if (!isJson && (await c.req.text()) !== "") {
+        return errorResponse(
+          c,
+          400,
+          "VALIDATION_ERROR",
+          "リクエストボディは JSON で指定してください",
+        );
+      }
+      await next();
+    },
     zValidator("json", startActiveWorkSchema, handleValidationResult),
     async (c) => {
       const { label_id } = c.req.valid("json");
