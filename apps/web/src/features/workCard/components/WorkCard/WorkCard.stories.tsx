@@ -1,12 +1,21 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useEffect } from "react";
 import { FormProvider, useForm } from "react-hook-form";
-import { fn } from "storybook/test";
+import { expect, fireEvent, fn, waitFor, within } from "storybook/test";
 
 import WorkCard from "./WorkCard";
 
-const withForm = (defaultValues: Record<string, unknown>) => {
+const withForm = (
+  defaultValues: Record<string, unknown>,
+  startErrorMessage?: string,
+) => {
   const FormDecorator = (Story: React.FC) => {
     const methods = useForm({ defaultValues });
+    useEffect(() => {
+      if (startErrorMessage) {
+        methods.setError("root.start", { message: startErrorMessage });
+      }
+    }, [methods]);
     return (
       <FormProvider {...methods}>
         <Story />
@@ -29,6 +38,7 @@ const meta = {
       { id: "4", name: "健康", color: "#D9534F" },
     ],
     onLabelsChanged: fn(async () => undefined),
+    onStart: fn(async () => undefined),
   },
   decorators: [withForm({ start: null, end: null })],
 } satisfies Meta<typeof WorkCard>;
@@ -37,6 +47,38 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Input: Story = {};
+
+/** 開始の送信中は、もう一度押しても開始しない */
+export const Starting: Story = {
+  args: {
+    onStart: fn(() => new Promise<void>(() => {})),
+  },
+  play: async ({ args, canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", {
+      name: "計測を開始",
+    });
+
+    await fireEvent.click(button);
+    await waitFor(() => expect(button).toBeDisabled());
+    await fireEvent.click(button);
+
+    await expect(args.onStart).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const StartFailed: Story = {
+  decorators: [
+    withForm(
+      { start: null, end: null },
+      "計測を開始できませんでした。もう一度お試しください。",
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole("alert"),
+    ).toHaveTextContent("計測を開始できませんでした。もう一度お試しください。");
+  },
+};
 
 export const Doing: Story = {
   decorators: [
