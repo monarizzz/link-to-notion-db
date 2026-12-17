@@ -27,7 +27,7 @@ const RecordBlock = ({ record, range, hourHeight, onClick }: Props) => {
     MIN_EVENT_HEIGHT,
   );
   const stacked = height >= STACK_MIN_HEIGHT;
-  const color = record.labels[0]?.color;
+  const color = record.label?.color;
 
   const Root = onClick ? "button" : "div";
 

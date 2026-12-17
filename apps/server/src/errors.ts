@@ -65,5 +65,5 @@ export const invalidTimeRange = (c: Context) =>
 
 export const labelNotFound = (c: Context) =>
   errorResponse(c, 422, "LABEL_NOT_FOUND", "入力内容に誤りがあります", {
-    label_ids: ["存在しないラベルが含まれています"],
+    label_id: ["存在しないラベルです"],
   });

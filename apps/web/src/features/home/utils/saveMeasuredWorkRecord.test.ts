@@ -21,12 +21,12 @@ describe("saveMeasuredWorkRecord", () => {
       title: "設計",
       started_at: "2026-12-13T10:00:00.000+09:00",
       ended_at: "2026-12-13T11:00:00.000+09:00",
-      label_ids: ["1"],
+      label_id: "1",
     });
     expect(result).toEqual({ status: "notFound" });
   });
 
-  it("ラベルが無ければ label_ids を空にする", async () => {
+  it("ラベルが無ければ label_id を null にする", async () => {
     vi.mocked(postFinishActiveWork).mockResolvedValue({ status: "notFound" });
 
     await saveMeasuredWorkRecord("active-1", {
@@ -36,7 +36,7 @@ describe("saveMeasuredWorkRecord", () => {
 
     expect(postFinishActiveWork).toHaveBeenLastCalledWith(
       "active-1",
-      expect.objectContaining({ label_ids: [] }),
+      expect.objectContaining({ label_id: null }),
     );
   });
 });

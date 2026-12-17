@@ -18,7 +18,7 @@ const record = (
   ended_at: `2026-11-28T${end}:00+09:00`,
   created_at: "2026-11-28T00:00:00.000Z",
   updated_at: "2026-11-28T00:00:00.000Z",
-  labels: color ? [{ id: "label-1", name: "ラベル", color }] : [],
+  label: color ? { id: "label-1", name: "ラベル", color } : null,
 });
 
 const meta = {

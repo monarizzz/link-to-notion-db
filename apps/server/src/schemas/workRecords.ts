@@ -27,12 +27,10 @@ const title = z
   .nullable()
   .transform((value) => value || null);
 
-const labelIds = z
-  .array(z.string({ error: "ラベル ID は文字列で指定してください" }), {
-    error: "ラベル ID は配列で指定してください",
-  })
+const labelId = z
+  .string({ error: "ラベル ID は文字列で指定してください" })
   .nullable()
-  .transform((value) => [...new Set(value ?? [])]);
+  .transform((value) => value || null);
 
 const bodyError = (issue: { code: string }) =>
   issue.code === "unrecognized_keys"
@@ -44,18 +42,18 @@ export const createWorkRecordSchema = z.strictObject(
     title: title.optional().transform((value) => value ?? null),
     started_at: dateTime("開始日時"),
     ended_at: dateTime("終了日時"),
-    label_ids: labelIds.optional().transform((value) => value ?? []),
+    label_id: labelId.optional().transform((value) => value ?? null),
   },
   { error: bodyError },
 );
 
-/** 省略した項目は変更しない。title は null・空文字、label_ids は null・[] で空にする */
+/** 省略した項目は変更しない。title と label_id は null・空文字で空にする */
 export const updateWorkRecordSchema = z.strictObject(
   {
     title: title.optional(),
     started_at: dateTime("開始日時").optional(),
     ended_at: dateTime("終了日時").optional(),
-    label_ids: labelIds.optional(),
+    label_id: labelId.optional(),
   },
   { error: bodyError },
 );

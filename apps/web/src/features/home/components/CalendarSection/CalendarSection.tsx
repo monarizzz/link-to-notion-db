@@ -70,7 +70,7 @@ const CalendarSection = ({
       start: dayjs(record.started_at).format(DATETIME_FORMAT),
       end: dayjs(record.ended_at).format(DATETIME_FORMAT),
       title: record.title ?? "",
-      label: record.labels[0]?.id,
+      label: record.label?.id,
     });
     setIsEditingId(record.id);
     setIsOpenModal(true);

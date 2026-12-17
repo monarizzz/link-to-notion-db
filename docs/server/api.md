@@ -29,7 +29,7 @@
 | `UNAUTHORIZED` | 401 | `Cf-Access-Jwt-Assertion` が無い・Access の JWT として検証できない |
 | `VALIDATION_ERROR` | 400 | 型が違う・必須項目が無い・余分なキーがある・日時の形式が不正 |
 | `INVALID_TIME_RANGE` | 422 | 開始日時が終了日時以降 |
-| `LABEL_NOT_FOUND` | 422 | 存在しないラベル ID が含まれる |
+| `LABEL_NOT_FOUND` | 422 | 存在しないラベル ID を指定した |
 | `WORK_RECORD_NOT_FOUND` | 404 | 指定した ID の作業記録が無い |
 | `ACTIVE_WORK_CONFLICT` | 409 | すでに計測中の作業がある |
 | `ACTIVE_WORK_NOT_FOUND` | 404 | 計測中の作業が無い |

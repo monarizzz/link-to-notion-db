@@ -1,10 +1,10 @@
 import { zValidator } from "@hono/zod-validator";
 import { type Context, Hono } from "hono";
 
-import { isAllLabelsFound } from "../db/labels";
+import { isLabelFound } from "../db/labels";
 import {
   prepareInsertWorkRecord,
-  toWorkRecordIsoDates,
+  toWorkRecordJson,
   toWorkRecordResponse,
   type WorkRecordRow,
 } from "../db/workRecords";
@@ -19,13 +19,6 @@ import {
   updateWorkRecordSchema,
   workRecordsRangeQuerySchema,
 } from "../schemas/workRecords";
-
-type WorkRecordLabelRow = {
-  work_record_id: string;
-  id: string;
-  name: string;
-  color: string;
-};
 
 const workRecordNotFound = (c: Context) =>
   errorResponse(c, 404, "WORK_RECORD_NOT_FOUND", "作業記録が見つかりません");
@@ -50,21 +43,28 @@ export const workRecordsRouters = new Hono<{
         );
       }
 
-      const [records, recordLabels] = await c.env.DB.batch([
-        c.env.DB.prepare(
-          "SELECT id, title, started_at, ended_at, created_at, updated_at FROM work_records WHERE started_at < ? AND ended_at > ? ORDER BY started_at DESC",
-        ).bind(to, from),
-        c.env.DB.prepare(
-          "SELECT work_record_labels.work_record_id, labels.id, labels.name, labels.color FROM work_record_labels JOIN labels ON labels.id = work_record_labels.label_id JOIN work_records ON work_records.id = work_record_labels.work_record_id WHERE work_records.started_at < ? AND work_records.ended_at > ? ORDER BY labels.created_at",
-        ).bind(to, from),
-      ]);
-      const workRecords = (records.results as WorkRecordRow[]).map((row) => ({
-        ...toWorkRecordIsoDates(row),
-        labels: (recordLabels.results as WorkRecordLabelRow[])
-          .filter((label) => label.work_record_id === row.id)
-          .map(({ id, name, color }) => ({ id, name, color })),
-      }));
-      return c.json(workRecords, 200);
+      const { results } = await c.env.DB.prepare(
+        "SELECT work_records.id, work_records.title, work_records.label_id, work_records.started_at, work_records.ended_at, work_records.created_at, work_records.updated_at, labels.name AS label_name, labels.color AS label_color FROM work_records LEFT JOIN labels ON labels.id = work_records.label_id WHERE work_records.started_at < ? AND work_records.ended_at > ? ORDER BY work_records.started_at DESC",
+      )
+        .bind(to, from)
+        .all<
+          WorkRecordRow & {
+            label_name: string | null;
+            label_color: string | null;
+          }
+        >();
+
+      return c.json(
+        results.map(({ label_name, label_color, ...row }) =>
+          toWorkRecordJson(
+            row,
+            row.label_id !== null
+              ? { id: row.label_id, name: label_name!, color: label_color! }
+              : null,
+          ),
+        ),
+        200,
+      );
     },
   )
 
@@ -73,13 +73,13 @@ export const workRecordsRouters = new Hono<{
     "/",
     zValidator("json", createWorkRecordSchema, handleValidationResult),
     async (c) => {
-      const { title, started_at, ended_at, label_ids } = c.req.valid("json");
+      const { title, started_at, ended_at, label_id } = c.req.valid("json");
 
       if (started_at >= ended_at) {
         return invalidTimeRange(c);
       }
 
-      if (!(await isAllLabelsFound(c.env.DB, label_ids))) {
+      if (label_id && !(await isLabelFound(c.env.DB, label_id))) {
         return labelNotFound(c);
       }
 
@@ -89,12 +89,13 @@ export const workRecordsRouters = new Hono<{
       const row = {
         id,
         title,
+        label_id,
         started_at,
         ended_at,
         created_at: now,
         updated_at: now,
       };
-      await c.env.DB.batch(prepareInsertWorkRecord(c.env.DB, row, label_ids));
+      await prepareInsertWorkRecord(c.env.DB, row).run();
 
       return c.json(await toWorkRecordResponse(c.env.DB, row), 201);
     },
@@ -109,7 +110,7 @@ export const workRecordsRouters = new Hono<{
       const input = c.req.valid("json");
 
       const current = await c.env.DB.prepare(
-        "SELECT id, title, started_at, ended_at, created_at, updated_at FROM work_records WHERE id = ?",
+        "SELECT id, title, label_id, started_at, ended_at, created_at, updated_at FROM work_records WHERE id = ?",
       )
         .bind(id)
         .first<WorkRecordRow>();
@@ -125,34 +126,21 @@ export const workRecordsRouters = new Hono<{
       }
 
       /* ラベルは既存か */
-      const { label_ids } = input;
-      if (label_ids && !(await isAllLabelsFound(c.env.DB, label_ids))) {
+      const { label_id } = input;
+      if (label_id && !(await isLabelFound(c.env.DB, label_id))) {
         return labelNotFound(c);
       }
 
       /* 更新する項目のフィールドを格納 */
-      const columns = (["title", "started_at", "ended_at"] as const).filter(
-        (column) => input[column] !== undefined,
-      );
+      const columns = (
+        ["title", "label_id", "started_at", "ended_at"] as const
+      ).filter((column) => input[column] !== undefined);
 
-      const results = await c.env.DB.batch([
-        ...(label_ids
-          ? [
-              c.env.DB.prepare(
-                "DELETE FROM work_record_labels WHERE work_record_id = ?",
-              ).bind(id),
-              ...label_ids.map((labelId) =>
-                c.env.DB.prepare(
-                  "INSERT INTO work_record_labels (work_record_id, label_id) VALUES (?, ?)",
-                ).bind(id, labelId),
-              ),
-            ]
-          : []),
-        c.env.DB.prepare(
-          `UPDATE work_records SET ${[...columns, "updated_at"].map((column) => `${column} = ?`).join(", ")} WHERE id = ? RETURNING id, title, started_at, ended_at, created_at, updated_at`,
-        ).bind(...columns.map((column) => input[column]), Date.now(), id),
-      ]);
-      const [updated] = results[results.length - 1].results as WorkRecordRow[];
+      const updated = await c.env.DB.prepare(
+        `UPDATE work_records SET ${[...columns, "updated_at"].map((column) => `${column} = ?`).join(", ")} WHERE id = ? RETURNING id, title, label_id, started_at, ended_at, created_at, updated_at`,
+      )
+        .bind(...columns.map((column) => input[column]), Date.now(), id)
+        .first<WorkRecordRow>();
       if (!updated) {
         return workRecordNotFound(c);
       }

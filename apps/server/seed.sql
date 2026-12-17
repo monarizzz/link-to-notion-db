@@ -25,7 +25,7 @@ INSERT OR IGNORE INTO work_records (id, title, started_at, ended_at, created_at,
   ('00000000-0000-4000-b000-000000000014', 'DesignDoc',                     unixepoch('2026-10-24 00:00', '-9 hours') * 1000, unixepoch('2026-10-24 01:30', '-9 hours') * 1000, unixepoch('now') * 1000, unixepoch('now') * 1000),
   ('00000000-0000-4000-b000-000000000015', '要件定義',                      unixepoch('2026-10-23 23:30', '-9 hours') * 1000, unixepoch('2026-10-24 00:00', '-9 hours') * 1000, unixepoch('now') * 1000, unixepoch('now') * 1000);
 
--- 同名のラベルが API で先に作られていても紐付くよう、ラベルは名前で引く
+-- 同名のラベルが API で先に作られていても付くよう、ラベルは名前で引く。既存データを変えないよう、ラベルが無い記録にだけ付ける
 WITH seed (work_record_id, label_name) AS (
   VALUES
     ('00000000-0000-4000-b000-000000000004', 'インターン・就活'),
@@ -38,7 +38,12 @@ WITH seed (work_record_id, label_name) AS (
     ('00000000-0000-4000-b000-000000000014', 'プログラミング'),
     ('00000000-0000-4000-b000-000000000015', 'プログラミング')
 )
-INSERT OR IGNORE INTO work_record_labels (work_record_id, label_id)
-SELECT seed.work_record_id, labels.id
-FROM seed
-JOIN labels ON labels.name = seed.label_name;
+UPDATE work_records
+SET label_id = (
+  SELECT labels.id
+  FROM seed
+  JOIN labels ON labels.name = seed.label_name
+  WHERE seed.work_record_id = work_records.id
+)
+WHERE label_id IS NULL
+  AND id IN (SELECT work_record_id FROM seed);

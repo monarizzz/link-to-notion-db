@@ -68,7 +68,7 @@ export const labelsRouters = new Hono<{
     },
   )
 
-  /* ラベル削除。作業記録との紐付けは ON DELETE CASCADE で消える */
+  /* ラベル削除。付いていた作業記録と計測中の記録からは ON DELETE SET NULL で外れる */
   .delete(
     "/:id",
     zValidator("param", labelIdParamSchema, handleValidationResult),
