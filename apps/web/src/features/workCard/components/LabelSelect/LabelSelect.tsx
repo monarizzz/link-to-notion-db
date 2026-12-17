@@ -6,6 +6,8 @@ import { addLabel } from "../../utils/addLabel";
 import LabelCombobox from "../LabelCombobox/LabelCombobox";
 
 type Props = {
+  /** ラベルを選ぶボタンの id。label タグの htmlFor でつなぐのに使う */
+  id?: string;
   labels: Label[];
   /** 選んでいるラベルの ID */
   value: string | undefined;
@@ -17,6 +19,7 @@ type Props = {
 };
 
 const LabelSelect = ({
+  id,
   labels,
   value,
   onChange,
@@ -29,6 +32,7 @@ const LabelSelect = ({
 
   return (
     <LabelCombobox
+      id={id}
       labels={labels}
       value={value}
       placeholder={placeholder}
