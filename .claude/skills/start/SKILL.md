@@ -10,7 +10,7 @@ description: 最新の main（子の作業なら親ブランチ）から作業�
 ## 手順
 
 1. `git status --short` で未コミットの変更を確認する
-   - 変更があれば止めて、どう扱うかユーザーに確認する
+   - 変更があれば、手順 2・4・5 のあと、手順 3・6 の代わりに `git worktree add ../link-to-notion-db-<内容> -b <ブランチ名> origin/<起点のブランチ>` で worktree に切る。以降の作業はその worktree で行う
 2. `git fetch --prune` する
 3. 起点のブランチ（親ブランチの指定があればそれ、無ければ `main`）に `git switch` して `git pull` する
    - 子 Issue に取りかかるときは、親 Issue の親ブランチを起点にする
