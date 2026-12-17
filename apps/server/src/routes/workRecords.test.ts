@@ -58,9 +58,10 @@ describe("GET /api/work-records", () => {
           "INSERT INTO work_records (id, title, started_at, ended_at, created_at, updated_at) VALUES (?, NULL, ?, ?, ?, ?)",
         ).bind(id, jst(startedAt), jst(endedAt), createdAt, createdAt),
       ),
-      env.DB.prepare(
-        "INSERT INTO work_record_labels (work_record_id, label_id) VALUES (?, ?)",
-      ).bind("range-inside", "label-1"),
+      env.DB.prepare("UPDATE work_records SET label_id = ? WHERE id = ?").bind(
+        "label-1",
+        "range-inside",
+      ),
     ]);
   });
 
@@ -86,16 +87,16 @@ describe("GET /api/work-records", () => {
       expect(body.map(({ id }) => id)).not.toContain("range-start-at-to");
     });
 
-    it("各記録に紐付いたラベルを含める", async () => {
+    it("各記録に付いたラベルを含め、無ければ null にする", async () => {
       const res = await get(`?from=${from}&to=${to}`);
 
       expect(await res.json()).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
             id: "range-inside",
-            labels: [{ id: "label-1", name: "開発", color: "#3b82f6" }],
+            label: { id: "label-1", name: "開発", color: "#3b82f6" },
           }),
-          expect.objectContaining({ id: "range-cross-to", labels: [] }),
+          expect.objectContaining({ id: "range-cross-to", label: null }),
         ]),
       );
     });
@@ -189,7 +190,7 @@ describe("POST /api/work-records", () => {
       const res = await postJson({
         ...validBody,
         title: "実装",
-        label_ids: ["label-1"],
+        label_id: "label-1",
       });
 
       expect(res.status).toBe(201);
@@ -197,7 +198,7 @@ describe("POST /api/work-records", () => {
         title: "実装",
         started_at: "2026-10-26T01:00:00.000Z",
         ended_at: "2026-10-26T02:00:00.000Z",
-        labels: [{ id: "label-1", name: "開発", color: "#3b82f6" }],
+        label: { id: "label-1", name: "開発", color: "#3b82f6" },
       });
     });
 
@@ -208,17 +209,15 @@ describe("POST /api/work-records", () => {
       expect(await res.json()).toMatchObject({ title: null });
     });
 
-    it("label_ids の重複を 1 つにまとめる", async () => {
-      const res = await postJson({
-        ...validBody,
-        label_ids: ["label-1", "label-1"],
-      });
+    it.each([undefined, null, ""])(
+      "label_id が %j ならラベルを付けない",
+      async (labelId) => {
+        const res = await postJson({ ...validBody, label_id: labelId });
 
-      expect(res.status).toBe(201);
-      expect(await res.json()).toMatchObject({
-        labels: [{ id: "label-1" }],
-      });
-    });
+        expect(res.status).toBe(201);
+        expect(await res.json()).toMatchObject({ label: null });
+      },
+    );
 
     it("タイムゾーンが無い日時を日本時間として扱う", async () => {
       const res = await postJson({
@@ -308,17 +307,14 @@ describe("POST /api/work-records", () => {
     });
   });
 
-  it("存在しない label_id があれば 422 を返す", async () => {
-    const res = await postJson({
-      ...validBody,
-      label_ids: ["label-1", "missing"],
-    });
+  it("存在しない label_id なら 422 を返す", async () => {
+    const res = await postJson({ ...validBody, label_id: "missing" });
 
     expect(res.status).toBe(422);
     expect(await res.json()).toMatchObject({
       error: {
         code: "LABEL_NOT_FOUND",
-        fields: { label_ids: ["存在しないラベルが含まれています"] },
+        fields: { label_id: ["存在しないラベルです"] },
       },
     });
   });
@@ -342,7 +338,7 @@ describe("PATCH /api/work-records/:id", () => {
   /** 更新の対象にする作業記録を作る */
   const create = async () =>
     (await (
-      await postJson({ ...validBody, title: "実装", label_ids: ["label-1"] })
+      await postJson({ ...validBody, title: "実装", label_id: "label-1" })
     ).json()) as { id: string; created_at: string; updated_at: string };
 
   describe("正常なボディ", () => {
@@ -353,7 +349,7 @@ describe("PATCH /api/work-records/:id", () => {
         title: "レビュー",
         started_at: "2026-10-26T09:00:00+09:00",
         ended_at: "2026-10-26T12:00:00+09:00",
-        label_ids: [],
+        label_id: null,
       });
 
       expect(res.status).toBe(200);
@@ -362,7 +358,7 @@ describe("PATCH /api/work-records/:id", () => {
         title: "レビュー",
         started_at: "2026-10-26T00:00:00.000Z",
         ended_at: "2026-10-26T03:00:00.000Z",
-        labels: [],
+        label: null,
       });
     });
 
@@ -378,14 +374,14 @@ describe("PATCH /api/work-records/:id", () => {
         title: "実装",
         started_at: "2026-10-26T01:00:00.000Z",
         ended_at: "2026-10-26T03:00:00.000Z",
-        labels: [{ id: "label-1" }],
+        label: { id: "label-1" },
       });
     });
 
     it("更新した内容を保存する", async () => {
       const { id } = await create();
 
-      await patchJson(id, { title: "レビュー", label_ids: [] });
+      await patchJson(id, { title: "レビュー", label_id: null });
 
       const res = await app.request(
         `/api/work-records?from=${Date.UTC(2026, 9, 26)}&to=${Date.UTC(2026, 9, 27)}`,
@@ -395,11 +391,11 @@ describe("PATCH /api/work-records/:id", () => {
       const records = (await res.json()) as {
         id: string;
         title: string;
-        labels: unknown[];
+        label: unknown;
       }[];
       expect(records.find((record) => record.id === id)).toMatchObject({
         title: "レビュー",
-        labels: [],
+        label: null,
       });
     });
 
@@ -427,13 +423,13 @@ describe("PATCH /api/work-records/:id", () => {
       expect(await res.json()).toMatchObject({ title: null });
     });
 
-    it("label_ids が null ならラベルを外す", async () => {
+    it.each([null, ""])("label_id が %j ならラベルを外す", async (labelId) => {
       const { id } = await create();
 
-      const res = await patchJson(id, { label_ids: null });
+      const res = await patchJson(id, { label_id: labelId });
 
       expect(res.status).toBe(200);
-      expect(await res.json()).toMatchObject({ labels: [] });
+      expect(await res.json()).toMatchObject({ label: null });
     });
   });
 
@@ -492,7 +488,7 @@ describe("PATCH /api/work-records/:id", () => {
 
     const res = await patchJson(id, {
       title: "レビュー",
-      label_ids: ["missing"],
+      label_id: "missing",
     });
 
     expect(res.status).toBe(422);
@@ -517,7 +513,7 @@ describe("DELETE /api/work-records/:id", () => {
 
   it("作業記録を削除して 204 を返す", async () => {
     const { id } = (await (
-      await postJson({ ...validBody, label_ids: ["label-1"] })
+      await postJson({ ...validBody, label_id: "label-1" })
     ).json()) as { id: string };
 
     const res = await del(id);
@@ -526,22 +522,6 @@ describe("DELETE /api/work-records/:id", () => {
     expect(await res.text()).toBe("");
     expect(
       await env.DB.prepare("SELECT id FROM work_records WHERE id = ?")
-        .bind(id)
-        .first(),
-    ).toBeNull();
-  });
-
-  it("ラベルとの紐付けも削除する", async () => {
-    const { id } = (await (
-      await postJson({ ...validBody, label_ids: ["label-1"] })
-    ).json()) as { id: string };
-
-    await del(id);
-
-    expect(
-      await env.DB.prepare(
-        "SELECT work_record_id FROM work_record_labels WHERE work_record_id = ?",
-      )
         .bind(id)
         .first(),
     ).toBeNull();
@@ -558,5 +538,24 @@ describe("DELETE /api/work-records/:id", () => {
         fields: {},
       },
     });
+  });
+});
+
+describe("ラベルを削除したとき", () => {
+  it("付いていた作業記録のラベルが NULL になり、記録は残る", async () => {
+    await env.DB.prepare(
+      "INSERT INTO labels (id, name, color, created_at, updated_at) VALUES ('label-deleted', '削除する', '#333333', 3000, 3000)",
+    ).run();
+    const { id } = (await (
+      await postJson({ ...validBody, label_id: "label-deleted" })
+    ).json()) as { id: string };
+
+    await env.DB.prepare("DELETE FROM labels WHERE id = 'label-deleted'").run();
+
+    expect(
+      await env.DB.prepare("SELECT id, label_id FROM work_records WHERE id = ?")
+        .bind(id)
+        .first(),
+    ).toEqual({ id, label_id: null });
   });
 });

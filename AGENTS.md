@@ -5,6 +5,7 @@
 ## 基本ルール
 
 - 必ず日本語で応答すること
+- 名前は [docs/workflow/naming.md](docs/workflow/naming.md) に従って付ける
 
 ## プロジェクトの前提
 

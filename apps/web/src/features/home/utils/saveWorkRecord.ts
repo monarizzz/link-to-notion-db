@@ -6,7 +6,7 @@ export const toWorkRecordInput = (data: DataForm) => ({
   title: data.title,
   started_at: data.start,
   ended_at: data.end,
-  label_ids: data.label ? [data.label] : [],
+  label_id: data.label || null,
 });
 
 /** 記録フォームの値を作業記録として保存する */

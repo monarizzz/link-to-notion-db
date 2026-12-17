@@ -32,7 +32,7 @@ const meta = {
         ended_at: "2026-11-28T09:30:00+09:00",
         created_at: "2026-11-28T00:00:00.000Z",
         updated_at: "2026-11-28T00:00:00.000Z",
-        labels: [{ id: "2", name: "会議", color: "#E5A04B" }],
+        label: { id: "2", name: "会議", color: "#E5A04B" },
       },
     ],
     range: { from, to: from + 24 * 60 * 60 * 1000 },

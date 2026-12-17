@@ -46,6 +46,27 @@
       },
     },
   },
+  "env": {
+    // main の動作を確かめる環境（work-stg.monelog.me）。Worker 名は server-stg になる
+    "stg": {
+      // routes はトップレベルから引き継がれるため、本番のルートを取らないよう書き直す
+      "routes": [
+        { "pattern": "work-stg.monelog.me/api/*", "zone_name": "monelog.me" },
+      ],
+      // d1_databases・vars はトップレベルから引き継がれない
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "worklog-stg",
+          "database_id": "48ca72e5-a30b-4947-9e7a-7e6a292b5fcc",
+        },
+      ],
+      "vars": {
+        "ACCESS_TEAM_DOMAIN": "https://monelog.cloudflareaccess.com",
+        "ACCESS_AUD": "70d871e6a2cd2de2311582510c9666b4f025272daac9af160cd24cf6e8f94cce",
+      },
+    },
+  },
   // "compatibility_flags": [
   //   "nodejs_compat"
   // ],

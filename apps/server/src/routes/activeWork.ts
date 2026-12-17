@@ -1,7 +1,7 @@
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 
-import { isAllLabelsFound } from "../db/labels";
+import { isLabelFound } from "../db/labels";
 import {
   prepareInsertWorkRecord,
   toWorkRecordResponse,
@@ -70,14 +70,8 @@ export const activeWorkRouters = new Hono<{
     async (c) => {
       const { label_id } = c.req.valid("json");
 
-      if (label_id && !(await isAllLabelsFound(c.env.DB, [label_id]))) {
-        return errorResponse(
-          c,
-          422,
-          "LABEL_NOT_FOUND",
-          "入力内容に誤りがあります",
-          { label_id: ["存在しないラベルです"] },
-        );
+      if (label_id && !(await isLabelFound(c.env.DB, label_id))) {
+        return labelNotFound(c);
       }
 
       const id = crypto.randomUUID();
@@ -119,13 +113,13 @@ export const activeWorkRouters = new Hono<{
     zValidator("json", createWorkRecordSchema, handleValidationResult),
     async (c) => {
       const id = c.req.param("id");
-      const { title, started_at, ended_at, label_ids } = c.req.valid("json");
+      const { title, started_at, ended_at, label_id } = c.req.valid("json");
 
       if (started_at >= ended_at) {
         return invalidTimeRange(c);
       }
 
-      if (!(await isAllLabelsFound(c.env.DB, label_ids))) {
+      if (label_id && !(await isLabelFound(c.env.DB, label_id))) {
         return labelNotFound(c);
       }
 
@@ -133,6 +127,7 @@ export const activeWorkRouters = new Hono<{
       const row = {
         id,
         title,
+        label_id,
         started_at,
         ended_at,
         created_at: now,
@@ -141,15 +136,13 @@ export const activeWorkRouters = new Hono<{
 
       /* 作成は計測中の記録があるときだけにし、同じ batch の最後で片付ける。計測中でなければ何も変わらない */
       const results = await c.env.DB.batch([
-        ...prepareInsertWorkRecord(c.env.DB, row, label_ids, {
-          activeWorkId: id,
-        }),
+        prepareInsertWorkRecord(c.env.DB, row, { activeWorkId: id }),
         c.env.DB.prepare("DELETE FROM active_work WHERE id = ?").bind(id),
       ]);
       if (results[results.length - 1].meta.changes === 0) {
         /* 再送やほかの画面で、この計測をすでに記録していれば、作らずにその記録を返す */
         const recorded = await c.env.DB.prepare(
-          "SELECT id, title, started_at, ended_at, created_at, updated_at FROM work_records WHERE id = ?",
+          "SELECT id, title, label_id, started_at, ended_at, created_at, updated_at FROM work_records WHERE id = ?",
         )
           .bind(id)
           .first<WorkRecordRow>();

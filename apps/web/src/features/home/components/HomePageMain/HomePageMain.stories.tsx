@@ -53,7 +53,7 @@ export const Default: Story = {
         ended_at: "2026-05-03T09:30:00",
         created_at: "2026-05-01T00:00:00.000Z",
         updated_at: "2026-05-01T00:00:00.000Z",
-        labels: [],
+        label: null,
       },
     ],
     todayRange: {
