@@ -14,7 +14,7 @@
 
 - [architecture.md](server/architecture.md) … Web・API・DB の全体構成と決定事項
 - [database.md](server/database.md) … D1 のテーブル設計
-- [api.md](server/api.md) … 全エンドポイントに共通する日時・エラーレスポンスの形式
+- [api.md](server/api.md) … 全エンドポイントに共通する日時・エラーレスポンスの形式と、エンドポイントごとに返すエラー
 
 ## legacy/ — 移行前の記録
 
