@@ -47,7 +47,11 @@ const RecordBlock = ({ record, range, hourHeight, onClick }: Props) => {
         className={`flex min-w-0 flex-1 text-xs ${stacked ? "flex-col justify-center gap-0.5 px-2 py-1.5" : "items-center gap-2 px-3"}`}
       >
         <span className="shrink-0 text-[#A0A0A4]">
-          {formatTime(record.started_at)} - {formatTime(record.ended_at)}
+          <time dateTime={record.started_at}>
+            {formatTime(record.started_at)}
+          </time>
+          {" - "}
+          <time dateTime={record.ended_at}>{formatTime(record.ended_at)}</time>
         </span>
         {record.title && (
           <span className="truncate font-semibold text-[#FAFAF9]">

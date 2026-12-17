@@ -21,7 +21,9 @@ const SelectionBlock = ({ start, end, from, hourHeight }: Props) => {
         height: Math.max(toY(end, from, hourHeight) - top, MIN_EVENT_HEIGHT),
       }}
     >
-      {formatTime(start)} - {formatTime(end)}
+      <time dateTime={new Date(start).toISOString()}>{formatTime(start)}</time>
+      {" - "}
+      <time dateTime={new Date(end).toISOString()}>{formatTime(end)}</time>
     </div>
   );
 };

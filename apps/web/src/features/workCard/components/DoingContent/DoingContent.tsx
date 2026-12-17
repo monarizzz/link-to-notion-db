@@ -32,9 +32,12 @@ const DoingContent = ({ labels, start, label, onStop }: Props) => {
         )}
         <div className="flex gap-1.5">
           <div className="my-auto h-1.5 w-1.5 rounded-[50%] bg-doing" />
-          <span className="text-[11px] text-primary-foreground">
+          <time
+            dateTime={start}
+            className="text-[11px] text-primary-foreground"
+          >
             {dayjs(start).format("HH:mm")}~
-          </span>
+          </time>
         </div>
       </div>
       <button
