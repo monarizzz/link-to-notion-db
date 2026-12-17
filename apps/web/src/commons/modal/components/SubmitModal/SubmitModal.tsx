@@ -1,6 +1,7 @@
 "use client";
 
 import dayjs from "dayjs";
+import { useId } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import CommonSeparator from "@/commons/layout/components/CommonSeparator/CommonSeparator";
@@ -28,6 +29,7 @@ const SubmitModal = ({ labels, isOpenModal, onClose, onDelete }: Props) => {
     register,
     formState: { errors },
   } = useFormContext();
+  const titleId = useId();
 
   const dur = dayjs.duration(dayjs(end).diff(dayjs(start)));
   const total = `${Math.floor(dur.asHours())}時間${dur.minutes()}分`;
@@ -50,10 +52,14 @@ const SubmitModal = ({ labels, isOpenModal, onClose, onDelete }: Props) => {
             </div>
             <CommonSeparator />
             <div className="flex flex-col gap-4 px-6 py-5">
-              <span className="text-[12px] text-primary-foreground">
+              <label
+                htmlFor={titleId}
+                className="text-[12px] text-primary-foreground"
+              >
                 何をしましたか？
-              </span>
+              </label>
               <Input
+                id={titleId}
                 className="px-3.5 py-3 text-[14px] text-foreground"
                 {...register("title")}
               />

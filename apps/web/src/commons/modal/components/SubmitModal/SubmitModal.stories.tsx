@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useForm, FormProvider } from "react-hook-form";
-import { fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 
 import SubmitModal from "./SubmitModal";
 
@@ -52,6 +52,12 @@ export const Default: Story = {
     ],
     isOpenModal: true,
     onClose: () => {},
+  },
+  /** 問いかけが、作業内容の入力欄の名前になる */
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("textbox", { name: "何をしましたか？" }),
+    ).toBeInTheDocument();
   },
 };
 

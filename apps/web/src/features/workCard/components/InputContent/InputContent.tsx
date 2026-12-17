@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import type { Label } from "@/infra/client";
 import Pen from "@public/pen.svg";
@@ -23,6 +23,7 @@ const InputContent = ({
 }: Props) => {
   /* 計測を始めるとこのコンポーネントは外れるので、次の計測では選び直しになる */
   const [label, setLabel] = useState<string>();
+  const labelSelectId = useId();
 
   return (
     <>
@@ -30,10 +31,14 @@ const InputContent = ({
         <Pen className="size-4 text-foreground" alt="pen" />
       </div>
       <div className="flex w-full flex-col gap-1.25">
-        <span className="text-[11px] text-primary-foreground">
+        <label
+          htmlFor={labelSelectId}
+          className="text-[11px] text-primary-foreground"
+        >
           何をしますか？
-        </span>
+        </label>
         <LabelSelect
+          id={labelSelectId}
           labels={labels}
           value={label}
           onChange={setLabel}
