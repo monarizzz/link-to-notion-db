@@ -57,7 +57,6 @@ const SideBar = ({ today, range }: Props) => {
         </div>
       </div>
       <div>
-        <span className="text-2xs leading-0.5 font-semibold text-primary-foreground"></span>
         <div className="py-2.5">
           <CommonSeparator />
         </div>

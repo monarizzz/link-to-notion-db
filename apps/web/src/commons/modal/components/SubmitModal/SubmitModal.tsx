@@ -117,12 +117,12 @@ const SubmitModal = ({ labels, isOpenModal, onClose, onDelete }: Props) => {
               type="submit"
               className="flex w-full cursor-pointer rounded-xl bg-accent-lime py-3.5"
             >
-              <div className="m-auto flex gap-3">
-                <Plain className="size-4.5 text-foreground-dark" alt="submit" />
+              <span className="m-auto flex gap-3">
+                <Plain className="size-4.5 text-foreground-dark" aria-hidden />
                 <span className="text-[14px] font-bold text-foreground-dark">
                   これでOK！
                 </span>
-              </div>
+              </span>
             </button>
             <button
               type="button"

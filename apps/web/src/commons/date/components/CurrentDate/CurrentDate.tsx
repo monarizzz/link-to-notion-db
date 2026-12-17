@@ -1,9 +1,7 @@
 "use client";
 
-import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 
-import "@/libs/dayjs/config";
 import { getCurrent } from "../../utils/getCurrent";
 
 type Props = {
@@ -21,12 +19,14 @@ const CurrentDate = ({
   format,
   bold,
 }: Props) => {
-  /** 今日の日付（YYYY-MM-DD）。time タグの datetime にそのまま使う */
-  const [date, setDate] = useState(getCurrent("YYYY-MM-DD"));
+  const [date, setDate] = useState(getCurrent(format));
+  /** time タグの datetime に書く、今日の日付（YYYY-MM-DD） */
+  const [dateTime, setDateTime] = useState(getCurrent("YYYY-MM-DD"));
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setDate(getCurrent("YYYY-MM-DD"));
+      setDate(getCurrent(format));
+      setDateTime(getCurrent("YYYY-MM-DD"));
     }, 1000);
     return () => clearInterval(interval);
   }, []);
@@ -41,7 +41,7 @@ const CurrentDate = ({
         fontWeight: bold ? "bold" : undefined,
       }}
     >
-      <time dateTime={date}>{dayjs(date).format(format)}</time>
+      <time dateTime={dateTime}>{date}</time>
     </div>
   );
 };

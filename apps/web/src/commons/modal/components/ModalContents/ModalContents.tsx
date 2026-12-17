@@ -90,7 +90,7 @@ const ModalContents = ({ labels }: Props) => {
                   {isEditing ? (
                     <CheckIcon className="size-4 text-[#4A79F5]" />
                   ) : (
-                    <Pen className="size-4 text-[#4A79F5]" />
+                    <Pen className="size-4 text-[#4A79F5]" aria-hidden />
                   )}
                 </button>
               </div>
