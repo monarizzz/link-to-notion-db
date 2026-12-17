@@ -25,3 +25,4 @@
 - [git-commit-principles.md](workflow/git-commit-principles.md) … コミットの分け方・並べる順序・メッセージ
 - [pull-request.md](workflow/pull-request.md) … PR・Issue の件名と本文の書き方
 - [ci.md](workflow/ci.md) … CI のワークフローと動く条件・やること
+- [naming.md](workflow/naming.md) … 変数・関数・型・定数の名前の付け方
