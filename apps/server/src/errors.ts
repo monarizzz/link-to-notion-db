@@ -36,6 +36,19 @@ export const errorResponse = <
   fields: ErrorFields = {},
 ) => c.json({ error: { code, message, fields } }, status);
 
+/**
+ * defineHandler のままのルートで使う errorResponse。status を 4xx・5xx 全体の型で返す。
+ * defineHandler が投げる検証エラーの 400 は RPC の型に載らないため、こうしないと web から 400 を判定できない。
+ * createRoute に書き換えたルートでは errorResponse を使う
+ */
+export const defineHandlerErrorResponse = (
+  c: Context,
+  status: ClientErrorStatusCode | ServerErrorStatusCode,
+  code: ErrorCode,
+  message: string,
+  fields: ErrorFields = {},
+) => errorResponse(c, status, code, message, fields);
+
 /** ルートの定義の responses に置く、エラーのレスポンス。codes にそのステータスで返す code をすべて並べる */
 export const errorContent = <
   const C extends readonly [ErrorCode, ...ErrorCode[]],
@@ -128,11 +141,23 @@ export const handleError: ErrorHandler = (err, c) => {
 };
 
 export const invalidTimeRange = (c: Context) =>
-  errorResponse(c, 422, "INVALID_TIME_RANGE", "入力内容に誤りがあります", {
-    ended_at: ["終了日時は開始日時より後にしてください"],
-  });
+  defineHandlerErrorResponse(
+    c,
+    422,
+    "INVALID_TIME_RANGE",
+    "入力内容に誤りがあります",
+    {
+      ended_at: ["終了日時は開始日時より後にしてください"],
+    },
+  );
 
 export const labelNotFound = (c: Context) =>
-  errorResponse(c, 422, "LABEL_NOT_FOUND", "入力内容に誤りがあります", {
-    label_id: ["存在しないラベルです"],
-  });
+  defineHandlerErrorResponse(
+    c,
+    422,
+    "LABEL_NOT_FOUND",
+    "入力内容に誤りがあります",
+    {
+      label_id: ["存在しないラベルです"],
+    },
+  );

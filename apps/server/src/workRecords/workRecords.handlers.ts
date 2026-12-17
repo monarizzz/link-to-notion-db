@@ -6,7 +6,11 @@ import {
   toWorkRecordResponse,
   type WorkRecordRow,
 } from "./workRecords.db";
-import { errorResponse, invalidTimeRange, labelNotFound } from "../errors";
+import {
+  defineHandlerErrorResponse,
+  invalidTimeRange,
+  labelNotFound,
+} from "../errors";
 import { factory } from "../factory";
 import { idParamSchema } from "../schemas";
 import {
@@ -17,7 +21,12 @@ import {
 import { isLabelFound } from "../labels/labels.db";
 
 const workRecordNotFound = (c: Context) =>
-  errorResponse(c, 404, "WORK_RECORD_NOT_FOUND", "作業記録が見つかりません");
+  defineHandlerErrorResponse(
+    c,
+    404,
+    "WORK_RECORD_NOT_FOUND",
+    "作業記録が見つかりません",
+  );
 
 /* 範囲と重なる作業記録の取得 */
 export const listWorkRecords = factory.defineHandler({
@@ -26,7 +35,7 @@ export const listWorkRecords = factory.defineHandler({
   const { from, to } = query;
 
   if (from >= to) {
-    return errorResponse(
+    return defineHandlerErrorResponse(
       c,
       422,
       "INVALID_TIME_RANGE",
