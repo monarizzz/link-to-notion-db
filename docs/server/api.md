@@ -111,7 +111,9 @@
 
 ### `DELETE /api/active-work/:id`
 
-返すエラーは無い。`id` の計測中の記録が無くても 204 を返す。
+| `code` | ステータス | 条件 |
+| --- | --- | --- |
+| `ACTIVE_WORK_NOT_FOUND` | 404 | `id` の計測中の記録が無い（ほかの画面で記録・破棄済みも含む） |
 
 ### `POST /api/active-work/:id/finish`
 
