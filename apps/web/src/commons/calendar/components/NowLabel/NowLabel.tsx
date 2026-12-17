@@ -9,12 +9,13 @@ type Props = {
 
 /** 現在時刻のテキスト */
 const NowLabel = ({ now, from, hourHeight }: Props) => (
-  <span
+  <time
+    dateTime={new Date(now).toISOString()}
     className="absolute left-2 -translate-y-1/2 bg-(--background-2) text-xs text-accent-lime"
     style={{ top: toY(now, from, hourHeight) }}
   >
     {formatTime(now)}
-  </span>
+  </time>
 );
 
 export default NowLabel;

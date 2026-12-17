@@ -66,14 +66,15 @@ export const CreateRecord: Story = {
       clientY: top + 7 * h + 2,
     });
     await fireEvent.pointerMove(area, { ...pointer, clientY: top + 9.6 * h });
-    await expect(canvas.getByText("07:00 - 09:45")).toBeInTheDocument();
+    /* 開始と終了の時刻は別の time タグに分かれるため、つながった文字で確かめる */
+    await expect(canvasElement).toHaveTextContent("07:00 - 09:45");
     await expect(canvas.queryByText("2時間45分")).toBeNull();
 
     await fireEvent.pointerUp(area, { ...pointer, clientY: top + 9.6 * h });
     await fireEvent.pointerLeave(area, pointer);
 
     await expect(await canvas.findByText("2時間45分")).toBeInTheDocument();
-    await expect(canvas.getByText("07:00 - 09:45")).toBeInTheDocument();
+    await expect(canvasElement).toHaveTextContent("07:00 - 09:45");
   },
 };
 
