@@ -10,6 +10,7 @@ import CurrentTime from "@/commons/date/components/CurrentTime/CurrentTime";
 import SubmitModal from "@/commons/modal/components/SubmitModal/SubmitModal";
 import SideBar from "@/commons/sideBar/components/SideBar";
 import WorkCard from "@/features/workCard/components/WorkCard/WorkCard";
+import deleteActiveWork from "@/infra/api/deleteActiveWork";
 import type { ActiveWork, Label, WorkRecord } from "@/infra/client";
 import { DATETIME_FORMAT } from "@/libs/dayjs/config";
 import { DataForm, formSchema } from "@/libs/zod/workRecordSchema";
@@ -28,7 +29,7 @@ type Props = {
   onWorkRecordsChanged: () => void;
   /** 計測を開始したときに、作った計測中の記録を加える */
   onActiveWorkStarted: (activeWork: ActiveWork) => void;
-  /** 計測を記録したときに、その計測中の記録を外す */
+  /** 計測を記録・破棄したときに、その計測中の記録を外す */
   onActiveWorkFinished: (activeWorkId: string) => void;
   /** ラベルの作成・編集・削除時の再取得 */
   onLabelsChanged: () => Promise<unknown>;
@@ -57,7 +58,7 @@ const HomePageMain = ({
     activeWorkId: string;
     endedAt: string;
   } | null>(null);
-  /** カードの下に出す、開始の失敗やほかの画面での記録のお知らせ */
+  /** カードの下に出す、開始の失敗や、ほかの画面での記録・破棄のお知らせ */
   const [cardErrorMessage, setCardErrorMessage] = useState<string>();
 
   const onStart = async (label: string | undefined) => {
@@ -111,6 +112,32 @@ const HomePageMain = ({
     onWorkRecordsChanged();
   };
 
+  const onDiscard = async () => {
+    /* 記録モーダルは止めている間だけ開く */
+    if (!stopped) return;
+
+    let result: Awaited<ReturnType<typeof deleteActiveWork>>;
+    try {
+      result = await deleteActiveWork(stopped.activeWorkId);
+    } catch (error) {
+      console.error(error);
+      methods.setError("root.delete", {
+        message: "計測を削除できませんでした。もう一度お試しください。",
+      });
+      return;
+    }
+
+    setStopped(null);
+    onActiveWorkFinished(stopped.activeWorkId);
+    /* ほかの画面で先に記録・破棄されていた。記録されていればカレンダーに出すため、作業記録を取り直す */
+    if (result.status === "notFound") {
+      setCardErrorMessage(
+        "この計測は、ほかの画面ですでに記録または削除されています。",
+      );
+      onWorkRecordsChanged();
+    }
+  };
+
   return (
     <>
       {/* 見出しはデザインに無いので、見た目を変えずに読み上げだけに出す */}
@@ -146,6 +173,7 @@ const HomePageMain = ({
             labels={labels}
             isOpenModal={stopped !== null}
             onClose={() => setStopped(null)}
+            onDelete={onDiscard}
           />
         </form>
       </FormProvider>

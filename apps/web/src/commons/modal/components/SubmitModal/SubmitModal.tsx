@@ -17,7 +17,7 @@ type Props = {
   isOpenModal: boolean;
   /** 「閉じる」か Esc キーを押したときに呼ぶ */
   onClose: () => void;
-  /** 渡すと削除ボタンを出す。既存の記録を編集するときに使う */
+  /** 渡すと削除ボタンを出す。既存の記録を編集するときと、止めた計測を記録せずに破棄するときに使う */
   onDelete?: () => void;
 };
 
@@ -41,7 +41,7 @@ const SubmitModal = ({ labels, isOpenModal, onClose, onDelete }: Props) => {
     if (!dialog) return;
     if (isOpenModal && !dialog.open) {
       dialog.showModal();
-      /* 開くと最初のボタンにフォーカスが移り、編集のときは削除ボタンになるので、作業内容の入力欄に移す */
+      /* 開くと最初のボタンにフォーカスが移り、削除ボタンを出すときはそれになるので、作業内容の入力欄に移す */
       titleInputRef.current?.focus();
     }
     if (!isOpenModal && dialog.open) dialog.close();
