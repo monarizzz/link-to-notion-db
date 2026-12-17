@@ -28,7 +28,7 @@ const InputContent = ({
   return (
     <>
       <div className="rounded-md bg-primary p-2.5">
-        <Pen className="size-4 text-foreground" alt="pen" />
+        <Pen className="size-4 text-foreground" aria-hidden />
       </div>
       <div className="flex w-full flex-col gap-1.25">
         <label
@@ -54,7 +54,7 @@ const InputContent = ({
         onClick={() => onStart(label)}
         disabled={isStarting}
       >
-        <Play className="h-4 w-4 text-[#3A3A3A]" alt="play" />
+        <Play className="h-4 w-4 text-[#3A3A3A]" aria-hidden />
       </button>
     </>
   );
