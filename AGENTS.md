@@ -26,6 +26,7 @@
 
 - コミットする前に [docs/workflow/git-commit-principles.md](docs/workflow/git-commit-principles.md) を読む
 - PR・Issue を作る前に [docs/workflow/pull-request.md](docs/workflow/pull-request.md) を読む
+- 手元から `gh` で PR・Issue にコメントや返信を投稿するときは、本文の最後に `🤖 Claude Code（手元）` と付ける
 
 ## レビューの観点
 
