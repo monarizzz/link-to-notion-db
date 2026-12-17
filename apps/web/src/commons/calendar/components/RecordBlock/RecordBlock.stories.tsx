@@ -29,7 +29,9 @@ const meta = {
   decorators: [
     (Story) => (
       <div className="relative h-24 bg-(--background-2)">
-        <Story />
+        <ol>
+          <Story />
+        </ol>
       </div>
     ),
   ],

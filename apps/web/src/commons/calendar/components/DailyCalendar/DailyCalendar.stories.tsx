@@ -51,7 +51,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+/** 今日の記録を一覧（ol）の項目として書く */
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const list = await within(canvasElement).findByRole("list");
+    await expect(within(list).getAllByRole("listitem")).toHaveLength(4);
+  },
+};
 
 export const Empty: Story = {
   args: { records: [] },
