@@ -91,15 +91,15 @@ const SubmitModal = ({ labels, isOpenModal, onClose, onDelete }: Props) => {
                 type="submit"
                 className="flex w-full cursor-pointer rounded-xl bg-accent-lime py-3.5"
               >
-                <div className="m-auto flex gap-3">
+                <span className="m-auto flex gap-3">
                   <Plain
                     className="size-4.5 text-foreground-dark"
-                    alt="submit"
+                    aria-hidden
                   />
                   <span className="text-[14px] font-bold text-foreground-dark">
                     これでOK！
                   </span>
-                </div>
+                </span>
               </button>
               <div className="shrink-0 rounded-xl bg-[#2A1515] px-4.5 py-3.5">
                 <button
