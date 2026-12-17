@@ -42,13 +42,16 @@ const SideBar = ({ today, range }: Props) => {
         <CommonSeparator />
       </div>
       <div>
-        <span className="text-2xs font-bold text-primary-foreground">
-          作業時間
-        </span>
-        <div className="text-[34px] font-bold tracking-[-1px] text-foreground">
-          {dayWorkHours !== 0 ? <span>{dayWorkHours}h </span> : null}
-          <span> {dayWorkMinutes}m</span>
-        </div>
+        <dl>
+          {/* 元の span と同じく、行の高さを SideBar の文字の大きさに合わせるため inline にする */}
+          <dt className="inline text-2xs font-bold text-primary-foreground">
+            作業時間
+          </dt>
+          <dd className="text-[34px] font-bold tracking-[-1px] text-foreground">
+            {dayWorkHours !== 0 ? <span>{dayWorkHours}h </span> : null}
+            <span> {dayWorkMinutes}m</span>
+          </dd>
+        </dl>
         <div className="py-2.5">
           <CommonSeparator />
         </div>

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { FormProvider, useForm } from "react-hook-form";
+import { expect, within } from "storybook/test";
 
 import ModalContents from "./ModalContents";
 
@@ -48,6 +49,16 @@ export const Default: Story = {
         color: "#5BB98C",
       },
     ],
+  },
+  /** 項目名と値を、項目名（term）と値（definition）の組で書く */
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getAllByRole("term").map((term) => term.textContent),
+    ).toEqual(["分類", "開始時間", "終了時間"]);
+    await expect(canvas.getAllByRole("definition")[0]).toHaveTextContent(
+      "開発",
+    );
   },
 };
 

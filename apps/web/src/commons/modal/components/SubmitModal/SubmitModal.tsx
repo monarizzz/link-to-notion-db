@@ -39,16 +39,21 @@ const SubmitModal = ({ labels, isOpenModal, onClose, onDelete }: Props) => {
       {isOpenModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="w-125 overflow-hidden rounded-4xl bg-background">
-            <div className="flex flex-col gap-2.5 p-6">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-primary-foreground">
+            {/* 削除ボタンは dl に入れられないので、dl と同じ grid の 1 行目の右に重ねる */}
+            <div className="grid grid-cols-[1fr_auto] gap-y-2.5 p-6">
+              <dl className="col-span-full row-span-2 row-start-1 grid grid-rows-subgrid">
+                <dt className="self-center text-[11px] font-semibold text-primary-foreground">
                   作業時間
-                </span>
-                {onDelete && <DeleteButton onDelete={onDelete} />}
-              </div>
-              <span className="text-[32px] font-bold text-foreground">
-                {total}
-              </span>
+                </dt>
+                <dd className="text-[32px] font-bold text-foreground">
+                  {total}
+                </dd>
+              </dl>
+              {onDelete && (
+                <div className="col-start-2 row-start-1 self-center">
+                  <DeleteButton onDelete={onDelete} />
+                </div>
+              )}
             </div>
             <CommonSeparator />
             <div className="flex flex-col gap-4 px-6 py-5">
