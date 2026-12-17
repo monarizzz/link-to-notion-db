@@ -33,4 +33,13 @@
       },
     },
   },
+  "env": {
+    // main の動作を確かめる環境（work-stg.monelog.me）。Worker 名は web-stg になる
+    "stg": {
+      // routes はトップレベルから引き継がれるため、本番のドメインを取らないよう書き直す
+      "routes": [{ "pattern": "work-stg.monelog.me", "custom_domain": true }],
+      // ブランチごとのプレビューは本番の web で動かすため、stg には付けない
+      "preview_urls": false,
+    },
+  },
 }
