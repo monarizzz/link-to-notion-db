@@ -59,7 +59,7 @@ const SubmitModal = ({ labels, isOpenModal, onClose, onDelete }: Props) => {
         event.preventDefault();
         onClose();
       }}
-      className="m-auto w-125 overflow-hidden rounded-4xl bg-background text-inherit backdrop:bg-black/50"
+      className="m-auto w-125 overflow-y-auto rounded-4xl bg-background text-inherit backdrop:bg-black/50"
     >
       {isOpenModal && (
         <>
