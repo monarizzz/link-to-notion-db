@@ -17,3 +17,6 @@ export const startActiveWorkSchema = z.strictObject(
 );
 
 export type StartActiveWorkInput = z.infer<typeof startActiveWorkSchema>;
+
+/** id の形式は確かめない。形式の違う id も、存在しない id と同じく扱う */
+export const activeWorkIdParamSchema = z.object({ id: z.string() });

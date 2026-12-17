@@ -1,8 +1,8 @@
 import { env } from "cloudflare:workers";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { accessHeaders } from "../../test/accessJwt";
-import app from "../index";
+import { accessHeaders } from "../../../test/accessJwt";
+import app from "../../index";
 
 const post = (body: string, contentType = "application/json") =>
   app.request(
