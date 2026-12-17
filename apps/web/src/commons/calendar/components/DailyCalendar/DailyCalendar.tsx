@@ -81,15 +81,18 @@ const DailyCalendar = ({
               {...handlers}
             />
           )}
-          {records.map((record) => (
-            <RecordBlock
-              key={record.id}
-              record={record}
-              range={range}
-              hourHeight={hourHeight}
-              onClick={onRecordClick}
-            />
-          ))}
+          {/* 記録は絶対配置で描くので、ol と li は場所を取らない */}
+          <ol>
+            {records.map((record) => (
+              <RecordBlock
+                key={record.id}
+                record={record}
+                range={range}
+                hourHeight={hourHeight}
+                onClick={onRecordClick}
+              />
+            ))}
+          </ol>
           {shown && shown.start < shown.end && (
             <SelectionBlock
               start={shown.start}

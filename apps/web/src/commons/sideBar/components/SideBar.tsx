@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import CurrentDate from "@/commons/date/components/CurrentDate/CurrentDate";
 import CommonSeparator from "@/commons/layout/components/CommonSeparator/CommonSeparator";
 import type { WorkRecord } from "@/infra/client";
@@ -9,6 +11,7 @@ type Props = {
 };
 
 const SideBar = ({ today, range }: Props) => {
+  const headingId = useId();
   const eventsWithTotal = today.map((record) => {
     const start = Math.max(Date.parse(record.started_at), range.from);
     const end = Math.min(Date.parse(record.ended_at), range.to);
@@ -27,10 +30,17 @@ const SideBar = ({ today, range }: Props) => {
     (dayWorkTimeTotalHours - dayWorkHours) * 60,
   );
   return (
-    <div className="min-w-[15vw] gap-5 rounded-r-3xl border-t border-r border-b border-[#ffffff25] bg-[#ffffff0a] px-7 py-5 text-[34px] md:min-h-[70vh]">
-      <span className="text-2xs leading-0.5 font-semibold text-primary-foreground">
+    <aside
+      aria-labelledby={headingId}
+      className="min-w-[15vw] gap-5 rounded-r-3xl border-t border-r border-b border-[#ffffff25] bg-[#ffffff0a] px-7 py-5 text-[34px] md:min-h-[70vh]"
+    >
+      {/* 元の span と同じく、行の高さを SideBar の文字の大きさに合わせるため inline にする */}
+      <h2
+        id={headingId}
+        className="inline text-2xs leading-0.5 font-semibold text-primary-foreground"
+      >
         TODAY
-      </span>
+      </h2>
       <CurrentDate
         color={"var(--foreground)"}
         fontSizeProps={"18px"}
@@ -62,7 +72,7 @@ const SideBar = ({ today, range }: Props) => {
           <CommonSeparator />
         </div>
       </div>
-    </div>
+    </aside>
   );
 };
 
