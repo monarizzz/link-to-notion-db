@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useForm, FormProvider } from "react-hook-form";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import SubmitModal from "./SubmitModal";
 
@@ -64,6 +64,37 @@ export const Default: Story = {
 /** 既存の記録を編集するときは削除ボタンを出す */
 export const Editing: Story = {
   args: { ...Default.args, onDelete: fn() },
+};
+
+/** モーダルとして開き、削除ボタンではなく作業内容の入力欄にフォーカスを移す */
+export const FocusTitleOnOpen: Story = {
+  args: Editing.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      canvas.getByRole("dialog", { name: "作業の記録" }).matches(":modal"),
+    ).toBe(true);
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("textbox", { name: "何をしましたか？" }),
+      ).toHaveFocus(),
+    );
+  },
+};
+
+/** Esc キーで閉じようとすると onClose を呼び、閉じるかどうかは isOpenModal に任せる */
+export const CloseWithEscape: Story = {
+  args: { ...Default.args, onClose: fn() },
+  play: async ({ args, canvasElement }) => {
+    const dialog = within(canvasElement).getByRole("dialog");
+
+    /* userEvent で Esc キーを押しても、ブラウザは dialog に cancel を送らないため、直接送る */
+    dialog.dispatchEvent(new Event("cancel", { cancelable: true }));
+
+    await expect(args.onClose).toHaveBeenCalledTimes(1);
+    await expect(dialog).toHaveAttribute("open");
+  },
 };
 
 // useForm は errors の参照が変わるたびに formState を更新するため、描画ごとに作り直さない
