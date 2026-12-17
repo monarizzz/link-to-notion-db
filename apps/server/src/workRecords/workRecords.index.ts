@@ -5,7 +5,7 @@ import {
   deleteWorkRecord,
   listWorkRecords,
   updateWorkRecord,
-} from "./handlers";
+} from "./workRecords.handlers";
 import type { AppEnv } from "../factory";
 
 const app = new Hono<AppEnv>()

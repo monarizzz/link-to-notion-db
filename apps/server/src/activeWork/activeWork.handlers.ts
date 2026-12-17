@@ -1,13 +1,14 @@
 import { errorResponse, invalidTimeRange, labelNotFound } from "../errors";
 import { factory } from "../factory";
-import { activeWorkIdParamSchema, startActiveWorkSchema } from "./schemas";
-import { isLabelFound } from "../labels/db";
+import { idParamSchema } from "../schemas";
+import { startActiveWorkSchema } from "./activeWork.schemas";
+import { isLabelFound } from "../labels/labels.db";
 import {
   prepareInsertWorkRecord,
   toWorkRecordResponse,
   type WorkRecordRow,
-} from "../workRecords/db";
-import { createWorkRecordSchema } from "../workRecords/schemas";
+} from "../workRecords/workRecords.db";
+import { createWorkRecordSchema } from "../workRecords/workRecords.schemas";
 
 /* 計測中の記録の一覧。開始が新しい順に返す */
 export const listActiveWorks = factory.defineHandler(async (c) => {
@@ -84,7 +85,7 @@ export const startActiveWork = factory.defineHandler({
 
 /* 計測中の記録の片付け。無くても片付いた状態なので 204 を返す */
 export const deleteActiveWork = factory.defineHandler({
-  param: activeWorkIdParamSchema,
+  param: idParamSchema,
 })(async (c, { param }) => {
   await c.env.DB.prepare("DELETE FROM active_work WHERE id = ?")
     .bind(param.id)
@@ -95,7 +96,7 @@ export const deleteActiveWork = factory.defineHandler({
 
 /* 計測の終了。計測中の記録の id で作業記録を作り、計測中の記録の片付けと 1 つのトランザクションで行う */
 export const finishActiveWork = factory.defineHandler({
-  param: activeWorkIdParamSchema,
+  param: idParamSchema,
   json: createWorkRecordSchema,
 })(async (c, { param, json }) => {
   const { id } = param;

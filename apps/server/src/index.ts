@@ -1,10 +1,10 @@
 import { Hono } from "hono";
 
-import activeWork from "./activeWork";
+import activeWork from "./activeWork/activeWork.index";
 import { handleError } from "./errors";
-import labels from "./labels";
+import labels from "./labels/labels.index";
 import { accessJwt } from "./middleware/access";
-import workRecords from "./workRecords";
+import workRecords from "./workRecords/workRecords.index";
 
 const app = new Hono<{ Bindings: CloudflareBindings }>()
   .basePath("/api")

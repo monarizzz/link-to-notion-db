@@ -5,16 +5,16 @@ import {
   toWorkRecordJson,
   toWorkRecordResponse,
   type WorkRecordRow,
-} from "./db";
+} from "./workRecords.db";
 import { errorResponse, invalidTimeRange, labelNotFound } from "../errors";
 import { factory } from "../factory";
+import { idParamSchema } from "../schemas";
 import {
   createWorkRecordSchema,
   updateWorkRecordSchema,
-  workRecordIdParamSchema,
   workRecordsRangeQuerySchema,
-} from "./schemas";
-import { isLabelFound } from "../labels/db";
+} from "./workRecords.schemas";
+import { isLabelFound } from "../labels/labels.db";
 
 const workRecordNotFound = (c: Context) =>
   errorResponse(c, 404, "WORK_RECORD_NOT_FOUND", "作業記録が見つかりません");
@@ -92,7 +92,7 @@ export const createWorkRecord = factory.defineHandler({
 
 /* 作業記録の更新。省略した項目は変更しない */
 export const updateWorkRecord = factory.defineHandler({
-  param: workRecordIdParamSchema,
+  param: idParamSchema,
   json: updateWorkRecordSchema,
 })(async (c, { param, json: input }) => {
   const { id } = param;
@@ -138,7 +138,7 @@ export const updateWorkRecord = factory.defineHandler({
 
 /* 作業記録の削除 */
 export const deleteWorkRecord = factory.defineHandler({
-  param: workRecordIdParamSchema,
+  param: idParamSchema,
 })(async (c, { param }) => {
   const { meta } = await c.env.DB.prepare(
     "DELETE FROM work_records WHERE id = ?",

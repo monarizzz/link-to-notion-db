@@ -82,6 +82,3 @@ export const workRecordsRangeQuerySchema = z.object({
 
 export type CreateWorkRecordInput = z.infer<typeof createWorkRecordSchema>;
 export type UpdateWorkRecordInput = z.infer<typeof updateWorkRecordSchema>;
-
-/** id の形式は確かめない。形式の違う id も、存在しない id と同じく 404 にする */
-export const workRecordIdParamSchema = z.object({ id: z.string() });
