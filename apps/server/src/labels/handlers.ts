@@ -1,6 +1,6 @@
-import { errorResponse } from "../../errors";
-import { factory } from "../../factory";
-import { createLabelSchema, labelIdParamSchema } from "../../schemas/labels";
+import { errorResponse } from "../errors";
+import { factory } from "../factory";
+import { createLabelSchema, labelIdParamSchema } from "./schemas";
 
 /** color を省略して作ったラベルの色。design/ui.pen の label-gray */
 const DEFAULT_LABEL_COLOR = "#8e8e93";

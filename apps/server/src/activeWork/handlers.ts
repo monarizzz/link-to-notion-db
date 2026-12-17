@@ -1,16 +1,13 @@
-import { isLabelFound } from "../../db/labels";
+import { errorResponse, invalidTimeRange, labelNotFound } from "../errors";
+import { factory } from "../factory";
+import { activeWorkIdParamSchema, startActiveWorkSchema } from "./schemas";
+import { isLabelFound } from "../labels/db";
 import {
   prepareInsertWorkRecord,
   toWorkRecordResponse,
   type WorkRecordRow,
-} from "../../db/workRecords";
-import { errorResponse, invalidTimeRange, labelNotFound } from "../../errors";
-import { factory } from "../../factory";
-import {
-  activeWorkIdParamSchema,
-  startActiveWorkSchema,
-} from "../../schemas/activeWork";
-import { createWorkRecordSchema } from "../../schemas/workRecords";
+} from "../workRecords/db";
+import { createWorkRecordSchema } from "../workRecords/schemas";
 
 /* 計測中の記録の一覧。開始が新しい順に返す */
 export const listActiveWorks = factory.defineHandler(async (c) => {

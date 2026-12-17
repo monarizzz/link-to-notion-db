@@ -6,10 +6,12 @@ import {
   listActiveWorks,
   startActiveWork,
 } from "./handlers";
-import type { AppEnv } from "../../factory";
+import type { AppEnv } from "../factory";
 
-export const activeWorkRouters = new Hono<AppEnv>()
+const app = new Hono<AppEnv>()
   .get("/", listActiveWorks)
   .post("/", startActiveWork)
   .delete("/:id", deleteActiveWork)
   .post("/:id/finish", finishActiveWork);
+
+export default app;

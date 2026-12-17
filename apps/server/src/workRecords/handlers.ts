@@ -1,20 +1,20 @@
 import type { Context } from "hono";
 
-import { isLabelFound } from "../../db/labels";
 import {
   prepareInsertWorkRecord,
   toWorkRecordJson,
   toWorkRecordResponse,
   type WorkRecordRow,
-} from "../../db/workRecords";
-import { errorResponse, invalidTimeRange, labelNotFound } from "../../errors";
-import { factory } from "../../factory";
+} from "./db";
+import { errorResponse, invalidTimeRange, labelNotFound } from "../errors";
+import { factory } from "../factory";
 import {
   createWorkRecordSchema,
   updateWorkRecordSchema,
   workRecordIdParamSchema,
   workRecordsRangeQuerySchema,
-} from "../../schemas/workRecords";
+} from "./schemas";
+import { isLabelFound } from "../labels/db";
 
 const workRecordNotFound = (c: Context) =>
   errorResponse(c, 404, "WORK_RECORD_NOT_FOUND", "作業記録が見つかりません");
