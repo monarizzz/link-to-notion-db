@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, within } from "storybook/test";
 
 import type { WorkRecord } from "@/infra/client";
 
@@ -53,6 +54,12 @@ export const Default: Story = {
   args: {
     today: mockRecords,
     range,
+  },
+  /** 「作業時間」と合計時間を、項目名（term）と値（definition）の組で書く */
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("term")).toHaveTextContent("作業時間");
+    await expect(canvas.getByRole("definition")).toHaveTextContent("3h 0m");
   },
 };
 
