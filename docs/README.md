@@ -16,6 +16,10 @@
 - [database.md](server/database.md) … D1 のテーブル設計
 - [api.md](server/api.md) … 全エンドポイントに共通する日時・エラーレスポンスの形式と、エンドポイントごとに返すエラー
 
+## desktop/ — Mac アプリ
+
+- [requirements.md](desktop/requirements.md) … 役割・使う macOS の機能・配布・未決定事項
+
 ## legacy/ — 移行前の記録
 
 - [notion-db.md](legacy/notion-db.md) … 移行前に使っていた Notion DB のプロパティとアプリ側の型の対応
