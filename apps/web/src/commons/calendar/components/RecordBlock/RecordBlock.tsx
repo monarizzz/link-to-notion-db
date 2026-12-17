@@ -15,7 +15,7 @@ type Props = {
   onClick?: (record: WorkRecord) => void;
 };
 
-/** 作業記録 1 件を、開始から終了の長さで描く */
+/** 作業記録 1 件を、開始から終了の長さで描く。記録の一覧（ol）の項目として置く */
 const RecordBlock = ({ record, range, hourHeight, onClick }: Props) => {
   const start = Math.max(Date.parse(record.started_at), range.from);
   const end = Math.min(Date.parse(record.ended_at), range.to);
@@ -32,30 +32,38 @@ const RecordBlock = ({ record, range, hourHeight, onClick }: Props) => {
   const Root = onClick ? "button" : "div";
 
   return (
-    <Root
-      {...(onClick && {
-        type: "button" as const,
-        onClick: () => onClick(record),
-      })}
-      className={`absolute right-4 left-22 flex overflow-hidden rounded-lg bg-[#323e4bcc] text-left ${onClick ? "cursor-pointer" : "pointer-events-none"}`}
-      style={{ top, height }}
-    >
-      {color && (
-        <div className="w-1 shrink-0" style={{ backgroundColor: color }} />
-      )}
-      <div
-        className={`flex min-w-0 flex-1 text-xs ${stacked ? "flex-col justify-center gap-0.5 px-2 py-1.5" : "items-center gap-2 px-3"}`}
+    <li>
+      <Root
+        {...(onClick && {
+          type: "button" as const,
+          onClick: () => onClick(record),
+        })}
+        className={`absolute right-4 left-22 flex overflow-hidden rounded-lg bg-[#323e4bcc] text-left ${onClick ? "cursor-pointer" : "pointer-events-none"}`}
+        style={{ top, height }}
       >
-        <span className="shrink-0 text-[#A0A0A4]">
-          {formatTime(record.started_at)} - {formatTime(record.ended_at)}
-        </span>
-        {record.title && (
-          <span className="truncate font-semibold text-[#FAFAF9]">
-            {record.title}
-          </span>
+        {color && (
+          <div className="w-1 shrink-0" style={{ backgroundColor: color }} />
         )}
-      </div>
-    </Root>
+        <div
+          className={`flex min-w-0 flex-1 text-xs ${stacked ? "flex-col justify-center gap-0.5 px-2 py-1.5" : "items-center gap-2 px-3"}`}
+        >
+          <span className="shrink-0 text-[#A0A0A4]">
+            <time dateTime={record.started_at}>
+              {formatTime(record.started_at)}
+            </time>
+            {" - "}
+            <time dateTime={record.ended_at}>
+              {formatTime(record.ended_at)}
+            </time>
+          </span>
+          {record.title && (
+            <span className="truncate font-semibold text-[#FAFAF9]">
+              {record.title}
+            </span>
+          )}
+        </div>
+      </Root>
+    </li>
   );
 };
 

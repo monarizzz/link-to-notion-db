@@ -21,7 +21,14 @@ const SelectionBlock = ({ start, end, from, hourHeight }: Props) => {
         height: Math.max(toY(end, from, hourHeight) - top, MIN_EVENT_HEIGHT),
       }}
     >
-      {formatTime(start)} - {formatTime(end)}
+      {/* flex の中で文字と time が別の要素になると「 - 」の前後の空白が消えるので、span でまとめる */}
+      <span>
+        <time dateTime={new Date(start).toISOString()}>
+          {formatTime(start)}
+        </time>
+        {" - "}
+        <time dateTime={new Date(end).toISOString()}>{formatTime(end)}</time>
+      </span>
     </div>
   );
 };

@@ -85,6 +85,27 @@ export const RestoredActiveWork: Story = {
   },
 };
 
+/** ページの見出しと、計測・今日の集計・カレンダーのまとまりを、名前の付いたタグで書く */
+export const Landmarks: Story = {
+  args: Default.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      canvas.getByRole("heading", { level: 1, name: "作業記録" }),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("region", { name: "計測" }),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("complementary", { name: "TODAY" }),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("region", { name: "カレンダー" }),
+    ).toBeInTheDocument();
+  },
+};
+
 /** 計測中の記録が複数あれば、開始が最も新しいものを出す */
 export const LatestActiveWork: Story = {
   args: {

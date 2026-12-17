@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 
 import InputContent from "./InputContent";
 
@@ -41,5 +41,11 @@ export const Default: Story = {
         color: "#D9534F",
       },
     ],
+  },
+  /** 問いかけが、ラベルを選ぶボタンの名前になる */
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("combobox", { name: "何をしますか？" }),
+    ).toBeInTheDocument();
   },
 };

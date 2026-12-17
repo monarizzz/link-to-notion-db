@@ -51,22 +51,34 @@ const ModalContents = ({ labels }: Props) => {
   ];
 
   return (
-    <div className="flex flex-col gap-1">
+    <dl className="flex flex-col gap-1">
       {contents.map((content) => {
         const isEditing = editing === content.field;
         return (
+          /* dl の組の中には dt と dd しか置けない。編集欄は dd に入れ、dd を 2 行にまたがらせて、
+             1 行目の右に値とボタン、2 行目の全幅に編集欄を置く */
           <div
             key={content.field}
-            className={cn(isEditing && "rounded-[10px] bg-[#1C1C1E]")}
+            className={cn(
+              "grid grid-cols-[1fr_auto]",
+              isEditing && "rounded-[10px] bg-[#1C1C1E]",
+            )}
           >
-            <div
+            <dt
               className={cn(
-                "flex justify-between py-2.5 text-[14px]",
-                isEditing && "px-3",
+                "col-start-1 row-start-1 py-2.5 text-[14px] text-primary-foreground",
+                isEditing && "pl-3",
               )}
             >
-              <div className="text-primary-foreground">{content.name}</div>
-              <div className="flex gap-2">
+              {content.name}
+            </dt>
+            <dd className="col-span-full row-span-2 row-start-1 grid grid-cols-subgrid grid-rows-subgrid">
+              <div
+                className={cn(
+                  "col-start-2 flex gap-2 py-2.5 text-[14px]",
+                  isEditing && "pr-3",
+                )}
+              >
                 <span className="text-foreground">{content.detail}</span>
                 <button
                   type="button"
@@ -78,21 +90,21 @@ const ModalContents = ({ labels }: Props) => {
                   {isEditing ? (
                     <CheckIcon className="size-4 text-[#4A79F5]" />
                   ) : (
-                    <Pen className="size-4 text-[#4A79F5]" />
+                    <Pen className="size-4 text-[#4A79F5]" aria-hidden />
                   )}
                 </button>
               </div>
-            </div>
-            {isEditing && (
-              <>
-                <CommonSeparator />
-                {content.editor}
-              </>
-            )}
+              {isEditing && (
+                <div className="col-span-full">
+                  <CommonSeparator />
+                  {content.editor}
+                </div>
+              )}
+            </dd>
           </div>
         );
       })}
-    </div>
+    </dl>
   );
 };
 

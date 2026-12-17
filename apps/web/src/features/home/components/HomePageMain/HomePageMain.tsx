@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import dayjs from "dayjs";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
 import CurrentDate from "@/commons/date/components/CurrentDate/CurrentDate";
@@ -45,6 +45,8 @@ const HomePageMain = ({
   onLabelsChanged,
 }: Props) => {
   const activeWork = activeWorks[0] ?? null;
+  const measureHeadingId = useId();
+  const calendarHeadingId = useId();
   /* 計測を止めたあとに、記録モーダルで記録する内容 */
   const methods = useForm<DataForm>({
     resolver: zodResolver(formSchema),
@@ -111,7 +113,15 @@ const HomePageMain = ({
 
   return (
     <>
-      <div className="flex min-h-dvh flex-col items-center justify-center bg-background pb-[10dvh]">
+      {/* 見出しはデザインに無いので、見た目を変えずに読み上げだけに出す */}
+      <h1 className="sr-only">作業記録</h1>
+      <section
+        aria-labelledby={measureHeadingId}
+        className="flex min-h-dvh flex-col items-center justify-center bg-background pb-[10dvh]"
+      >
+        <h2 id={measureHeadingId} className="sr-only">
+          計測
+        </h2>
         <CurrentTime start={activeWork?.started_at} end={stopped?.endedAt} />
         <CurrentDate
           color="var(--primary-foreground)"
@@ -129,7 +139,7 @@ const HomePageMain = ({
             errorMessage={cardErrorMessage}
           />
         </div>
-      </div>
+      </section>
       <FormProvider {...methods}>
         <form onSubmit={methods.handleSubmit(onSubmit)}>
           <SubmitModal
@@ -144,14 +154,20 @@ const HomePageMain = ({
         <div className="mr-4 shrink-0 md:my-auto md:mr-0">
           <SideBar today={today} range={todayRange} />
         </div>
-        <div className="px-4 md:my-auto md:ml-14 md:max-h-full md:max-w-212.75 md:flex-1 md:overflow-y-auto md:px-0">
+        <section
+          aria-labelledby={calendarHeadingId}
+          className="px-4 md:my-auto md:ml-14 md:max-h-full md:max-w-212.75 md:flex-1 md:overflow-y-auto md:px-0"
+        >
+          <h2 id={calendarHeadingId} className="sr-only">
+            カレンダー
+          </h2>
           <CalendarSection
             labels={labels}
             records={today}
             range={todayRange}
             onWorkRecordsChanged={onWorkRecordsChanged}
           />
-        </div>
+        </section>
       </div>
     </>
   );
