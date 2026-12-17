@@ -14,7 +14,11 @@
 
 - [architecture.md](server/architecture.md) … Web・API・DB の全体構成と決定事項
 - [database.md](server/database.md) … D1 のテーブル設計
-- [api.md](server/api.md) … 全エンドポイントに共通する日時・エラーレスポンスの形式
+- [api.md](server/api.md) … 全エンドポイントに共通する日時・エラーレスポンスの形式と、エンドポイントごとに返すエラー
+
+## desktop/ — Mac アプリ
+
+- [requirements.md](desktop/requirements.md) … 役割・使う macOS の機能・配布・未決定事項
 
 ## legacy/ — 移行前の記録
 
@@ -25,4 +29,5 @@
 - [git-commit-principles.md](workflow/git-commit-principles.md) … コミットの分け方・並べる順序・メッセージ
 - [pull-request.md](workflow/pull-request.md) … PR・Issue の件名と本文の書き方
 - [ci.md](workflow/ci.md) … CI のワークフローと動く条件・やること
+- [deploy.md](workflow/deploy.md) … 環境ごとのデプロイ・マイグレーション・stg 環境の作り方
 - [naming.md](workflow/naming.md) … 変数・関数・型・定数の名前の付け方

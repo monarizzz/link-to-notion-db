@@ -20,10 +20,13 @@ const CurrentDate = ({
   bold,
 }: Props) => {
   const [date, setDate] = useState(getCurrent(format));
+  /** time タグの datetime に書く、今日の日付（YYYY-MM-DD） */
+  const [dateTime, setDateTime] = useState(getCurrent("YYYY-MM-DD"));
 
   useEffect(() => {
     const interval = setInterval(() => {
       setDate(getCurrent(format));
+      setDateTime(getCurrent("YYYY-MM-DD"));
     }, 1000);
     return () => clearInterval(interval);
   }, []);
@@ -38,7 +41,7 @@ const CurrentDate = ({
         fontWeight: bold ? "bold" : undefined,
       }}
     >
-      <span>{date}</span>
+      <time dateTime={dateTime}>{date}</time>
     </div>
   );
 };

@@ -18,6 +18,8 @@ import {
 import { cn } from "@/libs/shadcn/utils";
 
 type Props = {
+  /** ラベルを選ぶボタンの id。label タグの htmlFor でつなぐのに使う */
+  id?: string;
   labels: Label[];
   value: string | undefined;
   placeholder: string;
@@ -30,6 +32,7 @@ type Props = {
 };
 
 const LabelCombobox = ({
+  id,
   labels,
   value,
   placeholder,
@@ -61,6 +64,7 @@ const LabelCombobox = ({
       >
         <PopoverTrigger asChild>
           <button
+            id={id}
             type="button"
             role="combobox"
             aria-expanded={open}

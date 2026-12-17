@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import type { Label } from "@/infra/client";
 import Pen from "@public/pen.svg";
@@ -23,17 +23,22 @@ const InputContent = ({
 }: Props) => {
   /* 計測を始めるとこのコンポーネントは外れるので、次の計測では選び直しになる */
   const [label, setLabel] = useState<string>();
+  const labelSelectId = useId();
 
   return (
     <>
       <div className="rounded-md bg-primary p-2.5">
-        <Pen className="size-4 text-foreground" alt="pen" />
+        <Pen className="size-4 text-foreground" aria-hidden />
       </div>
       <div className="flex w-full flex-col gap-1.25">
-        <span className="text-[11px] text-primary-foreground">
+        <label
+          htmlFor={labelSelectId}
+          className="text-[11px] text-primary-foreground"
+        >
           何をしますか？
-        </span>
+        </label>
         <LabelSelect
+          id={labelSelectId}
           labels={labels}
           value={label}
           onChange={setLabel}
@@ -49,7 +54,7 @@ const InputContent = ({
         onClick={() => onStart(label)}
         disabled={isStarting}
       >
-        <Play className="h-4 w-4 text-[#3A3A3A]" alt="play" />
+        <Play className="h-4 w-4 text-[#3A3A3A]" aria-hidden />
       </button>
     </>
   );

@@ -42,9 +42,12 @@ const DateTimePicker = ({ name }: Props) => {
         >
           <ChevronLeftIcon className="size-4 text-primary-foreground" />
         </button>
-        <span className="text-[14px] font-medium text-foreground">
+        <time
+          dateTime={date.format("YYYY-MM-DD")}
+          className="text-[14px] font-medium text-foreground"
+        >
           {date.format("M月 D日")} ({WEEKDAYS[date.day()]})
-        </span>
+        </time>
         <button
           type="button"
           aria-label="次の日"

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import "@/libs/dayjs/config";
 import { getCurrent } from "../../utils/getCurrent";
+import { toDurationString } from "../../utils/toDurationString";
 
 type Props = {
   /** 計測の開始時刻。渡すと、現在時刻の代わりに経過時間を出す */
@@ -30,17 +31,20 @@ const CurrentTime = ({ start, end }: Props) => {
     return () => clearInterval(interval);
   }, [isStopped]);
 
+  /** 開始からの経過時間（ミリ秒）。end が無ければ今まで */
+  const elapsed = dayjs(end).diff(dayjs(start));
+
   return (
     <span
       className="font-bold -tracking-[4px] text-foreground"
       style={{ fontSize: "clamp(6rem, 15vw, 8rem)" }}
     >
       {start ? (
-        <span>
-          {dayjs.duration(dayjs(end).diff(dayjs(start))).format("HH:mm:ss")}
-        </span>
+        <time dateTime={toDurationString(elapsed)}>
+          {dayjs.duration(elapsed).format("HH:mm:ss")}
+        </time>
       ) : (
-        time
+        <time dateTime={time}>{time}</time>
       )}
     </span>
   );

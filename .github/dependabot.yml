@@ -2,7 +2,10 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     labels: ["依存更新"]
-    directory: /
+    # / はワークフローだけを見るため、composite action のディレクトリも並べる
+    directories:
+      - /
+      - /.github/actions/*
     schedule:
       interval: weekly
     groups:
