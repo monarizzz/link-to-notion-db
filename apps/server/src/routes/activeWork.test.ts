@@ -282,15 +282,13 @@ describe("POST /api/active-work/:id/finish", () => {
     env.DB.prepare("SELECT id FROM work_records WHERE id = ?").bind(id).first();
 
   const counts = () =>
-    env.DB.prepare(
-      "SELECT (SELECT COUNT(*) FROM work_records) AS records, (SELECT COUNT(*) FROM work_record_labels) AS labels",
-    ).first();
+    env.DB.prepare("SELECT COUNT(*) AS records FROM work_records").first();
 
   const validBody = {
     title: "設計",
     started_at: "2026-12-13T10:00:00+09:00",
     ended_at: "2026-12-13T11:00:00+09:00",
-    label_ids: ["label-1"],
+    label_id: "label-1",
   };
 
   it("計測中の記録の id で作業記録を作って 201 で返し、その計測中の記録だけを片付ける", async () => {
@@ -305,7 +303,7 @@ describe("POST /api/active-work/:id/finish", () => {
       title: "設計",
       started_at: "2026-12-13T01:00:00.000Z",
       ended_at: "2026-12-13T02:00:00.000Z",
-      labels: [{ id: "label-1", name: "開発", color: "#111111" }],
+      label: { id: "label-1", name: "開発", color: "#111111" },
     });
     expect(await workRecord(id)).toEqual({ id });
     expect(await activeWork(id)).toBeNull();
@@ -358,7 +356,7 @@ describe("POST /api/active-work/:id/finish", () => {
   it("存在しないラベルなら 422 を返し、計測中の記録を残す", async () => {
     const id = await start({});
 
-    const res = await finish(id, { ...validBody, label_ids: ["missing"] });
+    const res = await finish(id, { ...validBody, label_id: "missing" });
 
     expect(res.status).toBe(422);
     expect(((await res.json()) as { error: { code: string } }).error.code).toBe(

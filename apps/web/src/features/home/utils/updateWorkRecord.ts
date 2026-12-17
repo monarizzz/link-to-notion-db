@@ -7,5 +7,5 @@ export const updateWorkRecord = (id: string, data: DataForm) =>
     title: data.title ?? null,
     started_at: data.start,
     ended_at: data.end,
-    label_ids: data.label ? [data.label] : [],
+    label_id: data.label || null,
   });
