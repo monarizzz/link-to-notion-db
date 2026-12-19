@@ -64,6 +64,8 @@
       "vars": {
         "ACCESS_TEAM_DOMAIN": "https://monelog.cloudflareaccess.com",
         "ACCESS_AUD": "70d871e6a2cd2de2311582510c9666b4f025272daac9af160cd24cf6e8f94cce",
+        // /api/doc・/api/openapi.json を出す。本番（トップレベル）には設定しない
+        "IS_API_DOC_ENABLED": "true",
       },
     },
   },

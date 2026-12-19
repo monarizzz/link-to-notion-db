@@ -4,6 +4,7 @@ import activeWork from "./activeWork/activeWork.index";
 import { handleError } from "./errors";
 import labels from "./labels/labels.index";
 import { accessJwt } from "./middleware/access";
+import { registerApiDoc } from "./openapi";
 import workRecords from "./workRecords/workRecords.index";
 
 /* use・onError は戻り値が Hono の型になり getOpenAPI31Document が消えるので、つなげずに呼ぶ */
@@ -12,6 +13,7 @@ const api = new OpenAPIHono<{ Bindings: CloudflareBindings }>().basePath(
 );
 api.use(accessJwt);
 api.onError(handleError);
+registerApiDoc(api);
 
 const app = api
   .route("/work-records", workRecords)
