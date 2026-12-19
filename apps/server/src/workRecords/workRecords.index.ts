@@ -1,17 +1,21 @@
-import { Hono } from "hono";
-
+import { createRouter } from "../factory";
 import {
   createWorkRecord,
   deleteWorkRecord,
   listWorkRecords,
   updateWorkRecord,
 } from "./workRecords.handlers";
-import type { AppEnv } from "../factory";
+import {
+  createWorkRecordRoute,
+  deleteWorkRecordRoute,
+  listWorkRecordsRoute,
+  updateWorkRecordRoute,
+} from "./workRecords.routes";
 
-const app = new Hono<AppEnv>()
-  .get("/", listWorkRecords)
-  .post("/", createWorkRecord)
-  .patch("/:id", updateWorkRecord)
-  .delete("/:id", deleteWorkRecord);
+const app = createRouter()
+  .openapi(listWorkRecordsRoute, listWorkRecords)
+  .openapi(createWorkRecordRoute, createWorkRecord)
+  .openapi(updateWorkRecordRoute, updateWorkRecord)
+  .openapi(deleteWorkRecordRoute, deleteWorkRecord);
 
 export default app;

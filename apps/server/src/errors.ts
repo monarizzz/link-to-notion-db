@@ -141,23 +141,19 @@ export const handleError: ErrorHandler = (err, c) => {
 };
 
 export const invalidTimeRange = (c: Context) =>
-  defineHandlerErrorResponse(
-    c,
-    422,
-    "INVALID_TIME_RANGE",
-    "入力内容に誤りがあります",
-    {
-      ended_at: ["終了日時は開始日時より後にしてください"],
-    },
-  );
+  errorResponse(c, 422, "INVALID_TIME_RANGE", "入力内容に誤りがあります", {
+    ended_at: ["終了日時は開始日時より後にしてください"],
+  });
 
 export const labelNotFound = (c: Context) =>
-  defineHandlerErrorResponse(
-    c,
-    422,
-    "LABEL_NOT_FOUND",
-    "入力内容に誤りがあります",
-    {
-      label_id: ["存在しないラベルです"],
-    },
-  );
+  errorResponse(c, 422, "LABEL_NOT_FOUND", "入力内容に誤りがあります", {
+    label_id: ["存在しないラベルです"],
+  });
+
+/**
+ * invalidTimeRange・labelNotFound を defineHandler のままのルートで返すときに、status を 4xx・5xx 全体の型にする。
+ * 理由は defineHandlerErrorResponse と同じ
+ */
+export const asDefineHandlerErrorResponse = (
+  response: ReturnType<typeof defineHandlerErrorResponse>,
+) => response;
