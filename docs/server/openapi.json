@@ -238,7 +238,7 @@
       },
       "post": {
         "summary": "作業記録を追加する",
-        "description": "エラーは 400 → 422 の順に判定し、先に当たったものを返す",
+        "description": "`label_id` のラベルが無ければラベルなしで追加し、`is_label_not_found` を `true` にする。エラーは 400 → 422 の順に判定し、先に当たったものを返す",
         "requestBody": {
           "required": true,
           "content": {
@@ -328,6 +328,9 @@
                         "name",
                         "color"
                       ]
+                    },
+                    "is_label_not_found": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -337,7 +340,8 @@
                     "ended_at",
                     "created_at",
                     "updated_at",
-                    "label"
+                    "label",
+                    "is_label_not_found"
                   ]
                 }
               }
@@ -430,7 +434,7 @@
             }
           },
           "422": {
-            "description": "`started_at` が `ended_at` 以降なら `INVALID_TIME_RANGE`、`label_id` のラベルが無ければ `LABEL_NOT_FOUND`。この順に判定する",
+            "description": "`started_at` が `ended_at` 以降",
             "content": {
               "application/json": {
                 "schema": {
@@ -442,8 +446,7 @@
                         "code": {
                           "type": "string",
                           "enum": [
-                            "INVALID_TIME_RANGE",
-                            "LABEL_NOT_FOUND"
+                            "INVALID_TIME_RANGE"
                           ]
                         },
                         "message": {
@@ -479,7 +482,7 @@
     "/api/work-records/{id}": {
       "patch": {
         "summary": "作業記録を更新する。省略した項目は変更しない",
-        "description": "エラーは 400 → 404 → 422 の順に判定し、先に当たったものを返す",
+        "description": "`label_id` のラベルが無ければラベルだけ今のまま残してほかの項目を更新し、`is_label_not_found` を `true` にする。エラーは 400 → 404 → 422 の順に判定し、先に当たったものを返す",
         "parameters": [
           {
             "schema": {
@@ -575,6 +578,9 @@
                         "name",
                         "color"
                       ]
+                    },
+                    "is_label_not_found": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -584,7 +590,8 @@
                     "ended_at",
                     "created_at",
                     "updated_at",
-                    "label"
+                    "label",
+                    "is_label_not_found"
                   ]
                 }
               }
@@ -720,7 +727,7 @@
             }
           },
           "422": {
-            "description": "省略した項目を今の値で補ったとき、`started_at` が `ended_at` 以降なら `INVALID_TIME_RANGE`、`label_id` のラベルが無ければ `LABEL_NOT_FOUND`。この順に判定する",
+            "description": "省略した項目を今の値で補ったとき、`started_at` が `ended_at` 以降",
             "content": {
               "application/json": {
                 "schema": {
@@ -732,8 +739,7 @@
                         "code": {
                           "type": "string",
                           "enum": [
-                            "INVALID_TIME_RANGE",
-                            "LABEL_NOT_FOUND"
+                            "INVALID_TIME_RANGE"
                           ]
                         },
                         "message": {
@@ -1395,7 +1401,7 @@
       },
       "post": {
         "summary": "計測を開始する",
-        "description": "開始時刻はサーバーの時刻にする。ボディは省略できる。計測中の記録があっても、新しく作る。エラーは 400 → 422 の順に判定し、先に当たったものを返す",
+        "description": "開始時刻はサーバーの時刻にする。ボディは省略できる。計測中の記録があっても、新しく作る。`label_id` のラベルが無ければラベルなしで作り、`is_label_not_found` を `true` にする",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1450,12 +1456,16 @@
                         "name",
                         "color"
                       ]
+                    },
+                    "is_label_not_found": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "id",
                     "started_at",
-                    "label"
+                    "label",
+                    "is_label_not_found"
                   ]
                 }
               }
@@ -1518,49 +1528,6 @@
                           "type": "string",
                           "enum": [
                             "UNAUTHORIZED"
-                          ]
-                        },
-                        "message": {
-                          "type": "string"
-                        },
-                        "fields": {
-                          "type": "object",
-                          "additionalProperties": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          }
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message",
-                        "fields"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "`label_id` のラベルが無い",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string",
-                          "enum": [
-                            "LABEL_NOT_FOUND"
                           ]
                         },
                         "message": {
@@ -1702,7 +1669,7 @@
     "/api/active-work/{id}/finish": {
       "post": {
         "summary": "計測を終了し、計測中の記録の id で作業記録を作る",
-        "description": "作業記録の作成と計測中の記録の片付けは、1 つのトランザクションで行う。エラーは 400 → 422 → 404 の順に判定し、先に当たったものを返す",
+        "description": "作業記録の作成と計測中の記録の片付けは、1 つのトランザクションで行う。`label_id` のラベルが無ければラベルなしで作り、`is_label_not_found` を `true` にする。エラーは 400 → 422 → 404 の順に判定し、先に当たったものを返す",
         "parameters": [
           {
             "schema": {
@@ -1802,6 +1769,9 @@
                         "name",
                         "color"
                       ]
+                    },
+                    "is_label_not_found": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -1811,7 +1781,8 @@
                     "ended_at",
                     "created_at",
                     "updated_at",
-                    "label"
+                    "label",
+                    "is_label_not_found"
                   ]
                 }
               }
@@ -1870,6 +1841,9 @@
                         "name",
                         "color"
                       ]
+                    },
+                    "is_label_not_found": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -1879,7 +1853,8 @@
                     "ended_at",
                     "created_at",
                     "updated_at",
-                    "label"
+                    "label",
+                    "is_label_not_found"
                   ]
                 }
               }
@@ -2015,7 +1990,7 @@
             }
           },
           "422": {
-            "description": "`started_at` が `ended_at` 以降なら `INVALID_TIME_RANGE`、`label_id` のラベルが無ければ `LABEL_NOT_FOUND`。この順に判定する",
+            "description": "`started_at` が `ended_at` 以降",
             "content": {
               "application/json": {
                 "schema": {
@@ -2027,8 +2002,7 @@
                         "code": {
                           "type": "string",
                           "enum": [
-                            "INVALID_TIME_RANGE",
-                            "LABEL_NOT_FOUND"
+                            "INVALID_TIME_RANGE"
                           ]
                         },
                         "message": {
