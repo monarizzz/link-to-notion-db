@@ -259,10 +259,17 @@ describe("DELETE /api/active-work/:id", () => {
     ).toEqual({ id: "label-1" });
   });
 
-  it("計測中の記録が無くても 204 を返す", async () => {
+  it("計測中の記録が無ければ 404 を返す", async () => {
     const res = await del("missing");
 
-    expect(res.status).toBe(204);
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: {
+        code: "ACTIVE_WORK_NOT_FOUND",
+        message: "計測中の作業がありません",
+        fields: {},
+      },
+    });
   });
 });
 

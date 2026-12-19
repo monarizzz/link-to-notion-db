@@ -1,3 +1,5 @@
+import type { Context } from "hono";
+
 import {
   asDefineHandlerErrorResponse,
   defineHandlerErrorResponse,
@@ -14,6 +16,14 @@ import {
   type WorkRecordRow,
 } from "../workRecords/workRecords.db";
 import { createWorkRecordSchema } from "../workRecords/workRecords.schemas";
+
+const activeWorkNotFound = (c: Context) =>
+  defineHandlerErrorResponse(
+    c,
+    404,
+    "ACTIVE_WORK_NOT_FOUND",
+    "計測中の作業がありません",
+  );
 
 /* 計測中の記録の一覧。開始が新しい順に返す */
 export const listActiveWorks = factory.defineHandler(async (c) => {
@@ -88,13 +98,19 @@ export const startActiveWork = factory.defineHandler({
   return c.json({ id, started_at: new Date(now).toISOString(), label }, 201);
 });
 
-/* 計測中の記録の片付け。無くても片付いた状態なので 204 を返す */
+/* 計測中の記録の破棄。無ければ 404 を返し、ほかの画面で先に記録・破棄されていたことを呼び出し側で伝えられるようにする */
 export const deleteActiveWork = factory.defineHandler({
   param: idParamSchema,
 })(async (c, { param }) => {
-  await c.env.DB.prepare("DELETE FROM active_work WHERE id = ?")
+  const { meta } = await c.env.DB.prepare(
+    "DELETE FROM active_work WHERE id = ?",
+  )
     .bind(param.id)
     .run();
+
+  if (meta.changes === 0) {
+    return activeWorkNotFound(c);
+  }
 
   return c.body(null, 204);
 });
@@ -142,12 +158,7 @@ export const finishActiveWork = factory.defineHandler({
       return c.json(await toWorkRecordResponse(c.env.DB, recorded), 200);
     }
 
-    return defineHandlerErrorResponse(
-      c,
-      404,
-      "ACTIVE_WORK_NOT_FOUND",
-      "計測中の作業がありません",
-    );
+    return activeWorkNotFound(c);
   }
 
   return c.json(await toWorkRecordResponse(c.env.DB, row), 201);

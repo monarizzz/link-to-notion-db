@@ -5,6 +5,7 @@
 ## product/ — プロダクト
 
 - [design-doc.md](product/design-doc.md) … 誰の何をどうするか・背景・ユーザーストーリー・未決定事項
+- [scenes.md](product/scenes.md) … 使う場面ごとの気持ちと、画面に出すもの・出さないもの
 
 ## web/ — Web（`apps/web`）
 
