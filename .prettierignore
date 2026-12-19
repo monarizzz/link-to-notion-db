@@ -7,6 +7,7 @@
 # 自動生成・ロックファイル
 pnpm-lock.yaml
 apps/server/worker-configuration.d.ts
+docs/server/openapi.json
 
 # Wrangler のローカル状態。apps/server/.gitignore はルートの Prettier から参照されない
 .wrangler/

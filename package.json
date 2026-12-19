@@ -24,6 +24,7 @@
     "test:web": "pnpm --filter web test",
     "test:server": "pnpm --filter server test",
     "test:storybook": "pnpm --filter web test:storybook",
+    "openapi:server": "pnpm --filter server openapi",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
