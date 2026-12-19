@@ -5,6 +5,7 @@ import { errorContent, unauthorizedResponses } from "../errors";
 import { idParamSchema } from "../schemas";
 import {
   createWorkRecordSchema,
+  savedWorkRecordSchema,
   updateWorkRecordSchema,
   workRecordSchema,
   workRecordsRangeQuerySchema,
@@ -35,7 +36,8 @@ export const createWorkRecordRoute = createRoute({
   method: "post",
   path: "/",
   summary: "作業記録を追加する",
-  description: "エラーは 400 → 422 の順に判定し、先に当たったものを返す",
+  description:
+    "`label_id` のラベルが無ければラベルなしで追加し、`is_label_not_found` を `true` にする。エラーは 400 → 422 の順に判定し、先に当たったものを返す",
   request: {
     body: {
       content: { "application/json": { schema: createWorkRecordSchema } },
@@ -45,16 +47,15 @@ export const createWorkRecordRoute = createRoute({
   responses: {
     201: {
       description: "追加した作業記録",
-      content: { "application/json": { schema: workRecordSchema } },
+      content: { "application/json": { schema: savedWorkRecordSchema } },
     },
     400: errorContent(
       "`started_at`・`ended_at` が無い・日時の形式が不正・型が違う・余分なキーがある",
       ["VALIDATION_ERROR"],
     ),
-    422: errorContent(
-      "`started_at` が `ended_at` 以降なら `INVALID_TIME_RANGE`、`label_id` のラベルが無ければ `LABEL_NOT_FOUND`。この順に判定する",
-      ["INVALID_TIME_RANGE", "LABEL_NOT_FOUND"],
-    ),
+    422: errorContent("`started_at` が `ended_at` 以降", [
+      "INVALID_TIME_RANGE",
+    ]),
     ...unauthorizedResponses,
   },
 });
@@ -63,7 +64,8 @@ export const updateWorkRecordRoute = createRoute({
   method: "patch",
   path: "/{id}",
   summary: "作業記録を更新する。省略した項目は変更しない",
-  description: "エラーは 400 → 404 → 422 の順に判定し、先に当たったものを返す",
+  description:
+    "`label_id` のラベルが無ければラベルだけ今のまま残してほかの項目を更新し、`is_label_not_found` を `true` にする。エラーは 400 → 404 → 422 の順に判定し、先に当たったものを返す",
   request: {
     params: idParamSchema,
     body: {
@@ -74,15 +76,15 @@ export const updateWorkRecordRoute = createRoute({
   responses: {
     200: {
       description: "更新した作業記録",
-      content: { "application/json": { schema: workRecordSchema } },
+      content: { "application/json": { schema: savedWorkRecordSchema } },
     },
     400: errorContent("日時の形式が不正・型が違う・余分なキーがある", [
       "VALIDATION_ERROR",
     ]),
     404: errorContent("`id` の作業記録が無い", ["WORK_RECORD_NOT_FOUND"]),
     422: errorContent(
-      "省略した項目を今の値で補ったとき、`started_at` が `ended_at` 以降なら `INVALID_TIME_RANGE`、`label_id` のラベルが無ければ `LABEL_NOT_FOUND`。この順に判定する",
-      ["INVALID_TIME_RANGE", "LABEL_NOT_FOUND"],
+      "省略した項目を今の値で補ったとき、`started_at` が `ended_at` 以降",
+      ["INVALID_TIME_RANGE"],
     ),
     ...unauthorizedResponses,
   },

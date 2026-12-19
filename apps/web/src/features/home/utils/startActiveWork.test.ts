@@ -10,6 +10,7 @@ const activeWork = {
   id: "active-1",
   started_at: "2026-12-13T01:00:00.000Z",
   label: { id: "1", name: "開発", color: "#4A90D9" },
+  is_label_not_found: false,
 };
 
 describe("startActiveWork", () => {

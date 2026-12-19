@@ -6,9 +6,9 @@ import type {
   listActiveWorksRoute,
   startActiveWorkRoute,
 } from "./activeWork.routes";
-import { errorResponse, invalidTimeRange, labelNotFound } from "../errors";
+import { errorResponse, invalidTimeRange } from "../errors";
 import type { AppRouteHandler } from "../factory";
-import { isLabelFound } from "../labels/labels.db";
+import { EXISTING_LABEL_ID_SQL, isLabelNotFound } from "../labels/labels.db";
 import {
   prepareInsertWorkRecord,
   toWorkRecordResponse,
@@ -49,22 +49,19 @@ export const listActiveWorks: AppRouteHandler<
   );
 };
 
-/* 計測の開始。開始時刻はサーバーの時刻にする。終了し忘れた計測が残っていても始められるよう、計測中の記録があっても新しく作る */
+/* 計測の開始。開始時刻はサーバーの時刻にする。終了し忘れた計測が残っていても始められるよう、計測中の記録があっても新しく作る。
+   label_id のラベルが無ければラベルなしで始め、is_label_not_found で知らせる */
 export const startActiveWork: AppRouteHandler<
   typeof startActiveWorkRoute
 > = async (c) => {
   /* ボディが無いと検証せずに {} が入るので、label_id は undefined になりうる */
   const label_id = c.req.valid("json").label_id ?? null;
 
-  if (label_id && !(await isLabelFound(c.env.DB, label_id))) {
-    return labelNotFound(c);
-  }
-
   const id = crypto.randomUUID();
   const now = Date.now();
 
   await c.env.DB.prepare(
-    "INSERT INTO active_work (id, label_id, started_at, created_at) VALUES (?, ?, ?, ?)",
+    `INSERT INTO active_work (id, label_id, started_at, created_at) VALUES (?, ${EXISTING_LABEL_ID_SQL}, ?, ?)`,
   )
     .bind(id, label_id, now, now)
     .run();
@@ -75,7 +72,15 @@ export const startActiveWork: AppRouteHandler<
         .first<{ id: string; name: string; color: string }>()
     : null;
 
-  return c.json({ id, started_at: new Date(now).toISOString(), label }, 201);
+  return c.json(
+    {
+      id,
+      started_at: new Date(now).toISOString(),
+      label,
+      is_label_not_found: isLabelNotFound(label_id, label),
+    },
+    201,
+  );
 };
 
 /* 計測中の記録の破棄。無ければ 404 を返し、ほかの画面で先に記録・破棄されていたことを呼び出し側で伝えられるようにする */
@@ -95,7 +100,8 @@ export const deleteActiveWork: AppRouteHandler<
   return c.body(null, 204);
 };
 
-/* 計測の終了。計測中の記録の id で作業記録を作り、計測中の記録の片付けと 1 つのトランザクションで行う */
+/* 計測の終了。計測中の記録の id で作業記録を作り、計測中の記録の片付けと 1 つのトランザクションで行う。
+   label_id のラベルが無ければラベルなしで作り、is_label_not_found で知らせる */
 export const finishActiveWork: AppRouteHandler<
   typeof finishActiveWorkRoute
 > = async (c) => {
@@ -104,10 +110,6 @@ export const finishActiveWork: AppRouteHandler<
 
   if (started_at >= ended_at) {
     return invalidTimeRange(c);
-  }
-
-  if (label_id && !(await isLabelFound(c.env.DB, label_id))) {
-    return labelNotFound(c);
   }
 
   const now = Date.now();
@@ -134,11 +136,22 @@ export const finishActiveWork: AppRouteHandler<
       .bind(id)
       .first<WorkRecordRow>();
     if (recorded) {
-      return c.json(await toWorkRecordResponse(c.env.DB, recorded), 200);
+      const record = await toWorkRecordResponse(c.env.DB, recorded);
+      return c.json(
+        {
+          ...record,
+          is_label_not_found: isLabelNotFound(label_id, record.label),
+        },
+        200,
+      );
     }
 
     return activeWorkNotFound(c);
   }
 
-  return c.json(await toWorkRecordResponse(c.env.DB, row), 201);
+  const record = await toWorkRecordResponse(c.env.DB, row);
+  return c.json(
+    { ...record, is_label_not_found: isLabelNotFound(label_id, record.label) },
+    201,
+  );
 };

@@ -3,10 +3,14 @@ import { z } from "zod";
 
 import { errorContent, unauthorizedResponses } from "../errors";
 import { idParamSchema } from "../schemas";
-import { activeWorkSchema, startActiveWorkSchema } from "./activeWork.schemas";
+import {
+  activeWorkSchema,
+  startActiveWorkSchema,
+  startedActiveWorkSchema,
+} from "./activeWork.schemas";
 import {
   createWorkRecordSchema,
-  workRecordSchema,
+  savedWorkRecordSchema,
 } from "../workRecords/workRecords.schemas";
 
 export const listActiveWorksRoute = createRoute({
@@ -27,7 +31,7 @@ export const startActiveWorkRoute = createRoute({
   path: "/",
   summary: "計測を開始する",
   description:
-    "開始時刻はサーバーの時刻にする。ボディは省略できる。計測中の記録があっても、新しく作る。エラーは 400 → 422 の順に判定し、先に当たったものを返す",
+    "開始時刻はサーバーの時刻にする。ボディは省略できる。計測中の記録があっても、新しく作る。`label_id` のラベルが無ければラベルなしで作り、`is_label_not_found` を `true` にする",
   request: {
     body: {
       content: { "application/json": { schema: startActiveWorkSchema } },
@@ -36,10 +40,9 @@ export const startActiveWorkRoute = createRoute({
   responses: {
     201: {
       description: "作った計測中の記録",
-      content: { "application/json": { schema: activeWorkSchema } },
+      content: { "application/json": { schema: startedActiveWorkSchema } },
     },
     400: errorContent("型が違う・余分なキーがある", ["VALIDATION_ERROR"]),
-    422: errorContent("`label_id` のラベルが無い", ["LABEL_NOT_FOUND"]),
     ...unauthorizedResponses,
   },
 });
@@ -64,7 +67,7 @@ export const finishActiveWorkRoute = createRoute({
   path: "/{id}/finish",
   summary: "計測を終了し、計測中の記録の id で作業記録を作る",
   description:
-    "作業記録の作成と計測中の記録の片付けは、1 つのトランザクションで行う。エラーは 400 → 422 → 404 の順に判定し、先に当たったものを返す",
+    "作業記録の作成と計測中の記録の片付けは、1 つのトランザクションで行う。`label_id` のラベルが無ければラベルなしで作り、`is_label_not_found` を `true` にする。エラーは 400 → 422 → 404 の順に判定し、先に当たったものを返す",
   request: {
     params: idParamSchema,
     body: {
@@ -76,17 +79,16 @@ export const finishActiveWorkRoute = createRoute({
     200: {
       description:
         "`id` の計測中の記録が無く、同じ `id` の作業記録がある（再送やほかの画面で記録済み）。作らずにその作業記録",
-      content: { "application/json": { schema: workRecordSchema } },
+      content: { "application/json": { schema: savedWorkRecordSchema } },
     },
     201: {
       description: "作った作業記録",
-      content: { "application/json": { schema: workRecordSchema } },
+      content: { "application/json": { schema: savedWorkRecordSchema } },
     },
     400: errorContent("`POST /api/work-records` と同じ", ["VALIDATION_ERROR"]),
-    422: errorContent(
-      "`started_at` が `ended_at` 以降なら `INVALID_TIME_RANGE`、`label_id` のラベルが無ければ `LABEL_NOT_FOUND`。この順に判定する",
-      ["INVALID_TIME_RANGE", "LABEL_NOT_FOUND"],
-    ),
+    422: errorContent("`started_at` が `ended_at` 以降", [
+      "INVALID_TIME_RANGE",
+    ]),
     404: errorContent("`id` の計測中の記録も、同じ `id` の作業記録も無い", [
       "ACTIVE_WORK_NOT_FOUND",
     ]),

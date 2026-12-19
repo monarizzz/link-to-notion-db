@@ -1,3 +1,5 @@
+import { EXISTING_LABEL_ID_SQL } from "../labels/labels.db";
+
 type LabelRow = { id: string; name: string; color: string };
 
 export type WorkRecordRow = {
@@ -40,7 +42,7 @@ export const toWorkRecordResponse = async (
   return toWorkRecordJson(row, label);
 };
 
-/** 作業記録を作る文。activeWorkId を指定したら、その計測中の記録があるときだけ作る */
+/** 作業記録を作る文。label_id のラベルが無ければラベルなしで作る。activeWorkId を指定したら、その計測中の記録があるときだけ作る */
 export const prepareInsertWorkRecord = (
   db: D1Database,
   row: WorkRecordRow,
@@ -53,7 +55,7 @@ export const prepareInsertWorkRecord = (
   const conditionValues = activeWorkId !== undefined ? [activeWorkId] : [];
   return db
     .prepare(
-      `INSERT INTO work_records (id, title, label_id, started_at, ended_at, created_at, updated_at) SELECT ?, ?, ?, ?, ?, ?, ?${condition}`,
+      `INSERT INTO work_records (id, title, label_id, started_at, ended_at, created_at, updated_at) SELECT ?, ?, ${EXISTING_LABEL_ID_SQL}, ?, ?, ?, ?${condition}`,
     )
     .bind(
       row.id,

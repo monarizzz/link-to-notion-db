@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { labelSchema } from "../labels/labels.schemas";
+import { isLabelNotFoundSchema, labelSchema } from "../labels/labels.schemas";
 
 export const startActiveWorkSchema = z.strictObject(
   {
@@ -24,4 +24,9 @@ export const activeWorkSchema = z.object({
   id: z.string(),
   started_at: z.iso.datetime(),
   label: labelSchema.nullable(),
+});
+
+/** 開始したときのレスポンス */
+export const startedActiveWorkSchema = activeWorkSchema.extend({
+  is_label_not_found: isLabelNotFoundSchema,
 });

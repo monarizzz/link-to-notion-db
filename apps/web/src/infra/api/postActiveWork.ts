@@ -5,7 +5,7 @@ import type { StartActiveWorkInput } from "@/infra/client";
 const postActiveWork = async (input: StartActiveWorkInput) => {
   const response = await apiClient().api["active-work"].$post({ json: input });
 
-  if (response.status === 400 || response.status === 422) {
+  if (response.status === 400) {
     const { error } = await response.json();
     throw new Error(
       `API の作成に失敗しました (${response.status} ${error.code}: ${error.message})`,

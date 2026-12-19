@@ -41,6 +41,9 @@ export const labelSchema = z.object({
   color: z.string(),
 });
 
+/** 計測・作業記録の作成・更新のレスポンスに付ける。label_id を指定したのに、そのラベルが無くて付けられなかったら true */
+export const isLabelNotFoundSchema = z.boolean();
+
 export const createdLabelSchema = labelSchema.extend({
   created_at: z.iso.datetime(),
   updated_at: z.iso.datetime(),
