@@ -106,7 +106,7 @@
 
 | `code` | ステータス | 条件 |
 | --- | --- | --- |
-| `VALIDATION_ERROR` | 400 | ボディがあり `Content-Type` が JSON でない・型が違う・余分なキーがある |
+| `VALIDATION_ERROR` | 400 | 型が違う・余分なキーがある |
 | `LABEL_NOT_FOUND` | 422 | `label_id` のラベルが無い |
 
 ### `DELETE /api/active-work/:id`
