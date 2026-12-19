@@ -1,6 +1,8 @@
 # API
 
-すべてのエンドポイントに共通する日時・エラーレスポンスの形式と、エンドポイントごとに返すエラー。
+すべてのエンドポイントに共通する日時・エラーレスポンスの形式。
+
+エンドポイントごとのリクエスト・レスポンスと、返すエラーの条件は [openapi.json](openapi.json) にある。ルートの定義（`apps/server/src/*/*.routes.ts`）から `pnpm openapi:server` で書き出す。
 
 ## 日時
 
@@ -34,94 +36,11 @@
 | `WORK_RECORD_NOT_FOUND` | 404 |
 | `ACTIVE_WORK_NOT_FOUND` | 404 |
 
-- `UNAUTHORIZED` は、`Cf-Access-Jwt-Assertion` が無い・Access の JWT として検証できないときに、すべてのエンドポイントが返す。エンドポイントごとの節では省く
-- エンドポイントごとの表は判定する順に並べている。複数に当たるときは上のものを返す
+- `UNAUTHORIZED` は、`Cf-Access-Jwt-Assertion` が無い・Access の JWT として検証できないときに、すべてのエンドポイントが返す
+- 複数のエラーに当たるときに先に返すものは、`openapi.json` の各エンドポイントの `description` に書いている
 
 次の 2 つは Hono（`@hono/zod-openapi`・`zValidator`）の標準の挙動に任せている。どちらも上の形ではなく、テキストで返す。
 
 - ボディがあり、`Content-Type` が JSON でない・無い: `Unsupported Media Type` を 415 で返す
 - JSON として読めない: `Malformed JSON in request body` を 400 で返す
 
-## 作業記録
-
-### `GET /api/work-records`
-
-| `code` | ステータス | 条件 |
-| --- | --- | --- |
-| `VALIDATION_ERROR` | 400 | `from`・`to` が無い・2 回以上指定した・0 以上の整数でない・大きすぎる |
-| `INVALID_TIME_RANGE` | 422 | `from` が `to` 以降 |
-
-### `POST /api/work-records`
-
-| `code` | ステータス | 条件 |
-| --- | --- | --- |
-| `VALIDATION_ERROR` | 400 | `started_at`・`ended_at` が無い・日時の形式が不正・型が違う・余分なキーがある |
-| `INVALID_TIME_RANGE` | 422 | `started_at` が `ended_at` 以降 |
-| `LABEL_NOT_FOUND` | 422 | `label_id` のラベルが無い |
-
-### `PATCH /api/work-records/:id`
-
-| `code` | ステータス | 条件 |
-| --- | --- | --- |
-| `VALIDATION_ERROR` | 400 | 日時の形式が不正・型が違う・余分なキーがある |
-| `WORK_RECORD_NOT_FOUND` | 404 | `id` の作業記録が無い |
-| `INVALID_TIME_RANGE` | 422 | 省略した項目を今の値で補ったとき、`started_at` が `ended_at` 以降 |
-| `LABEL_NOT_FOUND` | 422 | `label_id` のラベルが無い |
-
-### `DELETE /api/work-records/:id`
-
-| `code` | ステータス | 条件 |
-| --- | --- | --- |
-| `WORK_RECORD_NOT_FOUND` | 404 | `id` の作業記録が無い |
-
-## ラベル
-
-### `GET /api/labels`
-
-返すエラーは無い。
-
-### `POST /api/labels`
-
-| `code` | ステータス | 条件 |
-| --- | --- | --- |
-| `VALIDATION_ERROR` | 400 | `name` が無い・空白だけ・`color` が `#rrggbb` 形式でない・型が違う・余分なキーがある |
-| `LABEL_NAME_CONFLICT` | 409 | 同じ `name` のラベルがすでにある |
-
-### `DELETE /api/labels/:id`
-
-| `code` | ステータス | 条件 |
-| --- | --- | --- |
-| `VALIDATION_ERROR` | 400 | `id` が UUID の形式でない |
-| `LABEL_NOT_FOUND` | 404 | `id` のラベルが無い |
-
-## 計測中の記録
-
-### `GET /api/active-work`
-
-返すエラーは無い。計測中の記録が無ければ空の配列を返す。
-
-### `POST /api/active-work`
-
-ボディは省略できる。計測中の記録があっても、新しく作る。
-
-| `code` | ステータス | 条件 |
-| --- | --- | --- |
-| `VALIDATION_ERROR` | 400 | 型が違う・余分なキーがある |
-| `LABEL_NOT_FOUND` | 422 | `label_id` のラベルが無い |
-
-### `DELETE /api/active-work/:id`
-
-| `code` | ステータス | 条件 |
-| --- | --- | --- |
-| `ACTIVE_WORK_NOT_FOUND` | 404 | `id` の計測中の記録が無い（ほかの画面で記録・破棄済みも含む） |
-
-### `POST /api/active-work/:id/finish`
-
-| `code` | ステータス | 条件 |
-| --- | --- | --- |
-| `VALIDATION_ERROR` | 400 | `POST /api/work-records` と同じ |
-| `INVALID_TIME_RANGE` | 422 | `started_at` が `ended_at` 以降 |
-| `LABEL_NOT_FOUND` | 422 | `label_id` のラベルが無い |
-| `ACTIVE_WORK_NOT_FOUND` | 404 | `id` の計測中の記録も、同じ `id` の作業記録も無い |
-
-`id` の計測中の記録が無くても、同じ `id` の作業記録があれば（再送やほかの画面で記録済み）、200 でその作業記録を返す。
