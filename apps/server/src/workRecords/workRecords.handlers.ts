@@ -6,36 +6,27 @@ import {
   toWorkRecordResponse,
   type WorkRecordRow,
 } from "./workRecords.db";
-import {
-  defineHandlerErrorResponse,
-  invalidTimeRange,
-  labelNotFound,
-} from "../errors";
-import { factory } from "../factory";
-import { idParamSchema } from "../schemas";
-import {
-  createWorkRecordSchema,
-  updateWorkRecordSchema,
-  workRecordsRangeQuerySchema,
-} from "./workRecords.schemas";
+import type {
+  createWorkRecordRoute,
+  deleteWorkRecordRoute,
+  listWorkRecordsRoute,
+  updateWorkRecordRoute,
+} from "./workRecords.routes";
+import { errorResponse, invalidTimeRange, labelNotFound } from "../errors";
+import type { AppRouteHandler } from "../factory";
 import { isLabelFound } from "../labels/labels.db";
 
 const workRecordNotFound = (c: Context) =>
-  defineHandlerErrorResponse(
-    c,
-    404,
-    "WORK_RECORD_NOT_FOUND",
-    "作業記録が見つかりません",
-  );
+  errorResponse(c, 404, "WORK_RECORD_NOT_FOUND", "作業記録が見つかりません");
 
 /* 範囲と重なる作業記録の取得 */
-export const listWorkRecords = factory.defineHandler({
-  query: workRecordsRangeQuerySchema,
-})(async (c, { query }) => {
-  const { from, to } = query;
+export const listWorkRecords: AppRouteHandler<
+  typeof listWorkRecordsRoute
+> = async (c) => {
+  const { from, to } = c.req.valid("query");
 
   if (from >= to) {
-    return defineHandlerErrorResponse(
+    return errorResponse(
       c,
       422,
       "INVALID_TIME_RANGE",
@@ -66,13 +57,13 @@ export const listWorkRecords = factory.defineHandler({
     ),
     200,
   );
-});
+};
 
 /* 作業記録の追加 */
-export const createWorkRecord = factory.defineHandler({
-  json: createWorkRecordSchema,
-})(async (c, { json }) => {
-  const { title, started_at, ended_at, label_id } = json;
+export const createWorkRecord: AppRouteHandler<
+  typeof createWorkRecordRoute
+> = async (c) => {
+  const { title, started_at, ended_at, label_id } = c.req.valid("json");
 
   if (started_at >= ended_at) {
     return invalidTimeRange(c);
@@ -97,14 +88,14 @@ export const createWorkRecord = factory.defineHandler({
   await prepareInsertWorkRecord(c.env.DB, row).run();
 
   return c.json(await toWorkRecordResponse(c.env.DB, row), 201);
-});
+};
 
 /* 作業記録の更新。省略した項目は変更しない */
-export const updateWorkRecord = factory.defineHandler({
-  param: idParamSchema,
-  json: updateWorkRecordSchema,
-})(async (c, { param, json: input }) => {
-  const { id } = param;
+export const updateWorkRecord: AppRouteHandler<
+  typeof updateWorkRecordRoute
+> = async (c) => {
+  const { id } = c.req.valid("param");
+  const input = c.req.valid("json");
 
   const current = await c.env.DB.prepare(
     "SELECT id, title, label_id, started_at, ended_at, created_at, updated_at FROM work_records WHERE id = ?",
@@ -143,16 +134,16 @@ export const updateWorkRecord = factory.defineHandler({
   }
 
   return c.json(await toWorkRecordResponse(c.env.DB, updated), 200);
-});
+};
 
 /* 作業記録の削除 */
-export const deleteWorkRecord = factory.defineHandler({
-  param: idParamSchema,
-})(async (c, { param }) => {
+export const deleteWorkRecord: AppRouteHandler<
+  typeof deleteWorkRecordRoute
+> = async (c) => {
   const { meta } = await c.env.DB.prepare(
     "DELETE FROM work_records WHERE id = ?",
   )
-    .bind(param.id)
+    .bind(c.req.valid("param").id)
     .run();
 
   if (meta.changes === 0) {
@@ -160,4 +151,4 @@ export const deleteWorkRecord = factory.defineHandler({
   }
 
   return c.body(null, 204);
-});
+};

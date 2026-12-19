@@ -1,4 +1,5 @@
 import {
+  asDefineHandlerErrorResponse,
   defineHandlerErrorResponse,
   invalidTimeRange,
   labelNotFound,
@@ -66,7 +67,7 @@ export const startActiveWork = factory.defineHandler({
   const { label_id } = json;
 
   if (label_id && !(await isLabelFound(c.env.DB, label_id))) {
-    return labelNotFound(c);
+    return asDefineHandlerErrorResponse(labelNotFound(c));
   }
 
   const id = crypto.randomUUID();
@@ -107,11 +108,11 @@ export const finishActiveWork = factory.defineHandler({
   const { title, started_at, ended_at, label_id } = json;
 
   if (started_at >= ended_at) {
-    return invalidTimeRange(c);
+    return asDefineHandlerErrorResponse(invalidTimeRange(c));
   }
 
   if (label_id && !(await isLabelFound(c.env.DB, label_id))) {
-    return labelNotFound(c);
+    return asDefineHandlerErrorResponse(labelNotFound(c));
   }
 
   const now = Date.now();
