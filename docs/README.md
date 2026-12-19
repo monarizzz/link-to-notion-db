@@ -15,8 +15,7 @@
 
 - [architecture.md](server/architecture.md) … Web・API・DB の全体構成と決定事項
 - [database.md](server/database.md) … D1 のテーブル設計
-- [api.md](server/api.md) … 全エンドポイントに共通する日時・エラーレスポンスの形式
-- [openapi.json](server/openapi.json) … エンドポイントごとのリクエスト・レスポンスと返すエラー。ルートの定義から書き出す
+- [openapi.json](server/openapi.json) … 日時の扱いなどの共通の決まりと、エンドポイントごとのリクエスト・レスポンス・返すエラー。ルートの定義（`apps/server/src/*/*.routes.ts`）から `pnpm openapi:server` で書き出す
 
 ## desktop/ — Mac アプリ
 

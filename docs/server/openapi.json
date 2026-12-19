@@ -2,7 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "work.monelog.me API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "## 日時\n\n- リクエストの日時は ISO 8601 形式で指定する\n- タイムゾーンが無い日時（例: `2026-10-26T10:00:00`）は日本時間（`+09:00`）として扱う\n- レスポンスの日時は UTC の ISO 8601 形式（例: `2026-10-26T01:00:00.000Z`）で返す\n\n## JSON で返らないエラー\n\n次の 2 つは Hono（`@hono/zod-openapi`・`zValidator`）の標準の挙動に任せていて、`error` の形ではなくテキストで返す。\n\n- ボディがあり、`Content-Type` が JSON でない・無い: `Unsupported Media Type` を 415 で返す\n- JSON として読めない: `Malformed JSON in request body` を 400 で返す"
   },
   "components": {
     "schemas": {},
