@@ -204,7 +204,7 @@ describe("POST /api/active-work", () => {
       ["text/plain", { "Content-Type": "text/plain" }],
       ["指定なし", {}],
     ])(
-      "Content-Type が %s でボディがあれば 400 を返し、開始しない",
+      "Content-Type が %s でボディがあれば 415 を返し、開始しない",
       async (_, contentType) => {
         const res = await app.request(
           "/api/active-work",
@@ -216,10 +216,7 @@ describe("POST /api/active-work", () => {
           env,
         );
 
-        expect(res.status).toBe(400);
-        expect(
-          ((await res.json()) as { error: { code: string } }).error.code,
-        ).toBe("VALIDATION_ERROR");
+        expect(res.status).toBe(415);
         expect(await activeWorkCount()).toBe(0);
       },
     );
