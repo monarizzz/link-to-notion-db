@@ -36,19 +36,6 @@ export const errorResponse = <
   fields: ErrorFields = {},
 ) => c.json({ error: { code, message, fields } }, status);
 
-/**
- * defineHandler のままのルートで使う errorResponse。status を 4xx・5xx 全体の型で返す。
- * defineHandler が投げる検証エラーの 400 は RPC の型に載らないため、こうしないと web から 400 を判定できない。
- * createRoute に書き換えたルートでは errorResponse を使う
- */
-export const defineHandlerErrorResponse = (
-  c: Context,
-  status: ClientErrorStatusCode | ServerErrorStatusCode,
-  code: ErrorCode,
-  message: string,
-  fields: ErrorFields = {},
-) => errorResponse(c, status, code, message, fields);
-
 /** ルートの定義の responses に置く、エラーのレスポンス。codes にそのステータスで返す code をすべて並べる */
 export const errorContent = <
   const C extends readonly [ErrorCode, ...ErrorCode[]],
@@ -77,17 +64,6 @@ export const unauthorizedResponses = {
     ["UNAUTHORIZED"],
   ),
 };
-
-/** defineHandler の検証で失敗したときの issue。Zod の issue がそのまま入る */
-type ValidationCause = {
-  issues: { slot: string; issues: readonly z.core.$ZodIssue[] }[];
-};
-
-const isValidationCause = (cause: unknown): cause is ValidationCause =>
-  typeof cause === "object" &&
-  cause !== null &&
-  "issues" in cause &&
-  Array.isArray(cause.issues);
 
 /** Zod の issue を項目名ごとにまとめる。余分なキーはそのキー名に付ける */
 const toErrorFields = (issues: readonly z.core.$ZodIssue[]): ErrorFields => {
@@ -122,18 +98,9 @@ export const validationHook: Hook<unknown, AppEnv, string, unknown> = (
   }
 };
 
-/** defineHandler の検証エラーを、ほかのエラーと同じ { error: { code, message, fields } } の形で返す */
+/** Hono が投げる HTTPException（415・JSON として読めない 400 など）はそのまま返し、それ以外は 500 にする */
 export const handleError: ErrorHandler = (err, c) => {
   if (err instanceof HTTPException) {
-    if (err.status === 400 && isValidationCause(err.cause)) {
-      return errorResponse(
-        c,
-        400,
-        "VALIDATION_ERROR",
-        "入力内容に誤りがあります",
-        toErrorFields(err.cause.issues.flatMap(({ issues }) => issues)),
-      );
-    }
     return err.getResponse();
   }
   console.error(err);
@@ -149,11 +116,3 @@ export const labelNotFound = (c: Context) =>
   errorResponse(c, 422, "LABEL_NOT_FOUND", "入力内容に誤りがあります", {
     label_id: ["存在しないラベルです"],
   });
-
-/**
- * invalidTimeRange・labelNotFound を defineHandler のままのルートで返すときに、status を 4xx・5xx 全体の型にする。
- * 理由は defineHandlerErrorResponse と同じ
- */
-export const asDefineHandlerErrorResponse = (
-  response: ReturnType<typeof defineHandlerErrorResponse>,
-) => response;

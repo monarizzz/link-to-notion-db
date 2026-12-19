@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { labelSchema } from "../labels/labels.schemas";
+
 export const startActiveWorkSchema = z.strictObject(
   {
     label_id: z
@@ -17,3 +19,9 @@ export const startActiveWorkSchema = z.strictObject(
 );
 
 export type StartActiveWorkInput = z.infer<typeof startActiveWorkSchema>;
+
+export const activeWorkSchema = z.object({
+  id: z.string(),
+  started_at: z.iso.datetime(),
+  label: labelSchema.nullable(),
+});
