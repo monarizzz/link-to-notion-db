@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { labelSchema } from "../labels/labels.schemas";
+
 /** タイムゾーンの無い日時は日本時間として扱う */
 const dateTime = (fieldName: string) =>
   z
@@ -82,3 +84,13 @@ export const workRecordsRangeQuerySchema = z.object({
 
 export type CreateWorkRecordInput = z.infer<typeof createWorkRecordSchema>;
 export type UpdateWorkRecordInput = z.infer<typeof updateWorkRecordSchema>;
+
+export const workRecordSchema = z.object({
+  id: z.string(),
+  title: z.string().nullable(),
+  started_at: z.iso.datetime(),
+  ended_at: z.iso.datetime(),
+  created_at: z.iso.datetime(),
+  updated_at: z.iso.datetime(),
+  label: labelSchema.nullable(),
+});

@@ -233,13 +233,21 @@ describe("POST /api/work-records", () => {
     });
   });
 
-  it("Content-Type が JSON でなければボディを空として扱い 400 を返す", async () => {
-    const res = await post(JSON.stringify(validBody), "text/plain");
+  it.each([
+    ["text/plain", { "Content-Type": "text/plain" }],
+    ["無し", {}],
+  ])("Content-Type が %s でボディがあれば 415 を返す", async (_, headers) => {
+    const res = await app.request(
+      "/api/work-records",
+      {
+        method: "POST",
+        headers: { ...accessHeaders, ...headers },
+        body: JSON.stringify(validBody),
+      },
+      env,
+    );
 
-    expect(res.status).toBe(400);
-    expect(await res.json()).toMatchObject({
-      error: { code: "VALIDATION_ERROR" },
-    });
+    expect(res.status).toBe(415);
   });
 
   it("JSON として読めなければ Hono 標準のテキストで 400 を返す", async () => {
@@ -431,6 +439,25 @@ describe("PATCH /api/work-records/:id", () => {
       expect(res.status).toBe(200);
       expect(await res.json()).toMatchObject({ label: null });
     });
+  });
+
+  it.each([
+    ["text/plain", { "Content-Type": "text/plain" }],
+    ["無し", {}],
+  ])("Content-Type が %s でボディがあれば 415 を返す", async (_, headers) => {
+    const { id } = await create();
+
+    const res = await app.request(
+      `/api/work-records/${id}`,
+      {
+        method: "PATCH",
+        headers: { ...accessHeaders, ...headers },
+        body: JSON.stringify({ title: "レビュー" }),
+      },
+      env,
+    );
+
+    expect(res.status).toBe(415);
   });
 
   it("存在しない id なら 404 を返す", async () => {

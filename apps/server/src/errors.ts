@@ -1,10 +1,13 @@
+import type { Hook } from "@hono/zod-openapi";
 import type { Context, ErrorHandler } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type {
   ClientErrorStatusCode,
   ServerErrorStatusCode,
 } from "hono/utils/http-status";
-import type { z } from "zod";
+import { z } from "zod";
+
+import type { AppEnv } from "./factory";
 
 export type ErrorCode =
   | "VALIDATION_ERROR"
@@ -18,25 +21,49 @@ export type ErrorCode =
 /** fields は項目名をキーにして、フォームの各項目にそのまま表示できるようにする */
 export type ErrorFields = Record<string, string[]>;
 
-/** status をエラーのステータス（4xx・5xx）に限り、RPC の型でエラーが 200 の body に混ざらないようにする */
-export const errorResponse = (
+/**
+ * status をエラーのステータス（4xx・5xx）に限り、RPC の型でエラーが 200 の body に混ざらないようにする。
+ * code は渡した値の型のまま返し、ルートの定義でそのステータスに無い code を返すと型チェックで落ちるようにする
+ */
+export const errorResponse = <
+  S extends ClientErrorStatusCode | ServerErrorStatusCode,
+  C extends ErrorCode,
+>(
   c: Context,
-  status: ClientErrorStatusCode | ServerErrorStatusCode,
-  code: ErrorCode,
+  status: S,
+  code: C,
   message: string,
   fields: ErrorFields = {},
 ) => c.json({ error: { code, message, fields } }, status);
 
-/** defineHandler の検証で失敗したときの issue。Zod の issue がそのまま入る */
-type ValidationCause = {
-  issues: { slot: string; issues: readonly z.core.$ZodIssue[] }[];
-};
+/** ルートの定義の responses に置く、エラーのレスポンス。codes にそのステータスで返す code をすべて並べる */
+export const errorContent = <
+  const C extends readonly [ErrorCode, ...ErrorCode[]],
+>(
+  description: string,
+  codes: C,
+) => ({
+  description,
+  content: {
+    "application/json": {
+      schema: z.object({
+        error: z.object({
+          code: z.enum(codes),
+          message: z.string(),
+          fields: z.record(z.string(), z.array(z.string())),
+        }),
+      }),
+    },
+  },
+});
 
-const isValidationCause = (cause: unknown): cause is ValidationCause =>
-  typeof cause === "object" &&
-  cause !== null &&
-  "issues" in cause &&
-  Array.isArray(cause.issues);
+/** accessJwt がすべてのエンドポイントで返す 401。各ルートの responses に展開する */
+export const unauthorizedResponses = {
+  401: errorContent(
+    "`Cf-Access-Jwt-Assertion` が無い・Access の JWT として検証できない",
+    ["UNAUTHORIZED"],
+  ),
+};
 
 /** Zod の issue を項目名ごとにまとめる。余分なキーはそのキー名に付ける */
 const toErrorFields = (issues: readonly z.core.$ZodIssue[]): ErrorFields => {
@@ -55,18 +82,25 @@ const toErrorFields = (issues: readonly z.core.$ZodIssue[]): ErrorFields => {
   return fields;
 };
 
-/** defineHandler の検証エラーを、ほかのエラーと同じ { error: { code, message, fields } } の形で返す */
+/** createRoute の request の検証エラーを、ほかのエラーと同じ { error: { code, message, fields } } の形で返す */
+export const validationHook: Hook<unknown, AppEnv, string, unknown> = (
+  result,
+  c,
+) => {
+  if (!result.success) {
+    return errorResponse(
+      c,
+      400,
+      "VALIDATION_ERROR",
+      "入力内容に誤りがあります",
+      toErrorFields(result.error.issues),
+    );
+  }
+};
+
+/** Hono が投げる HTTPException（415・JSON として読めない 400 など）はそのまま返し、それ以外は 500 にする */
 export const handleError: ErrorHandler = (err, c) => {
   if (err instanceof HTTPException) {
-    if (err.status === 400 && isValidationCause(err.cause)) {
-      return errorResponse(
-        c,
-        400,
-        "VALIDATION_ERROR",
-        "入力内容に誤りがあります",
-        toErrorFields(err.cause.issues.flatMap(({ issues }) => issues)),
-      );
-    }
     return err.getResponse();
   }
   console.error(err);
