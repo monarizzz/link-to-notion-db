@@ -41,6 +41,9 @@ importers:
 
   apps/server:
     dependencies:
+      '@hono/zod-openapi':
+        specifier: ^1.6.4
+        version: 1.6.4(hono@5.0.3)(zod@4.6.7)
       '@hono/zod-validator':
         specifier: ^0.9.1
         version: 0.9.1(hono@5.0.3)(zod@4.6.7)
@@ -258,6 +261,11 @@ packages:
   '@ast-grep/napi@0.45.3':
     resolution: {integrity: sha512-bjJsUt0g3UCwbn9bjv7MnoR15rszSm79yPCXn4DWWK0NuYUUqBU/srtNMR4WnpfR7TnfBRdYFoqSNx0pGCNWJg==}
     engines: {node: '>= 10'}
+
+  '@asteasolutions/zod-to-openapi@9.3.0':
+    resolution: {integrity: sha512-QjzeCHSiA2BXFtm/bO0260E+Pq/TaeyAm/fHBcE+tmrvRDjTjcGx5mWr62AJk/LMmfVKA9IahjzDTplRpUWZFA==}
+    peerDependencies:
+      zod: ^4.6.5
 
   '@aws-crypto/sha1-browser@5.2.0':
     resolution: {integrity: sha512-OH6lveCFfcDjX4dbAvCFSYUjJZjDr/3XJ3xHtjn3Oj5b9RjojQo8npoLeA/bNwkOkrSQ0wgrHzXk4tDRxGKJeg==}
@@ -1456,6 +1464,13 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@hono/zod-openapi@1.6.4':
+    resolution: {integrity: sha512-lovYu5WjAAKLZA+wuTfEqQUpdLJK5TSlBQoQmNscoUd+Z0W1jf9cBBtS839oA/KXhLrUKQ/DN+70U5t20slzmw==}
+    engines: {node: '>=16.0.0'}
+    peerDependencies:
+      hono: '>=4.10.0'
+      zod: ^4.6.5
 
   '@hono/zod-validator@0.9.1':
     resolution: {integrity: sha512-iiv6w0qrIc0arfvCtUqBWsvl4fXjzaTcQcCJTTtCnkawF9HHGE+KjEl0ox3gQJ6rKZEgE3mLExlQCF72M+mNuw==}
@@ -5972,6 +5987,9 @@ packages:
     resolution: {integrity: sha512-7x81NCL719oNbsq/3mh+hVrAWmFuEYUqrq/Iw3kUzH8ReypT9QQ0BLoJS7/G9k6N81XjW4qHWtjWwe/9eLy1EQ==}
     engines: {node: '>=12'}
 
+  openapi3-ts@4.6.3:
+    resolution: {integrity: sha512-3KUUWpzGY/SAZ3zejYxP/0wz3gR14MW6m4jDTrNup9/AjnpcQ2MLwa9pcfNx/LXrkZBJYDqVF7reSxmuPfsjKw==}
+
   optionator@0.9.4:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
     engines: {node: '>= 0.8.0'}
@@ -7196,6 +7214,11 @@ snapshots:
       '@ast-grep/napi-win32-arm64-msvc': 0.45.3
       '@ast-grep/napi-win32-ia32-msvc': 0.45.3
       '@ast-grep/napi-win32-x64-msvc': 0.45.3
+
+  '@asteasolutions/zod-to-openapi@9.3.0(zod@4.6.7)':
+    dependencies:
+      openapi3-ts: 4.6.3
+      zod: 4.6.7
 
   '@aws-crypto/sha1-browser@5.2.0':
     dependencies:
@@ -9021,6 +9044,14 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@hono/zod-openapi@1.6.4(hono@5.0.3)(zod@4.6.7)':
+    dependencies:
+      '@asteasolutions/zod-to-openapi': 9.3.0(zod@4.6.7)
+      '@hono/zod-validator': 0.9.1(hono@5.0.3)(zod@4.6.7)
+      hono: 5.0.3
+      openapi3-ts: 4.6.3
+      zod: 4.6.7
 
   '@hono/zod-validator@0.9.1(hono@5.0.3)(zod@4.6.7)':
     dependencies:
@@ -13351,6 +13382,10 @@ snapshots:
       define-lazy-prop: 2.0.0
       is-docker: 2.2.1
       is-wsl: 2.2.0
+
+  openapi3-ts@4.6.3:
+    dependencies:
+      yaml: 2.9.1
 
   optionator@0.9.4:
     dependencies:

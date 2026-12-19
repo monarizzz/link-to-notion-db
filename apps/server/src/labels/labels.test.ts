@@ -97,6 +97,23 @@ describe("POST /api/labels", () => {
     });
   });
 
+  it.each([
+    ["text/plain", { "Content-Type": "text/plain" }],
+    ["無し", {}],
+  ])("Content-Type が %s でボディがあれば 415 を返す", async (_, headers) => {
+    const res = await app.request(
+      "/api/labels",
+      {
+        method: "POST",
+        headers: { ...accessHeaders, ...headers },
+        body: JSON.stringify({ name: "読書" }),
+      },
+      env,
+    );
+
+    expect(res.status).toBe(415);
+  });
+
   it("同じ名前のラベルがあれば 409 を返す", async () => {
     const res = await postJson({ name: "開発", color: "#000000" });
 

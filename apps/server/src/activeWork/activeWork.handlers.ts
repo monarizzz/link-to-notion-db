@@ -1,4 +1,8 @@
-import { errorResponse, invalidTimeRange, labelNotFound } from "../errors";
+import {
+  defineHandlerErrorResponse,
+  invalidTimeRange,
+  labelNotFound,
+} from "../errors";
 import { factory } from "../factory";
 import { idParamSchema } from "../schemas";
 import { startActiveWorkSchema } from "./activeWork.schemas";
@@ -45,7 +49,7 @@ const requireJsonBody = factory.defineMiddleware(async (c, next) => {
     c.req.header("Content-Type") ?? "",
   );
   if (!isJson && (await c.req.text()) !== "") {
-    return errorResponse(
+    return defineHandlerErrorResponse(
       c,
       400,
       "VALIDATION_ERROR",
@@ -137,7 +141,7 @@ export const finishActiveWork = factory.defineHandler({
       return c.json(await toWorkRecordResponse(c.env.DB, recorded), 200);
     }
 
-    return errorResponse(
+    return defineHandlerErrorResponse(
       c,
       404,
       "ACTIVE_WORK_NOT_FOUND",

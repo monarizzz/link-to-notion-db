@@ -37,10 +37,10 @@
 - `UNAUTHORIZED` は、`Cf-Access-Jwt-Assertion` が無い・Access の JWT として検証できないときに、すべてのエンドポイントが返す。エンドポイントごとの節では省く
 - エンドポイントごとの表は判定する順に並べている。複数に当たるときは上のものを返す
 
-次の 2 つは Hono（`zValidator`）の標準の挙動に任せている。
+次の 2 つは Hono（`@hono/zod-openapi`・`zValidator`）の標準の挙動に任せている。どちらも上の形ではなく、テキストで返す。
 
-- `Content-Type` が JSON でない: ボディを読まず、空のオブジェクトとして検証する
-- JSON として読めない: 上の形ではなく、テキスト `Malformed JSON in request body` を 400 で返す
+- ボディがあり、`Content-Type` が JSON でない・無い: `Unsupported Media Type` を 415 で返す
+- JSON として読めない: `Malformed JSON in request body` を 400 で返す
 
 ## 作業記録
 
