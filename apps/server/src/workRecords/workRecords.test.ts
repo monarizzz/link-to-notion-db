@@ -199,6 +199,7 @@ describe("POST /api/work-records", () => {
         started_at: "2026-10-26T01:00:00.000Z",
         ended_at: "2026-10-26T02:00:00.000Z",
         label: { id: "label-1", name: "開発", color: "#3b82f6" },
+        is_label_not_found: false,
       });
     });
 
@@ -215,9 +216,25 @@ describe("POST /api/work-records", () => {
         const res = await postJson({ ...validBody, label_id: labelId });
 
         expect(res.status).toBe(201);
-        expect(await res.json()).toMatchObject({ label: null });
+        expect(await res.json()).toMatchObject({
+          label: null,
+          is_label_not_found: false,
+        });
       },
     );
+
+    it("存在しない label_id なら、ラベル無しで作成して is_label_not_found を true で返す", async () => {
+      const res = await postJson({ ...validBody, label_id: "missing" });
+
+      expect(res.status).toBe(201);
+      const body = (await res.json()) as { id: string };
+      expect(body).toMatchObject({ label: null, is_label_not_found: true });
+      expect(
+        await env.DB.prepare("SELECT label_id FROM work_records WHERE id = ?")
+          .bind(body.id)
+          .first(),
+      ).toEqual({ label_id: null });
+    });
 
     it("タイムゾーンが無い日時を日本時間として扱う", async () => {
       const res = await postJson({
@@ -314,18 +331,6 @@ describe("POST /api/work-records", () => {
       },
     });
   });
-
-  it("存在しない label_id なら 422 を返す", async () => {
-    const res = await postJson({ ...validBody, label_id: "missing" });
-
-    expect(res.status).toBe(422);
-    expect(await res.json()).toMatchObject({
-      error: {
-        code: "LABEL_NOT_FOUND",
-        fields: { label_id: ["存在しないラベルです"] },
-      },
-    });
-  });
 });
 
 describe("PATCH /api/work-records/:id", () => {
@@ -367,6 +372,7 @@ describe("PATCH /api/work-records/:id", () => {
         started_at: "2026-10-26T00:00:00.000Z",
         ended_at: "2026-10-26T03:00:00.000Z",
         label: null,
+        is_label_not_found: false,
       });
     });
 
@@ -437,7 +443,33 @@ describe("PATCH /api/work-records/:id", () => {
       const res = await patchJson(id, { label_id: labelId });
 
       expect(res.status).toBe(200);
-      expect(await res.json()).toMatchObject({ label: null });
+      expect(await res.json()).toMatchObject({
+        label: null,
+        is_label_not_found: false,
+      });
+    });
+
+    it("存在しない label_id なら、ラベルだけ今のまま残してほかの項目を更新し、is_label_not_found を true で返す", async () => {
+      const { id } = await create();
+
+      const res = await patchJson(id, {
+        title: "レビュー",
+        label_id: "missing",
+      });
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({
+        title: "レビュー",
+        label: { id: "label-1" },
+        is_label_not_found: true,
+      });
+      expect(
+        await env.DB.prepare(
+          "SELECT title, label_id FROM work_records WHERE id = ?",
+        )
+          .bind(id)
+          .first(),
+      ).toEqual({ title: "レビュー", label_id: "label-1" });
     });
   });
 
@@ -508,25 +540,6 @@ describe("PATCH /api/work-records/:id", () => {
     expect(await res.json()).toMatchObject({
       error: { code: "INVALID_TIME_RANGE" },
     });
-  });
-
-  it("存在しない label_id があれば 422 を返し、記録を変えない", async () => {
-    const { id } = await create();
-
-    const res = await patchJson(id, {
-      title: "レビュー",
-      label_id: "missing",
-    });
-
-    expect(res.status).toBe(422);
-    expect(await res.json()).toMatchObject({
-      error: { code: "LABEL_NOT_FOUND" },
-    });
-    expect(
-      await env.DB.prepare("SELECT title FROM work_records WHERE id = ?")
-        .bind(id)
-        .first(),
-    ).toEqual({ title: "実装" });
   });
 });
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { labelSchema } from "../labels/labels.schemas";
+import { isLabelNotFoundSchema, labelSchema } from "../labels/labels.schemas";
 
 /** タイムゾーンの無い日時は日本時間として扱う */
 const dateTime = (fieldName: string) =>
@@ -93,4 +93,9 @@ export const workRecordSchema = z.object({
   created_at: z.iso.datetime(),
   updated_at: z.iso.datetime(),
   label: labelSchema.nullable(),
+});
+
+/** 作成・更新・計測の終了のレスポンス */
+export const savedWorkRecordSchema = workRecordSchema.extend({
+  is_label_not_found: isLabelNotFoundSchema,
 });

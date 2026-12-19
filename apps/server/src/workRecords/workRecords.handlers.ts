@@ -12,9 +12,9 @@ import type {
   listWorkRecordsRoute,
   updateWorkRecordRoute,
 } from "./workRecords.routes";
-import { errorResponse, invalidTimeRange, labelNotFound } from "../errors";
+import { errorResponse, invalidTimeRange } from "../errors";
 import type { AppRouteHandler } from "../factory";
-import { isLabelFound } from "../labels/labels.db";
+import { EXISTING_LABEL_ID_SQL, isLabelNotFound } from "../labels/labels.db";
 
 const workRecordNotFound = (c: Context) =>
   errorResponse(c, 404, "WORK_RECORD_NOT_FOUND", "作業記録が見つかりません");
@@ -59,7 +59,7 @@ export const listWorkRecords: AppRouteHandler<
   );
 };
 
-/* 作業記録の追加 */
+/* 作業記録の追加。label_id のラベルが無ければラベルなしで作り、is_label_not_found で知らせる */
 export const createWorkRecord: AppRouteHandler<
   typeof createWorkRecordRoute
 > = async (c) => {
@@ -67,10 +67,6 @@ export const createWorkRecord: AppRouteHandler<
 
   if (started_at >= ended_at) {
     return invalidTimeRange(c);
-  }
-
-  if (label_id && !(await isLabelFound(c.env.DB, label_id))) {
-    return labelNotFound(c);
   }
 
   const id = crypto.randomUUID();
@@ -87,10 +83,14 @@ export const createWorkRecord: AppRouteHandler<
   };
   await prepareInsertWorkRecord(c.env.DB, row).run();
 
-  return c.json(await toWorkRecordResponse(c.env.DB, row), 201);
+  const record = await toWorkRecordResponse(c.env.DB, row);
+  return c.json(
+    { ...record, is_label_not_found: isLabelNotFound(label_id, record.label) },
+    201,
+  );
 };
 
-/* 作業記録の更新。省略した項目は変更しない */
+/* 作業記録の更新。省略した項目は変更しない。label_id のラベルが無ければラベルだけ今のまま残し、is_label_not_found で知らせる */
 export const updateWorkRecord: AppRouteHandler<
   typeof updateWorkRecordRoute
 > = async (c) => {
@@ -113,19 +113,19 @@ export const updateWorkRecord: AppRouteHandler<
     return invalidTimeRange(c);
   }
 
-  /* ラベルは既存か */
-  const { label_id } = input;
-  if (label_id && !(await isLabelFound(c.env.DB, label_id))) {
-    return labelNotFound(c);
-  }
-
   /* 更新する項目のフィールドを格納 */
   const columns = (
     ["title", "label_id", "started_at", "ended_at"] as const
   ).filter((column) => input[column] !== undefined);
+  const assignments = columns.map((column) =>
+    /* ラベルを外す（null）ときは引かずにそのまま入れる */
+    column === "label_id" && input.label_id !== null
+      ? `label_id = COALESCE(${EXISTING_LABEL_ID_SQL}, label_id)`
+      : `${column} = ?`,
+  );
 
   const updated = await c.env.DB.prepare(
-    `UPDATE work_records SET ${[...columns, "updated_at"].map((column) => `${column} = ?`).join(", ")} WHERE id = ? RETURNING id, title, label_id, started_at, ended_at, created_at, updated_at`,
+    `UPDATE work_records SET ${[...assignments, "updated_at = ?"].join(", ")} WHERE id = ? RETURNING id, title, label_id, started_at, ended_at, created_at, updated_at`,
   )
     .bind(...columns.map((column) => input[column]), Date.now(), id)
     .first<WorkRecordRow>();
@@ -133,7 +133,14 @@ export const updateWorkRecord: AppRouteHandler<
     return workRecordNotFound(c);
   }
 
-  return c.json(await toWorkRecordResponse(c.env.DB, updated), 200);
+  const record = await toWorkRecordResponse(c.env.DB, updated);
+  return c.json(
+    {
+      ...record,
+      is_label_not_found: isLabelNotFound(input.label_id, record.label),
+    },
+    200,
+  );
 };
 
 /* 作業記録の削除 */

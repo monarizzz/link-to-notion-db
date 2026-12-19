@@ -103,6 +103,7 @@ describe("POST /api/active-work", () => {
         id: string;
         started_at: string;
         label: unknown;
+        is_label_not_found: boolean;
       };
       expect(body.id).toMatch(UUID_PATTERN);
       const startedAt = new Date(body.started_at).getTime();
@@ -113,6 +114,7 @@ describe("POST /api/active-work", () => {
         name: "開発",
         color: "#111111",
       });
+      expect(body.is_label_not_found).toBe(false);
       expect(await activeWork(body.id)).toEqual({
         label_id: "label-1",
         started_at: startedAt,
@@ -127,11 +129,27 @@ describe("POST /api/active-work", () => {
       const res = await postJson(body);
 
       expect(res.status).toBe(201);
-      const { id, label } = (await res.json()) as {
+      const { id, label, is_label_not_found } = (await res.json()) as {
         id: string;
         label: unknown;
+        is_label_not_found: boolean;
       };
       expect(label).toBeNull();
+      expect(is_label_not_found).toBe(false);
+      expect((await activeWork(id))?.label_id).toBeNull();
+    });
+
+    it("存在しないラベルなら、ラベル無しで開始して is_label_not_found を true で返す", async () => {
+      const res = await postJson({ label_id: "missing" });
+
+      expect(res.status).toBe(201);
+      const { id, label, is_label_not_found } = (await res.json()) as {
+        id: string;
+        label: unknown;
+        is_label_not_found: boolean;
+      };
+      expect(label).toBeNull();
+      expect(is_label_not_found).toBe(true);
       expect((await activeWork(id))?.label_id).toBeNull();
     });
 
@@ -177,20 +195,6 @@ describe("POST /api/active-work", () => {
   });
 
   describe("不正な入力", () => {
-    it("存在しないラベルなら 422 を返し、開始しない", async () => {
-      const res = await postJson({ label_id: "missing" });
-
-      expect(res.status).toBe(422);
-      expect(await res.json()).toEqual({
-        error: {
-          code: "LABEL_NOT_FOUND",
-          message: "入力内容に誤りがあります",
-          fields: { label_id: ["存在しないラベルです"] },
-        },
-      });
-      expect(await activeWorkCount()).toBe(0);
-    });
-
     it("指定できない項目があれば 400 を返す", async () => {
       const res = await postJson({ started_at: "2026-12-13T10:00:00+09:00" });
 
@@ -308,6 +312,7 @@ describe("POST /api/active-work/:id/finish", () => {
       started_at: "2026-12-13T01:00:00.000Z",
       ended_at: "2026-12-13T02:00:00.000Z",
       label: { id: "label-1", name: "開発", color: "#111111" },
+      is_label_not_found: false,
     });
     expect(await workRecord(id)).toEqual({ id });
     expect(await activeWork(id)).toBeNull();
@@ -357,16 +362,19 @@ describe("POST /api/active-work/:id/finish", () => {
     expect(await activeWork(id)).not.toBeNull();
   });
 
-  it("存在しないラベルなら 422 を返し、計測中の記録を残す", async () => {
+  it("存在しないラベルなら、ラベル無しで作業記録を作って is_label_not_found を true で返す", async () => {
     const id = await start({});
 
     const res = await finish(id, { ...validBody, label_id: "missing" });
 
-    expect(res.status).toBe(422);
-    expect(((await res.json()) as { error: { code: string } }).error.code).toBe(
-      "LABEL_NOT_FOUND",
-    );
-    expect(await activeWork(id)).not.toBeNull();
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({
+      id,
+      label: null,
+      is_label_not_found: true,
+    });
+    expect(await workRecord(id)).toEqual({ id });
+    expect(await activeWork(id)).toBeNull();
   });
 
   it("必須項目が無ければ 400 を返す", async () => {
