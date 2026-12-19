@@ -167,3 +167,17 @@ export const StopThenClose: Story = {
     await expect(canvas.getByText(/^\d{2}:\d{2}~$/)).toBeInTheDocument();
   },
 };
+
+/** 止めた計測を記録せずに破棄できるように、記録モーダルに削除ボタンを出す */
+export const StopShowsDelete: Story = {
+  args: RestoredActiveWork.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "計測を終了" }));
+
+    await expect(
+      await canvas.findByRole("button", { name: "削除" }),
+    ).toBeInTheDocument();
+  },
+};
