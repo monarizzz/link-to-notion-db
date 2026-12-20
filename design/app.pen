@@ -1,0 +1,5292 @@
+{
+  "version": "2.26",
+  "children": [
+    {
+      "type": "page",
+      "id": "page",
+      "name": "画面",
+      "children": [
+        {
+          "type": "frame",
+          "id": "x2xIxt",
+          "x": 0,
+          "y": -1467,
+          "name": "部品",
+          "fill": "$surface",
+          "cornerRadius": 16,
+          "gap": 40,
+          "padding": 40,
+          "children": [
+            {
+              "type": "frame",
+              "id": "ItBlE",
+              "name": "時計",
+              "reusable": true,
+              "width": 1280,
+              "fill": "$bg",
+              "padding": [
+                28,
+                40
+              ],
+              "justifyContent": "end",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Wkktn",
+                  "name": "文言",
+                  "fill": "$text-muted",
+                  "content": "15:20",
+                  "fontFamily": "$font",
+                  "fontSize": 22,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "n55nau",
+              "name": "ボタン 主",
+              "reusable": true,
+              "width": 240,
+              "fill": "$primary",
+              "cornerRadius": "$radius-full",
+              "gap": 8,
+              "padding": [
+                16,
+                0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "fsRPS",
+                  "name": "アイコン",
+                  "width": 18,
+                  "height": 18,
+                  "icon": "play",
+                  "library": "lucide",
+                  "fill": "$on-primary"
+                },
+                {
+                  "type": "text",
+                  "id": "jlja4",
+                  "name": "文言",
+                  "fill": "$on-primary",
+                  "content": "開始",
+                  "fontFamily": "$font",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "HSlGP",
+              "name": "ボタン 副",
+              "reusable": true,
+              "width": 240,
+              "fill": "$bg",
+              "cornerRadius": "$radius-full",
+              "stroke": "$text",
+              "strokeWidth": 1.5,
+              "gap": 8,
+              "padding": [
+                16,
+                0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "H2glJT",
+                  "name": "アイコン",
+                  "width": 18,
+                  "height": 18,
+                  "icon": "square",
+                  "library": "lucide",
+                  "fill": "$text"
+                },
+                {
+                  "type": "text",
+                  "id": "GqWIs",
+                  "name": "文言",
+                  "fill": "$text",
+                  "content": "停止",
+                  "fontFamily": "$font",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "GI4Lo",
+              "name": "ラベル",
+              "reusable": true,
+              "fill": "$bg",
+              "cornerRadius": "$radius-full",
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "gap": 10,
+              "padding": [
+                10,
+                18
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "iojzZ",
+                  "name": "色",
+                  "fill": "$label-blue",
+                  "width": 10,
+                  "height": 10
+                },
+                {
+                  "type": "text",
+                  "id": "greaq",
+                  "name": "文言",
+                  "fill": "$text",
+                  "content": "開発",
+                  "fontFamily": "$font",
+                  "fontSize": 16,
+                  "fontWeight": "500"
+                },
+                {
+                  "type": "icon",
+                  "id": "GyadR",
+                  "name": "開く",
+                  "width": 16,
+                  "height": 16,
+                  "icon": "chevron-down",
+                  "library": "lucide",
+                  "fill": "$text-muted"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "oOVb4",
+              "name": "前回の一言",
+              "reusable": true,
+              "layout": "vertical",
+              "gap": 4,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "H0saJ",
+                  "name": "日時",
+                  "fill": "$text-muted",
+                  "content": "12/19 14:10–15:20",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "500"
+                },
+                {
+                  "type": "text",
+                  "id": "nkfRi",
+                  "name": "一言",
+                  "fill": "$text",
+                  "content": "ログイン画面の崩れを直した",
+                  "fontFamily": "$font",
+                  "fontSize": 17,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "l1Qmxx",
+              "name": "時計と入口",
+              "reusable": true,
+              "width": 1280,
+              "fill": "#FFFFFF00",
+              "padding": [
+                28,
+                40
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "P2UZRD",
+                  "name": "入口",
+                  "width": 40,
+                  "height": 40,
+                  "cornerRadius": "$radius-md",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "oWRus",
+                      "name": "入口のアイコン",
+                      "width": 22,
+                      "height": 22,
+                      "icon": "menu",
+                      "library": "lucide",
+                      "fill": "$text-muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "Sqcou",
+                  "name": "時刻",
+                  "fill": "$text-muted",
+                  "content": "15:20",
+                  "fontFamily": "$font",
+                  "fontSize": 22,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "variants",
+              "id": "Z3kOpr",
+              "name": "ナビゲーションレール",
+              "reusable": {
+                "選ばれている": [
+                  "作業記録",
+                  "ラベル",
+                  "通知と休憩"
+                ]
+              },
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "rE2fH",
+                  "name": "レール",
+                  "reusable": {
+                    "選ばれている": "作業記録"
+                  },
+                  "width": 96,
+                  "height": 800,
+                  "fill": "$surface",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": [
+                    24,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "A9EMkf",
+                      "name": "戻る",
+                      "width": 40,
+                      "height": 40,
+                      "cornerRadius": 999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "TwT6M",
+                          "name": "戻るのアイコン",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "arrow-left",
+                          "library": "lucide",
+                          "fill": "$text"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Dtl5H",
+                      "name": "余白",
+                      "width": 1,
+                      "height": 4
+                    },
+                    {
+                      "type": "frame",
+                      "id": "EtBUm",
+                      "name": "項目 作業記録",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "vIWX1",
+                          "name": "選ばれている印",
+                          "width": 56,
+                          "height": 32,
+                          "fill": "$border",
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "o6dv7U",
+                              "name": "項目のアイコン",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "list",
+                              "library": "lucide",
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "XRzep",
+                          "name": "項目名",
+                          "fill": "$text",
+                          "content": "作業記録",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "g5XZj",
+                      "name": "項目 ラベル",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "jXhDm",
+                          "name": "選ばれている印",
+                          "width": 56,
+                          "height": 32,
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "suvtS",
+                              "name": "項目のアイコン",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "tag",
+                              "library": "lucide",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "IaCgx",
+                          "name": "項目名",
+                          "fill": "$text-muted",
+                          "content": "ラベル",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PJNhm",
+                      "name": "項目 通知と休憩",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "AC5zB",
+                          "name": "選ばれている印",
+                          "width": 56,
+                          "height": 32,
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "VCOgU",
+                              "name": "項目のアイコン",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "bell",
+                              "library": "lucide",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "zIYrs",
+                          "name": "項目名",
+                          "fill": "$text-muted",
+                          "content": "通知と休憩",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "czeXy",
+                  "name": "レール",
+                  "reusable": {
+                    "選ばれている": "ラベル"
+                  },
+                  "width": 96,
+                  "height": 800,
+                  "fill": "$surface",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": [
+                    24,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "oqtBz",
+                      "name": "戻る",
+                      "width": 40,
+                      "height": 40,
+                      "cornerRadius": 999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "i8QxEO",
+                          "name": "戻るのアイコン",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "arrow-left",
+                          "library": "lucide",
+                          "fill": "$text"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "VDjFL",
+                      "name": "余白",
+                      "width": 1,
+                      "height": 4
+                    },
+                    {
+                      "type": "frame",
+                      "id": "CmkEy",
+                      "name": "項目 作業記録",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "c7tvH",
+                          "name": "選ばれている印",
+                          "width": 56,
+                          "height": 32,
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "LpVSL",
+                              "name": "項目のアイコン",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "list",
+                              "library": "lucide",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "hQat5",
+                          "name": "項目名",
+                          "fill": "$text-muted",
+                          "content": "作業記録",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wNcyt",
+                      "name": "項目 ラベル",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "LuBhQ",
+                          "name": "選ばれている印",
+                          "width": 56,
+                          "height": 32,
+                          "fill": "$border",
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "LuWOV",
+                              "name": "項目のアイコン",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "tag",
+                              "library": "lucide",
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "Lhtbx",
+                          "name": "項目名",
+                          "fill": "$text",
+                          "content": "ラベル",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fRo0w",
+                      "name": "項目 通知と休憩",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "JhR2k",
+                          "name": "選ばれている印",
+                          "width": 56,
+                          "height": 32,
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "wUp97",
+                              "name": "項目のアイコン",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "bell",
+                              "library": "lucide",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "t6bRQD",
+                          "name": "項目名",
+                          "fill": "$text-muted",
+                          "content": "通知と休憩",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "QwWuP",
+                  "name": "レール",
+                  "reusable": {
+                    "選ばれている": "通知と休憩"
+                  },
+                  "width": 96,
+                  "height": 800,
+                  "fill": "$surface",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": [
+                    24,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "bejHU",
+                      "name": "戻る",
+                      "width": 40,
+                      "height": 40,
+                      "cornerRadius": 999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "izinm",
+                          "name": "戻るのアイコン",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "arrow-left",
+                          "library": "lucide",
+                          "fill": "$text"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "N1vEzX",
+                      "name": "余白",
+                      "width": 1,
+                      "height": 4
+                    },
+                    {
+                      "type": "frame",
+                      "id": "k9m5Un",
+                      "name": "項目 作業記録",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Z8k5Q",
+                          "name": "選ばれている印",
+                          "width": 56,
+                          "height": 32,
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "TCsIK",
+                              "name": "項目のアイコン",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "list",
+                              "library": "lucide",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "F1Ejh",
+                          "name": "項目名",
+                          "fill": "$text-muted",
+                          "content": "作業記録",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RG7ww",
+                      "name": "項目 ラベル",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "FHHne",
+                          "name": "選ばれている印",
+                          "width": 56,
+                          "height": 32,
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ZDgSG",
+                              "name": "項目のアイコン",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "tag",
+                              "library": "lucide",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "k4Ju6",
+                          "name": "項目名",
+                          "fill": "$text-muted",
+                          "content": "ラベル",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "krxrn",
+                      "name": "項目 通知と休憩",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "g0ELQY",
+                          "name": "選ばれている印",
+                          "width": 56,
+                          "height": 32,
+                          "fill": "$border",
+                          "cornerRadius": 999,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "liVsT",
+                              "name": "項目のアイコン",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "bell",
+                              "library": "lucide",
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "QuVRL",
+                          "name": "項目名",
+                          "fill": "$text",
+                          "content": "通知と休憩",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "variants",
+              "id": "m07kM",
+              "name": "色の選択肢",
+              "reusable": {
+                "選ばれている": [
+                  "いいえ",
+                  "はい"
+                ]
+              },
+              "gap": 12,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Q5R0PU",
+                  "name": "色の選択肢",
+                  "reusable": {
+                    "選ばれている": "いいえ"
+                  },
+                  "width": 24,
+                  "height": 24,
+                  "cornerRadius": 999,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "q44on",
+                      "name": "色の丸",
+                      "fill": "$label-blue",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SEBcr",
+                  "name": "色の選択肢",
+                  "reusable": {
+                    "選ばれている": "はい"
+                  },
+                  "width": 24,
+                  "height": 24,
+                  "cornerRadius": 999,
+                  "stroke": "$text",
+                  "strokeWidth": 1.5,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "W6l3wG",
+                      "name": "色の丸",
+                      "fill": "$label-blue",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "iRCQW",
+              "name": "色を選ぶ",
+              "reusable": true,
+              "gap": 10,
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "b783Y",
+                  "type": "ref",
+                  "ref": "m07kM",
+                  "name": "色 blue",
+                  "variant": {
+                    "選ばれている": "いいえ"
+                  },
+                  "descendants": {
+                    "q44on": {
+                      "fill": "$label-blue"
+                    }
+                  }
+                },
+                {
+                  "id": "cStpf",
+                  "type": "ref",
+                  "ref": "m07kM",
+                  "name": "色 green",
+                  "variant": {
+                    "選ばれている": "いいえ"
+                  },
+                  "descendants": {
+                    "q44on": {
+                      "fill": "$label-green"
+                    }
+                  }
+                },
+                {
+                  "id": "b53xim",
+                  "type": "ref",
+                  "ref": "m07kM",
+                  "name": "色 orange",
+                  "variant": {
+                    "選ばれている": "いいえ"
+                  },
+                  "descendants": {
+                    "q44on": {
+                      "fill": "$label-orange"
+                    }
+                  }
+                },
+                {
+                  "id": "E6qhaj",
+                  "type": "ref",
+                  "ref": "m07kM",
+                  "name": "色 red",
+                  "variant": {
+                    "選ばれている": "いいえ"
+                  },
+                  "descendants": {
+                    "q44on": {
+                      "fill": "$label-red"
+                    }
+                  }
+                },
+                {
+                  "id": "Ehbw9",
+                  "type": "ref",
+                  "ref": "m07kM",
+                  "name": "色 purple",
+                  "variant": {
+                    "選ばれている": "いいえ"
+                  },
+                  "descendants": {
+                    "q44on": {
+                      "fill": "$label-purple"
+                    }
+                  }
+                },
+                {
+                  "id": "gVlur",
+                  "type": "ref",
+                  "ref": "m07kM",
+                  "name": "色 gray",
+                  "variant": {
+                    "選ばれている": "いいえ"
+                  },
+                  "descendants": {
+                    "q44on": {
+                      "fill": "$label-gray"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "variants",
+              "id": "adk9H",
+              "name": "ラベルの選択肢",
+              "reusable": {
+                "選ばれている": [
+                  "いいえ",
+                  "はい"
+                ]
+              },
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Ye7Rw",
+                  "name": "ラベルの選択肢",
+                  "reusable": {
+                    "選ばれている": "いいえ"
+                  },
+                  "width": 268,
+                  "cornerRadius": 8,
+                  "gap": 10,
+                  "padding": [
+                    10,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "F3wOty",
+                      "name": "色",
+                      "fill": "$label-blue",
+                      "width": 10,
+                      "height": 10
+                    },
+                    {
+                      "type": "text",
+                      "id": "FcjJx",
+                      "name": "名前",
+                      "fill": "$text",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "開発",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jVvi9",
+                  "name": "ラベルの選択肢",
+                  "reusable": {
+                    "選ばれている": "はい"
+                  },
+                  "width": 268,
+                  "fill": "$surface",
+                  "cornerRadius": 8,
+                  "gap": 10,
+                  "padding": [
+                    10,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "f70grc",
+                      "name": "色",
+                      "fill": "$label-blue",
+                      "width": 10,
+                      "height": 10
+                    },
+                    {
+                      "type": "text",
+                      "id": "s6HKA",
+                      "name": "名前",
+                      "fill": "$text",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "開発",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "eGcn8",
+                      "name": "選ばれている",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "check",
+                      "library": "lucide",
+                      "fill": "$text"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "EKo39",
+              "name": "ラベルの表示",
+              "reusable": true,
+              "gap": 8,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "ellipse",
+                  "id": "F8YA2f",
+                  "name": "色",
+                  "fill": "$label-blue",
+                  "width": 10,
+                  "height": 10
+                },
+                {
+                  "type": "text",
+                  "id": "wisLh",
+                  "name": "名前",
+                  "fill": "$text",
+                  "content": "開発",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "DaNf6",
+              "name": "ラベルなし",
+              "reusable": true,
+              "cornerRadius": "$radius-full",
+              "stroke": "$text-placeholder",
+              "strokeWidth": 1,
+              "gap": 4,
+              "padding": [
+                3,
+                10
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "WrLvv",
+                  "name": "足す",
+                  "width": 12,
+                  "height": 12,
+                  "icon": "plus",
+                  "library": "lucide",
+                  "fill": "$text-muted"
+                },
+                {
+                  "type": "text",
+                  "id": "g6M9Pj",
+                  "name": "文言",
+                  "fill": "$text-muted",
+                  "content": "ラベルなし",
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "QwTa0",
+              "name": "ボタン 主 小",
+              "reusable": true,
+              "fill": "$primary",
+              "cornerRadius": "$radius-full",
+              "gap": 6,
+              "padding": [
+                8,
+                18
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "TeeXd",
+                  "name": "文言",
+                  "fill": "$on-primary",
+                  "content": "作る",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "J1Lyi",
+              "name": "ボタン 副 小",
+              "reusable": true,
+              "cornerRadius": "$radius-full",
+              "stroke": "$text",
+              "strokeWidth": 1.5,
+              "gap": 6,
+              "padding": [
+                8,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "KWcfO",
+                  "name": "アイコン",
+                  "width": 16,
+                  "height": 16,
+                  "icon": "plus",
+                  "library": "lucide",
+                  "fill": "$text"
+                },
+                {
+                  "type": "text",
+                  "id": "F1mAu6",
+                  "name": "文言",
+                  "fill": "$text",
+                  "content": "ラベルを作る",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "TQBsr",
+              "name": "入力欄",
+              "reusable": true,
+              "width": 260,
+              "cornerRadius": 8,
+              "stroke": "$text",
+              "strokeWidth": 1.5,
+              "gap": 1,
+              "padding": [
+                9,
+                12
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "q7klGj",
+                  "name": "入力",
+                  "fill": "$text",
+                  "content": "面接の練習",
+                  "fontFamily": "$font",
+                  "fontSize": 15,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "Q1WBc",
+                  "name": "カーソル",
+                  "fill": "$text",
+                  "width": 1.5,
+                  "height": 18
+                }
+              ]
+            },
+            {
+              "type": "variants",
+              "id": "uy2st",
+              "name": "ラベルの整理の行",
+              "reusable": {
+                "状態": [
+                  "ふだん",
+                  "名前を直す"
+                ]
+              },
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "PySZf",
+                  "name": "ラベルの整理の行",
+                  "reusable": {
+                    "状態": "ふだん"
+                  },
+                  "width": 640,
+                  "gap": 14,
+                  "padding": [
+                    14,
+                    4
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "nNZv0",
+                      "name": "色を変える",
+                      "width": 28,
+                      "height": 28,
+                      "cornerRadius": 999,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "i214WW",
+                          "name": "色",
+                          "fill": "$label-blue",
+                          "width": 14,
+                          "height": 14
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "mLCnU",
+                      "name": "名前",
+                      "fill": "$text",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "開発",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "KFKqY",
+                      "name": "名前を直す",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "pencil",
+                      "library": "lucide",
+                      "fill": "$text-muted"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "P00iN",
+                      "name": "消す",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "trash-2",
+                      "library": "lucide",
+                      "fill": "$text-muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "G0NUrC",
+                  "name": "ラベルの整理の行",
+                  "reusable": {
+                    "状態": "名前を直す"
+                  },
+                  "width": 640,
+                  "gap": 14,
+                  "padding": [
+                    14,
+                    4
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Ke6HW",
+                      "name": "色を変える",
+                      "width": 28,
+                      "height": 28,
+                      "cornerRadius": 999,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "ypEPZ",
+                          "name": "色",
+                          "fill": "$label-blue",
+                          "width": 14,
+                          "height": 14
+                        }
+                      ]
+                    },
+                    {
+                      "id": "pujyA",
+                      "type": "ref",
+                      "ref": "TQBsr",
+                      "name": "名前の欄",
+                      "width": "fill_container",
+                      "descendants": {
+                        "q7klGj": {
+                          "content": "開発"
+                        }
+                      }
+                    },
+                    {
+                      "type": "icon",
+                      "id": "HMUvp",
+                      "name": "消す",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "trash-2",
+                      "library": "lucide",
+                      "fill": "$text-muted"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "P2U73",
+          "x": 0,
+          "y": 0,
+          "name": "計測前画面",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "eG5jL",
+              "type": "ref",
+              "ref": "l1Qmxx",
+              "name": "時計と入口",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "X0PU2",
+              "name": "中央",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                80,
+                0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "GOvBM",
+                  "name": "中身",
+                  "width": 560,
+                  "layout": "vertical",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "z8Nzv",
+                      "type": "ref",
+                      "ref": "oOVb4",
+                      "name": "前回の一言"
+                    },
+                    {
+                      "id": "Us6KF",
+                      "type": "ref",
+                      "ref": "GI4Lo",
+                      "name": "ラベル"
+                    },
+                    {
+                      "id": "m7XuBc",
+                      "type": "ref",
+                      "ref": "n55nau",
+                      "name": "開始",
+                      "descendants": {
+                        "jlja4": {
+                          "content": "開始"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "x4dw1n",
+          "x": 1380,
+          "y": 0,
+          "name": "計測前画面（送ったあと）",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "oOuar",
+              "type": "ref",
+              "ref": "l1Qmxx",
+              "name": "時計と入口",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "Rkmc7",
+              "name": "中央",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                80,
+                0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "GbAri",
+                  "name": "中身",
+                  "width": 560,
+                  "layout": "vertical",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "mxYR5",
+                      "type": "ref",
+                      "ref": "oOVb4",
+                      "name": "前回の一言"
+                    },
+                    {
+                      "id": "gaaao",
+                      "type": "ref",
+                      "ref": "GI4Lo",
+                      "name": "ラベル"
+                    },
+                    {
+                      "id": "FbS7h",
+                      "type": "ref",
+                      "ref": "n55nau",
+                      "name": "開始",
+                      "descendants": {
+                        "jlja4": {
+                          "content": "開始"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "IhvZQ",
+              "name": "下部",
+              "width": "fill_container",
+              "padding": [
+                0,
+                0,
+                40,
+                0
+              ],
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "nSr07",
+                  "name": "送ったことの知らせ",
+                  "fill": "$primary",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": [
+                    14,
+                    20
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Nikkg",
+                      "name": "アイコン",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "check",
+                      "library": "lucide",
+                      "fill": "$on-primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "rbreo",
+                      "name": "文言",
+                      "fill": "$on-primary",
+                      "content": "送りました",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "fTkN4",
+          "x": 0,
+          "y": 920,
+          "name": "計測中画面",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "wYRQm",
+              "type": "ref",
+              "ref": "ItBlE",
+              "name": "時計",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "aDGSb",
+              "name": "中央",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                80,
+                0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "m1sjy",
+                  "name": "中身",
+                  "width": 560,
+                  "layout": "vertical",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "GLhHW",
+                      "name": "経過時間",
+                      "fill": "$text",
+                      "content": "1:10:00",
+                      "fontFamily": "$font",
+                      "fontSize": 120,
+                      "fontWeight": "300"
+                    },
+                    {
+                      "id": "N4ZY3",
+                      "type": "ref",
+                      "ref": "GI4Lo",
+                      "name": "ラベル",
+                      "descendants": {
+                        "GyadR": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "JHUZF",
+                      "type": "ref",
+                      "ref": "HSlGP",
+                      "name": "停止"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Vd7Rt",
+          "x": 1380,
+          "y": 920,
+          "name": "入力画面（D 送るボタンに ▼）",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "fJvJG",
+              "type": "ref",
+              "ref": "ItBlE",
+              "name": "時計",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "RxKgO",
+              "name": "中央",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                80,
+                0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "KadJw",
+                  "name": "中身",
+                  "width": 560,
+                  "layout": "vertical",
+                  "gap": 24,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "JSOef",
+                      "name": "一言",
+                      "width": "fill_container",
+                      "cornerRadius": "$radius-md",
+                      "stroke": "$text",
+                      "strokeWidth": 1.5,
+                      "gap": 2,
+                      "padding": [
+                        16,
+                        18
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "anH6C",
+                          "name": "カーソル",
+                          "fill": "$text",
+                          "width": 1.5,
+                          "height": 22
+                        },
+                        {
+                          "type": "text",
+                          "id": "irsK5",
+                          "name": "入力",
+                          "fill": "$text-placeholder",
+                          "content": "何をしたか",
+                          "fontFamily": "$font",
+                          "fontSize": 17,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "nMjpm",
+                      "name": "時刻とラベル",
+                      "gap": 16,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "CoXrO",
+                          "name": "時刻",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "EK9X5",
+                              "name": "範囲",
+                              "fill": "$text",
+                              "content": "14:10 – 15:20",
+                              "fontFamily": "$font",
+                              "fontSize": 20,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "ornvC",
+                              "name": "直す",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "pencil",
+                              "library": "lucide",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "wUvN9",
+                          "type": "ref",
+                          "ref": "GI4Lo",
+                          "name": "ラベル"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "z38F1B",
+                      "name": "送る ▼",
+                      "width": "fill_container",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "cdejX",
+                          "name": "送る",
+                          "width": "fill_container",
+                          "fill": "$primary",
+                          "cornerRadius": [
+                            999,
+                            0,
+                            0,
+                            999
+                          ],
+                          "padding": [
+                            16,
+                            0
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "KiWcT",
+                              "name": "文言",
+                              "fill": "$on-primary",
+                              "content": "送る",
+                              "fontFamily": "$font",
+                              "fontSize": 18,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "RykQ5",
+                          "name": "ほかの終了の種類",
+                          "width": 64,
+                          "height": "fill_container",
+                          "fill": "$primary",
+                          "cornerRadius": [
+                            0,
+                            999,
+                            999,
+                            0
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "S3tfrB",
+                              "name": "アイコン",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "chevron-down",
+                              "library": "lucide",
+                              "fill": "$on-primary"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BHswc",
+                      "name": "計測に戻る",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Z7ooW",
+                          "name": "アイコン",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "undo-2",
+                          "library": "lucide",
+                          "fill": "$text-muted"
+                        },
+                        {
+                          "type": "text",
+                          "id": "VebGR",
+                          "name": "文言",
+                          "fill": "$text-muted",
+                          "content": "計測に戻る",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "uqpVQ",
+          "x": 2760,
+          "y": 920,
+          "name": "入力画面（C 選んでおいて送る）",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "YTB2b",
+              "type": "ref",
+              "ref": "ItBlE",
+              "name": "時計",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "B75dxg",
+              "name": "中央",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                80,
+                0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "WuS5a",
+                  "name": "中身",
+                  "width": 560,
+                  "layout": "vertical",
+                  "gap": 24,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "shqjO",
+                      "name": "一言",
+                      "width": "fill_container",
+                      "cornerRadius": "$radius-md",
+                      "stroke": "$text",
+                      "strokeWidth": 1.5,
+                      "gap": 2,
+                      "padding": [
+                        16,
+                        18
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "AgZXt",
+                          "name": "カーソル",
+                          "fill": "$text",
+                          "width": 1.5,
+                          "height": 22
+                        },
+                        {
+                          "type": "text",
+                          "id": "vjeIg",
+                          "name": "入力",
+                          "fill": "$text-placeholder",
+                          "content": "何をしたか",
+                          "fontFamily": "$font",
+                          "fontSize": 17,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "l2ujHV",
+                      "name": "時刻とラベル",
+                      "gap": 16,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "W3smLo",
+                          "name": "時刻",
+                          "gap": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "uht42",
+                              "name": "範囲",
+                              "fill": "$text",
+                              "content": "14:10 – 15:20",
+                              "fontFamily": "$font",
+                              "fontSize": 20,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "DzqVo",
+                              "name": "直す",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "pencil",
+                              "library": "lucide",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "S8FBc",
+                          "type": "ref",
+                          "ref": "GI4Lo",
+                          "name": "ラベル"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "F5hId",
+                      "name": "終了の種類",
+                      "width": "fill_container",
+                      "cornerRadius": "$radius-full",
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "gap": 4,
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "a5FfM5",
+                          "name": "ただ終了",
+                          "width": "fill_container",
+                          "fill": "$primary",
+                          "cornerRadius": "$radius-full",
+                          "padding": [
+                            10,
+                            0
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "tcn3M",
+                              "name": "文言",
+                              "fill": "$on-primary",
+                              "content": "ただ終了",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "dYomY",
+                          "name": "休憩",
+                          "width": "fill_container",
+                          "cornerRadius": "$radius-full",
+                          "padding": [
+                            10,
+                            0
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "BVqYJ",
+                              "name": "文言",
+                              "fill": "$text",
+                              "content": "休憩",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rglmX",
+                          "name": "今日は終わり",
+                          "width": "fill_container",
+                          "cornerRadius": "$radius-full",
+                          "padding": [
+                            10,
+                            0
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "TNjaM",
+                              "name": "文言",
+                              "fill": "$text",
+                              "content": "今日は終わり",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wZmyU",
+                      "name": "送る",
+                      "width": "fill_container",
+                      "fill": "$primary",
+                      "cornerRadius": "$radius-full",
+                      "padding": [
+                        16,
+                        0
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "M860zb",
+                          "name": "文言",
+                          "fill": "$on-primary",
+                          "content": "送る",
+                          "fontFamily": "$font",
+                          "fontSize": 18,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sTzSF",
+                      "name": "計測に戻る",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "FD91Q",
+                          "name": "アイコン",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "undo-2",
+                          "library": "lucide",
+                          "fill": "$text-muted"
+                        },
+                        {
+                          "type": "text",
+                          "id": "nvcqC",
+                          "name": "文言",
+                          "fill": "$text-muted",
+                          "content": "計測に戻る",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "tdenj",
+          "x": 0,
+          "y": 1840,
+          "name": "休憩中画面（水なし）",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "A7pga4",
+              "type": "ref",
+              "ref": "l1Qmxx",
+              "name": "時計と入口",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "n6AWjz",
+              "name": "中央",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                80,
+                0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "c4hnmM",
+                  "name": "中身",
+                  "width": 560,
+                  "layout": "vertical",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "q2nRID",
+                      "name": "残り時間",
+                      "fill": "$text",
+                      "content": "あと 8 分",
+                      "fontFamily": "$font",
+                      "fontSize": 64,
+                      "fontWeight": "300"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "oEhJk",
+                      "name": "間",
+                      "width": 1,
+                      "height": 12
+                    },
+                    {
+                      "id": "G4FfS",
+                      "type": "ref",
+                      "ref": "oOVb4",
+                      "name": "前回の一言"
+                    },
+                    {
+                      "id": "DYBKE",
+                      "type": "ref",
+                      "ref": "GI4Lo",
+                      "name": "ラベル"
+                    },
+                    {
+                      "id": "XHPt2",
+                      "type": "ref",
+                      "ref": "n55nau",
+                      "name": "開始",
+                      "descendants": {
+                        "jlja4": {
+                          "content": "開始"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "yxnYS",
+          "x": 0,
+          "y": 2760,
+          "name": "今日やったこと画面",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "qg3iU",
+              "type": "ref",
+              "ref": "l1Qmxx",
+              "name": "時計と入口",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "A1zelE",
+              "name": "中央",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                80,
+                0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "qRFZR",
+                  "name": "中身",
+                  "width": 720,
+                  "layout": "vertical",
+                  "gap": 28,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "tIsMe",
+                      "name": "時間の図",
+                      "width": "fill_container",
+                      "height": 28,
+                      "fill": "$surface",
+                      "cornerRadius": 6,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 4,
+                          "id": "z0f6d",
+                          "x": 57.6,
+                          "y": 0,
+                          "name": "作業記録",
+                          "fill": "$label-blue",
+                          "width": 100.80000000000001,
+                          "height": 28
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 4,
+                          "id": "WKPXx",
+                          "x": 180,
+                          "y": 0,
+                          "name": "作業記録",
+                          "fill": "$label-blue",
+                          "width": 72,
+                          "height": 28
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 4,
+                          "id": "zkk66",
+                          "x": 302.4,
+                          "y": 0,
+                          "name": "作業記録",
+                          "fill": "$label-green",
+                          "width": 86.39999999999999,
+                          "height": 28
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 4,
+                          "id": "zG397",
+                          "x": 446.4,
+                          "y": 0,
+                          "name": "作業記録",
+                          "fill": "$label-blue",
+                          "width": 129.6,
+                          "height": 28
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 4,
+                          "id": "krefM",
+                          "x": 604.8,
+                          "y": 0,
+                          "name": "作業記録",
+                          "fill": "$label-orange",
+                          "width": 43.199999999999996,
+                          "height": 28
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "XAUnA",
+                      "name": "一言の一覧",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "O3xVV",
+                          "name": "作業記録",
+                          "width": "fill_container",
+                          "gap": 14,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "HMbYz",
+                              "name": "ラベル",
+                              "width": 96,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "mOqD0",
+                                  "type": "ref",
+                                  "ref": "EKo39",
+                                  "name": "ラベルの表示",
+                                  "descendants": {
+                                    "F8YA2f": {
+                                      "fill": "$label-blue"
+                                    },
+                                    "wisLh": {
+                                      "content": "開発"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "vyLTy",
+                              "name": "一言",
+                              "fill": "$text",
+                              "content": "ログイン画面の崩れを直した",
+                              "fontFamily": "$font",
+                              "fontSize": 17,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "raTih",
+                          "name": "作業記録",
+                          "width": "fill_container",
+                          "gap": 14,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "e94xc",
+                              "name": "ラベル",
+                              "width": 96,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "X4Rm51",
+                                  "type": "ref",
+                                  "ref": "EKo39",
+                                  "name": "ラベルの表示",
+                                  "descendants": {
+                                    "F8YA2f": {
+                                      "fill": "$label-blue"
+                                    },
+                                    "wisLh": {
+                                      "content": "開発"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "U7LIyp",
+                              "name": "一言",
+                              "fill": "$text",
+                              "content": "ラベルの一覧を読み込む処理を分けた",
+                              "fontFamily": "$font",
+                              "fontSize": 17,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "t5wSi",
+                          "name": "作業記録",
+                          "width": "fill_container",
+                          "gap": 14,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "U19Tm",
+                              "name": "ラベル",
+                              "width": 96,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "t8ZCCR",
+                                  "type": "ref",
+                                  "ref": "EKo39",
+                                  "name": "ラベルの表示",
+                                  "descendants": {
+                                    "F8YA2f": {
+                                      "fill": "$label-green"
+                                    },
+                                    "wisLh": {
+                                      "content": "就活"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "GZPRZ",
+                              "name": "一言",
+                              "fill": "$text",
+                              "content": "ES を 1 社分書いた",
+                              "fontFamily": "$font",
+                              "fontSize": 17,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "u643k",
+                          "name": "作業記録",
+                          "width": "fill_container",
+                          "gap": 14,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "bbvBL",
+                              "name": "ラベル",
+                              "width": 96,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "pPJVq",
+                                  "type": "ref",
+                                  "ref": "EKo39",
+                                  "name": "ラベルの表示",
+                                  "descendants": {
+                                    "F8YA2f": {
+                                      "fill": "$label-blue"
+                                    },
+                                    "wisLh": {
+                                      "content": "開発"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "t9ZnVB",
+                              "name": "一言",
+                              "fill": "$text",
+                              "content": "PR のレビューに返信した",
+                              "fontFamily": "$font",
+                              "fontSize": 17,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "iiotO",
+                          "name": "作業記録",
+                          "width": "fill_container",
+                          "gap": 14,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "VFFJw",
+                              "name": "ラベル",
+                              "width": 96,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "bzfXK",
+                                  "type": "ref",
+                                  "ref": "EKo39",
+                                  "name": "ラベルの表示",
+                                  "descendants": {
+                                    "F8YA2f": {
+                                      "fill": "$label-orange"
+                                    },
+                                    "wisLh": {
+                                      "content": "勉強"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "XULjV",
+                              "name": "一言",
+                              "fill": "$text",
+                              "content": "Cloudflare のドキュメントを読んだ",
+                              "fontFamily": "$font",
+                              "fontSize": 17,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "uvhvm",
+                      "type": "ref",
+                      "ref": "n55nau",
+                      "name": "開始",
+                      "descendants": {
+                        "jlja4": {
+                          "content": "開始"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "AROtG",
+          "x": 0,
+          "y": 3680,
+          "name": "計測前画面（ラベルを開いたとき）",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "xfeci",
+              "type": "ref",
+              "ref": "l1Qmxx",
+              "name": "時計と入口",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "hxWj6",
+              "name": "中央",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                80,
+                0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "P56uI6",
+                  "name": "中身",
+                  "width": 560,
+                  "layout": "vertical",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "tAHwC",
+                      "type": "ref",
+                      "ref": "oOVb4",
+                      "name": "前回の一言"
+                    },
+                    {
+                      "id": "WpJHK",
+                      "type": "ref",
+                      "ref": "GI4Lo",
+                      "name": "ラベル"
+                    },
+                    {
+                      "id": "fZdR9",
+                      "type": "ref",
+                      "ref": "n55nau",
+                      "name": "開始",
+                      "descendants": {
+                        "jlja4": {
+                          "content": "開始"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "DMOTc",
+              "layoutPosition": "absolute",
+              "x": 500,
+              "y": 437,
+              "name": "ラベルの一覧",
+              "width": 280,
+              "fill": "$bg",
+              "cornerRadius": "$radius-md",
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0000001A",
+                "offset": {
+                  "x": 0,
+                  "y": 8
+                },
+                "blur": 24
+              },
+              "layout": "vertical",
+              "gap": 2,
+              "padding": 6,
+              "children": [
+                {
+                  "id": "VjaVh",
+                  "type": "ref",
+                  "ref": "adk9H",
+                  "name": "ラベルの選択肢",
+                  "variant": {
+                    "選ばれている": "はい"
+                  },
+                  "width": "fill_container",
+                  "descendants": {
+                    "f70grc": {
+                      "fill": "$label-blue"
+                    },
+                    "s6HKA": {
+                      "content": "開発"
+                    }
+                  }
+                },
+                {
+                  "id": "NZvt0",
+                  "type": "ref",
+                  "ref": "adk9H",
+                  "name": "ラベルの選択肢",
+                  "variant": {
+                    "選ばれている": "いいえ"
+                  },
+                  "width": "fill_container",
+                  "descendants": {
+                    "F3wOty": {
+                      "fill": "$label-green"
+                    },
+                    "FcjJx": {
+                      "content": "就活"
+                    }
+                  }
+                },
+                {
+                  "id": "KPKUk",
+                  "type": "ref",
+                  "ref": "adk9H",
+                  "name": "ラベルの選択肢",
+                  "variant": {
+                    "選ばれている": "いいえ"
+                  },
+                  "width": "fill_container",
+                  "descendants": {
+                    "F3wOty": {
+                      "fill": "$label-orange"
+                    },
+                    "FcjJx": {
+                      "content": "勉強"
+                    }
+                  }
+                },
+                {
+                  "type": "rectangle",
+                  "id": "yhA6M",
+                  "name": "区切り",
+                  "fill": "$border",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "q8cOqC",
+                  "name": "ラベルを作る",
+                  "width": "fill_container",
+                  "gap": 10,
+                  "padding": [
+                    10,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "KM3f1",
+                      "name": "足す",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "plus",
+                      "library": "lucide",
+                      "fill": "$text-muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "xUraO",
+                      "name": "文言",
+                      "fill": "$text-muted",
+                      "content": "ラベルを作る",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Jritg",
+          "x": 1380,
+          "y": 3680,
+          "name": "計測前画面（ラベルを作るとき）",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "kYZcW",
+              "type": "ref",
+              "ref": "l1Qmxx",
+              "name": "時計と入口",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "snZb7",
+              "name": "中央",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                80,
+                0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "gJGP0",
+                  "name": "中身",
+                  "width": 560,
+                  "layout": "vertical",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "i9QQV",
+                      "type": "ref",
+                      "ref": "oOVb4",
+                      "name": "前回の一言"
+                    },
+                    {
+                      "id": "ML16b",
+                      "type": "ref",
+                      "ref": "GI4Lo",
+                      "name": "ラベル"
+                    },
+                    {
+                      "id": "kfVBt",
+                      "type": "ref",
+                      "ref": "n55nau",
+                      "name": "開始",
+                      "descendants": {
+                        "jlja4": {
+                          "content": "開始"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "nJhei",
+              "layoutPosition": "absolute",
+              "x": 500,
+              "y": 437,
+              "name": "ラベルの一覧",
+              "width": 280,
+              "fill": "$bg",
+              "cornerRadius": "$radius-md",
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0000001A",
+                "offset": {
+                  "x": 0,
+                  "y": 8
+                },
+                "blur": 24
+              },
+              "layout": "vertical",
+              "gap": 2,
+              "padding": 6,
+              "children": [
+                {
+                  "id": "w5XjIu",
+                  "type": "ref",
+                  "ref": "adk9H",
+                  "name": "ラベルの選択肢",
+                  "variant": {
+                    "選ばれている": "はい"
+                  },
+                  "width": "fill_container",
+                  "descendants": {
+                    "f70grc": {
+                      "fill": "$label-blue"
+                    },
+                    "s6HKA": {
+                      "content": "開発"
+                    }
+                  }
+                },
+                {
+                  "id": "xFn25",
+                  "type": "ref",
+                  "ref": "adk9H",
+                  "name": "ラベルの選択肢",
+                  "variant": {
+                    "選ばれている": "いいえ"
+                  },
+                  "width": "fill_container",
+                  "descendants": {
+                    "F3wOty": {
+                      "fill": "$label-green"
+                    },
+                    "FcjJx": {
+                      "content": "就活"
+                    }
+                  }
+                },
+                {
+                  "id": "D905B",
+                  "type": "ref",
+                  "ref": "adk9H",
+                  "name": "ラベルの選択肢",
+                  "variant": {
+                    "選ばれている": "いいえ"
+                  },
+                  "width": "fill_container",
+                  "descendants": {
+                    "F3wOty": {
+                      "fill": "$label-orange"
+                    },
+                    "FcjJx": {
+                      "content": "勉強"
+                    }
+                  }
+                },
+                {
+                  "type": "rectangle",
+                  "id": "A9YmUc",
+                  "name": "区切り",
+                  "fill": "$border",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "x5I7h",
+                  "name": "ラベルを作る欄",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": [
+                    8,
+                    8,
+                    6,
+                    8
+                  ],
+                  "children": [
+                    {
+                      "id": "m2F0Nu",
+                      "type": "ref",
+                      "ref": "TQBsr",
+                      "name": "名前の欄",
+                      "width": "fill_container"
+                    },
+                    {
+                      "id": "w1Q1Lj",
+                      "type": "ref",
+                      "ref": "iRCQW",
+                      "name": "色を選ぶ",
+                      "descendants": {
+                        "Ehbw9": {
+                          "variant": {
+                            "選ばれている": "はい"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "t1LZ6",
+                      "name": "操作",
+                      "width": "fill_container",
+                      "gap": 14,
+                      "justifyContent": "end",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "t3DMu",
+                          "name": "文言",
+                          "fill": "$text-muted",
+                          "content": "やめる",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "id": "jwst4",
+                          "type": "ref",
+                          "ref": "QwTa0",
+                          "name": "作る"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "uyi5K",
+          "x": 0,
+          "y": 4600,
+          "name": "（呼び方未定）ラベル",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "children": [
+            {
+              "id": "mzctP",
+              "type": "ref",
+              "ref": "Z3kOpr",
+              "name": "ナビゲーションレール",
+              "variant": {
+                "選ばれている": "ラベル"
+              },
+              "height": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "QiTl6",
+              "name": "本文",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 28,
+              "padding": [
+                40,
+                64
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "aKezJ",
+                  "name": "見出しの行",
+                  "width": 640,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "CSuhj",
+                      "name": "見出し",
+                      "fill": "$text",
+                      "content": "ラベル",
+                      "fontFamily": "$font",
+                      "fontSize": 24,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "id": "UaK0C",
+                      "type": "ref",
+                      "ref": "J1Lyi",
+                      "name": "ラベルを作る"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Q91OB",
+                  "name": "ラベルの一覧",
+                  "width": 640,
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "wEk07",
+                      "type": "ref",
+                      "ref": "uy2st",
+                      "name": "ラベルの整理の行",
+                      "variant": {
+                        "状態": "ふだん"
+                      },
+                      "width": "fill_container",
+                      "descendants": {
+                        "i214WW": {
+                          "fill": "$label-blue"
+                        },
+                        "mLCnU": {
+                          "content": "開発"
+                        }
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "QB7h9",
+                      "name": "区切り",
+                      "fill": "$border",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "id": "kuDcb",
+                      "type": "ref",
+                      "ref": "uy2st",
+                      "name": "ラベルの整理の行",
+                      "variant": {
+                        "状態": "ふだん"
+                      },
+                      "width": "fill_container",
+                      "descendants": {
+                        "i214WW": {
+                          "fill": "$label-green"
+                        },
+                        "mLCnU": {
+                          "content": "就活"
+                        }
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "bBkhg",
+                      "name": "区切り",
+                      "fill": "$border",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "id": "iVzlR",
+                      "type": "ref",
+                      "ref": "uy2st",
+                      "name": "ラベルの整理の行",
+                      "variant": {
+                        "状態": "ふだん"
+                      },
+                      "width": "fill_container",
+                      "descendants": {
+                        "i214WW": {
+                          "fill": "$label-orange"
+                        },
+                        "mLCnU": {
+                          "content": "勉強"
+                        }
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "IGjf2",
+                      "name": "区切り",
+                      "fill": "$border",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "id": "AXQTZ",
+                      "type": "ref",
+                      "ref": "uy2st",
+                      "name": "ラベルの整理の行",
+                      "variant": {
+                        "状態": "名前を直す"
+                      },
+                      "width": "fill_container",
+                      "descendants": {
+                        "ypEPZ": {
+                          "fill": "$label-purple"
+                        },
+                        "pujyA/q7klGj": {
+                          "content": "面接の練習"
+                        }
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "Ok8Jf",
+                      "name": "区切り",
+                      "fill": "$border",
+                      "width": "fill_container",
+                      "height": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "mxVdN",
+              "layoutPosition": "absolute",
+              "x": 160,
+              "y": 152,
+              "name": "色を選ぶ",
+              "fill": "$bg",
+              "cornerRadius": "$radius-md",
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0000001A",
+                "offset": {
+                  "x": 0,
+                  "y": 8
+                },
+                "blur": 24
+              },
+              "gap": 10,
+              "padding": [
+                10,
+                12
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "NWEwK",
+                  "type": "ref",
+                  "ref": "iRCQW",
+                  "name": "色を選ぶ",
+                  "descendants": {
+                    "b783Y": {
+                      "variant": {
+                        "選ばれている": "はい"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "q8X8B",
+          "x": 1380,
+          "y": 4600,
+          "name": "（呼び方未定）作業記録",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "children": [
+            {
+              "id": "Cab3a",
+              "type": "ref",
+              "ref": "Z3kOpr",
+              "name": "ナビゲーションレール",
+              "variant": {
+                "選ばれている": "作業記録"
+              },
+              "height": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "Q6VzKM",
+              "name": "本文",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 28,
+              "padding": [
+                40,
+                64
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "AULrt",
+                  "name": "見出しの行",
+                  "width": 640,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "JKSyS",
+                      "name": "見出し",
+                      "fill": "$text",
+                      "content": "作業記録",
+                      "fontFamily": "$font",
+                      "fontSize": 24,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "B7xYr",
+                  "name": "作業記録の一覧",
+                  "width": 640,
+                  "layout": "vertical",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ws1jX",
+                      "name": "日",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "eIsGP",
+                          "name": "日付",
+                          "fill": "$text-muted",
+                          "content": "12/20",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "maMFP",
+                          "name": "作業記録",
+                          "width": "fill_container",
+                          "gap": 16,
+                          "padding": [
+                            12,
+                            4
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "dBpsN",
+                              "name": "時刻",
+                              "fill": "$text-muted",
+                              "content": "16:00–16:40",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "p0zxy",
+                              "name": "ラベル",
+                              "width": 104,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "R4egc",
+                                  "type": "ref",
+                                  "ref": "DaNf6",
+                                  "name": "ラベルなし"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "HWxxx",
+                              "name": "一言",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "面接の想定問答を見直した",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "dXTz3",
+                          "name": "作業記録",
+                          "width": "fill_container",
+                          "gap": 16,
+                          "padding": [
+                            12,
+                            4
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "IGZso",
+                              "name": "時刻",
+                              "fill": "$text-muted",
+                              "content": "14:10–15:20",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "INveq",
+                              "name": "ラベル",
+                              "width": 104,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "WFMbn",
+                                  "type": "ref",
+                                  "ref": "EKo39",
+                                  "name": "ラベルの表示",
+                                  "descendants": {
+                                    "F8YA2f": {
+                                      "fill": "$label-blue"
+                                    },
+                                    "wisLh": {
+                                      "content": "開発"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "GDl4B",
+                              "name": "一言",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "ログイン画面の崩れを直した",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "WNJgR",
+                          "name": "作業記録",
+                          "width": "fill_container",
+                          "gap": 16,
+                          "padding": [
+                            12,
+                            4
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Ulq8P",
+                              "name": "時刻",
+                              "fill": "$text-muted",
+                              "content": "13:00–13:50",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "g6fYe",
+                              "name": "ラベル",
+                              "width": 104,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "KSKyL",
+                                  "type": "ref",
+                                  "ref": "EKo39",
+                                  "name": "ラベルの表示",
+                                  "descendants": {
+                                    "F8YA2f": {
+                                      "fill": "$label-green"
+                                    },
+                                    "wisLh": {
+                                      "content": "就活"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "Y31vu",
+                              "name": "一言",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "ES を 1 社分書いた",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NtMM2",
+                      "name": "日",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "u43i8",
+                          "name": "日付",
+                          "fill": "$text-muted",
+                          "content": "12/19",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "N6b8B2",
+                          "name": "作業記録",
+                          "width": "fill_container",
+                          "gap": 16,
+                          "padding": [
+                            12,
+                            4
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "asIMk",
+                              "name": "時刻",
+                              "fill": "$text-muted",
+                              "content": "20:30–21:10",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "OH1ye",
+                              "name": "ラベル",
+                              "width": 104,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "uwntb",
+                                  "type": "ref",
+                                  "ref": "EKo39",
+                                  "name": "ラベルの表示",
+                                  "descendants": {
+                                    "F8YA2f": {
+                                      "fill": "$label-orange"
+                                    },
+                                    "wisLh": {
+                                      "content": "勉強"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "g80f1",
+                              "name": "一言",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Cloudflare のドキュメントを読んだ",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "H2HVcv",
+                          "name": "作業記録",
+                          "width": "fill_container",
+                          "gap": 16,
+                          "padding": [
+                            12,
+                            4
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "N6rCEg",
+                              "name": "時刻",
+                              "fill": "$text-muted",
+                              "content": "15:00–16:30",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "A6tHhc",
+                              "name": "ラベル",
+                              "width": 104,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "fOg4R",
+                                  "type": "ref",
+                                  "ref": "EKo39",
+                                  "name": "ラベルの表示",
+                                  "descendants": {
+                                    "F8YA2f": {
+                                      "fill": "$label-blue"
+                                    },
+                                    "wisLh": {
+                                      "content": "開発"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "oIUSc",
+                              "name": "一言",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "PR のレビューに返信した",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "S6ECi0",
+          "x": 2760,
+          "y": 4600,
+          "name": "（呼び方未定）通知と休憩",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "children": [
+            {
+              "id": "kC7gX",
+              "type": "ref",
+              "ref": "Z3kOpr",
+              "name": "ナビゲーションレール",
+              "variant": {
+                "選ばれている": "通知と休憩"
+              },
+              "height": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "tIQwV",
+              "name": "本文",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 28,
+              "padding": [
+                40,
+                64
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "shELC",
+                  "name": "見出しの行",
+                  "width": 640,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Ut2YT",
+                      "name": "見出し",
+                      "fill": "$text",
+                      "content": "通知と休憩",
+                      "fontFamily": "$font",
+                      "fontSize": 24,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "VrQTu",
+                  "name": "項目の一覧",
+                  "width": 640,
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "FqD9t",
+                      "name": "設定の行",
+                      "width": "fill_container",
+                      "gap": 16,
+                      "padding": [
+                        18,
+                        4
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "kITOT",
+                          "name": "説明",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "VuxvS",
+                              "name": "項目名",
+                              "fill": "$text",
+                              "content": "休憩が明けたときの通知",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "text",
+                              "id": "sFIFS",
+                              "name": "状態",
+                              "fill": "$text-muted",
+                              "content": "ブラウザで許可されていません",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "Vxh50",
+                          "type": "ref",
+                          "ref": "QwTa0",
+                          "name": "許可する",
+                          "descendants": {
+                            "TeeXd": {
+                              "content": "許可する"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "zz19y",
+                      "name": "区切り",
+                      "fill": "$border",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "S5pSy",
+                      "name": "設定の行",
+                      "width": "fill_container",
+                      "gap": 16,
+                      "padding": [
+                        18,
+                        4
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "dAFtm",
+                          "name": "説明",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "xZvbg",
+                              "name": "項目名",
+                              "fill": "$text",
+                              "content": "休憩の長さ",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "b1e6B",
+                          "name": "長さを選ぶ",
+                          "cornerRadius": 8,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "gap": 8,
+                          "padding": [
+                            8,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "jY8DT",
+                              "name": "長さ",
+                              "fill": "$text",
+                              "content": "10 分",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "tx11T",
+                              "name": "開く",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "chevron-down",
+                              "library": "lucide",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "nCVO1",
+                      "name": "区切り",
+                      "fill": "$border",
+                      "width": "fill_container",
+                      "height": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "T4r28z",
+          "x": 0,
+          "y": 5700,
+          "name": "案 A ナビゲーションレール（作業記録）",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "children": [
+            {
+              "id": "PLyX9",
+              "type": "ref",
+              "ref": "Z3kOpr",
+              "name": "ナビゲーションレール",
+              "variant": {
+                "選ばれている": "作業記録"
+              },
+              "height": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "LJ5VT",
+              "name": "本文",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 28,
+              "padding": [
+                40,
+                64
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ey9Hn",
+                  "name": "見出しの行",
+                  "width": 640,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PuiV0",
+                      "name": "見出し",
+                      "fill": "$text",
+                      "content": "作業記録",
+                      "fontFamily": "$font",
+                      "fontSize": 24,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "l7ts8B",
+                  "name": "作業記録の一覧",
+                  "width": 640,
+                  "layout": "vertical",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "mlGGt",
+                      "name": "日",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "NYj4m",
+                          "name": "日付",
+                          "fill": "$text-muted",
+                          "content": "12/20",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "nwlvB",
+                          "name": "作業記録",
+                          "width": "fill_container",
+                          "gap": 16,
+                          "padding": [
+                            12,
+                            4
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ZCi9t",
+                              "name": "時刻",
+                              "fill": "$text-muted",
+                              "content": "16:00–16:40",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "TQYOr",
+                              "name": "ラベル",
+                              "width": 104,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "I8pJ5",
+                                  "type": "ref",
+                                  "ref": "DaNf6",
+                                  "name": "ラベルなし"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "Wa5Ga",
+                              "name": "一言",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "面接の想定問答を見直した",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "DSD8x",
+                          "name": "作業記録",
+                          "width": "fill_container",
+                          "gap": 16,
+                          "padding": [
+                            12,
+                            4
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Z845xB",
+                              "name": "時刻",
+                              "fill": "$text-muted",
+                              "content": "14:10–15:20",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "PG0GW",
+                              "name": "ラベル",
+                              "width": 104,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "h3oxFR",
+                                  "type": "ref",
+                                  "ref": "EKo39",
+                                  "name": "ラベルの表示",
+                                  "descendants": {
+                                    "F8YA2f": {
+                                      "fill": "$label-blue"
+                                    },
+                                    "wisLh": {
+                                      "content": "開発"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "vh3e3",
+                              "name": "一言",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "ログイン画面の崩れを直した",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "m4yL2",
+                          "name": "作業記録",
+                          "width": "fill_container",
+                          "gap": 16,
+                          "padding": [
+                            12,
+                            4
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "CYVfj",
+                              "name": "時刻",
+                              "fill": "$text-muted",
+                              "content": "13:00–13:50",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "EFmxN",
+                              "name": "ラベル",
+                              "width": 104,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "aCxat",
+                                  "type": "ref",
+                                  "ref": "EKo39",
+                                  "name": "ラベルの表示",
+                                  "descendants": {
+                                    "F8YA2f": {
+                                      "fill": "$label-green"
+                                    },
+                                    "wisLh": {
+                                      "content": "就活"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "u9TSq",
+                              "name": "一言",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "ES を 1 社分書いた",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Z2KCY",
+                      "name": "日",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "eUxXr",
+                          "name": "日付",
+                          "fill": "$text-muted",
+                          "content": "12/19",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "akTo9",
+                          "name": "作業記録",
+                          "width": "fill_container",
+                          "gap": 16,
+                          "padding": [
+                            12,
+                            4
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "OW6UW",
+                              "name": "時刻",
+                              "fill": "$text-muted",
+                              "content": "20:30–21:10",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "GV2Av",
+                              "name": "ラベル",
+                              "width": 104,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "pc0oH",
+                                  "type": "ref",
+                                  "ref": "EKo39",
+                                  "name": "ラベルの表示",
+                                  "descendants": {
+                                    "F8YA2f": {
+                                      "fill": "$label-orange"
+                                    },
+                                    "wisLh": {
+                                      "content": "勉強"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "GSEuQ",
+                              "name": "一言",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Cloudflare のドキュメントを読んだ",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Zf5g2",
+                          "name": "作業記録",
+                          "width": "fill_container",
+                          "gap": 16,
+                          "padding": [
+                            12,
+                            4
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "icS5L",
+                              "name": "時刻",
+                              "fill": "$text-muted",
+                              "content": "15:00–16:30",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "KZhGk",
+                              "name": "ラベル",
+                              "width": 104,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "JniWQ",
+                                  "type": "ref",
+                                  "ref": "EKo39",
+                                  "name": "ラベルの表示",
+                                  "descendants": {
+                                    "F8YA2f": {
+                                      "fill": "$label-blue"
+                                    },
+                                    "wisLh": {
+                                      "content": "開発"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "W7shiW",
+                              "name": "一言",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "PR のレビューに返信した",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "nG5In",
+          "x": 0,
+          "y": 5520,
+          "name": "メモ（流れの外の画面の切り替え）",
+          "width": 2660,
+          "fill": "$surface",
+          "cornerRadius": 16,
+          "layout": "vertical",
+          "gap": 10,
+          "padding": [
+            24,
+            28
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "OoaOX",
+              "name": "文言",
+              "fill": "$text",
+              "content": "決めたいこと: 流れの外の画面で、作業記録・ラベル・通知と休憩をどう切り替えるか",
+              "fontFamily": "$font",
+              "fontSize": 18,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "R50gr",
+              "name": "文言",
+              "fill": "$text",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "案 A ナビゲーションレール — Material: 項目 3〜7 個・タブレットやデスクトップ向け・画面の左端・隠さない。ずれ: 項目名は 1 語とされているが「通知と休憩」は 1 語ではない",
+              "fontFamily": "$font",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "H64I8O",
+              "name": "文言",
+              "fill": "$text",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "案 B タブ — Material: 同じ階層の関連する中身を分ける・上の帯の下に置く・横幅いっぱいで等しい幅・5 個以上は避ける。ずれ: タブの上に共通の見出しを置くとされているが、この場所の呼び方が決まっていない",
+              "fontFamily": "$font",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "I4NFY",
+              "name": "文言",
+              "fill": "$text",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "案 B2 タブ・本文の幅に寄せる — 案 B のタブを本文の左端にそろえ、幅は一番長いタブに合わせた。Material の狭い画面向けの記述（幅は一番広いタブで決め、本文の中央か左端にそろえる）に合わせた。広い画面向けの記述は見つからなかった",
+              "fontFamily": "$font",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "KJigU",
+          "x": 1380,
+          "y": 1840,
+          "name": "休憩中画面（水が途中まで）",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "rqYuM",
+              "layoutPosition": "absolute",
+              "x": 0,
+              "y": 400,
+              "name": "水",
+              "width": 1280,
+              "height": 400,
+              "layout": "none",
+              "children": [
+                {
+                  "type": "path",
+                  "id": "t66he",
+                  "x": 0,
+                  "y": 0,
+                  "name": "水面と水",
+                  "geometry": "M0 16c213-16 427 16 640 0 213-16 427 16 640 0l0 384-1280 0z",
+                  "viewBox": [
+                    0,
+                    0,
+                    1280,
+                    400
+                  ],
+                  "fill": "$water",
+                  "width": 1280,
+                  "height": 400
+                }
+              ]
+            },
+            {
+              "id": "N6sdbY",
+              "type": "ref",
+              "ref": "l1Qmxx",
+              "name": "時計と入口",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "uKXjS",
+              "name": "中央",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                80,
+                0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "OjQTP",
+                  "name": "中身",
+                  "width": 560,
+                  "layout": "vertical",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "y5HUs",
+                      "name": "残り時間",
+                      "fill": "$text",
+                      "content": "あと 5 分",
+                      "fontFamily": "$font",
+                      "fontSize": 64,
+                      "fontWeight": "300"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FkvcJ",
+                      "name": "間",
+                      "width": 1,
+                      "height": 12
+                    },
+                    {
+                      "id": "ctsdg",
+                      "type": "ref",
+                      "ref": "oOVb4",
+                      "name": "前回の一言"
+                    },
+                    {
+                      "id": "R2kWD1",
+                      "type": "ref",
+                      "ref": "GI4Lo",
+                      "name": "ラベル"
+                    },
+                    {
+                      "id": "h4Xlt3",
+                      "type": "ref",
+                      "ref": "n55nau",
+                      "name": "開始",
+                      "descendants": {
+                        "jlja4": {
+                          "content": "開始"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "LY38l",
+          "x": 2760,
+          "y": 1840,
+          "name": "休憩中画面（明けたあと・明けた直後）",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "yIUXn",
+              "layoutPosition": "absolute",
+              "x": 0,
+              "y": 0,
+              "name": "水",
+              "width": 1280,
+              "height": 800,
+              "layout": "none",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "T0SH8",
+                  "x": 0,
+                  "y": 0,
+                  "name": "満ちた水",
+                  "fill": "$water",
+                  "width": 1280,
+                  "height": 800
+                }
+              ]
+            },
+            {
+              "id": "ePLiA",
+              "type": "ref",
+              "ref": "l1Qmxx",
+              "name": "時計と入口",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "DSgAB",
+              "name": "中央",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                80,
+                0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "iUVsb",
+                  "name": "中身",
+                  "width": 560,
+                  "layout": "vertical",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "HY5Mx",
+                      "name": "明けた印",
+                      "height": 92,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "cOraz",
+                          "name": "ベル",
+                          "width": 48,
+                          "height": 48,
+                          "icon": "bell",
+                          "library": "lucide",
+                          "fill": "$text"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "x4Muzz",
+                      "name": "間",
+                      "width": 1,
+                      "height": 12
+                    },
+                    {
+                      "id": "k4V1d",
+                      "type": "ref",
+                      "ref": "oOVb4",
+                      "name": "前回の一言"
+                    },
+                    {
+                      "id": "kfw2o",
+                      "type": "ref",
+                      "ref": "GI4Lo",
+                      "name": "ラベル"
+                    },
+                    {
+                      "id": "uzKG2",
+                      "type": "ref",
+                      "ref": "n55nau",
+                      "name": "開始",
+                      "descendants": {
+                        "jlja4": {
+                          "content": "開始"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "UmfDA",
+          "x": 4140,
+          "y": 1840,
+          "name": "休憩中画面（明けたあと・少し過ぎた）",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "bLerv",
+              "layoutPosition": "absolute",
+              "x": 0,
+              "y": 0,
+              "name": "水",
+              "width": 1280,
+              "height": 800,
+              "layout": "none",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "Q9SB1",
+                  "x": 0,
+                  "y": 0,
+                  "name": "満ちた水",
+                  "fill": "$water-yellow",
+                  "width": 1280,
+                  "height": 800
+                }
+              ]
+            },
+            {
+              "id": "EDV3U",
+              "type": "ref",
+              "ref": "l1Qmxx",
+              "name": "時計と入口",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "B64Xmh",
+              "name": "中央",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                80,
+                0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "IlQEY",
+                  "name": "中身",
+                  "width": 560,
+                  "layout": "vertical",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "h58O8",
+                      "name": "明けた印",
+                      "height": 92,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Rnw7z",
+                          "name": "ベル",
+                          "width": 48,
+                          "height": 48,
+                          "icon": "bell",
+                          "library": "lucide",
+                          "fill": "$text"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "N6sdR",
+                      "name": "間",
+                      "width": 1,
+                      "height": 12
+                    },
+                    {
+                      "id": "t4Cp7S",
+                      "type": "ref",
+                      "ref": "oOVb4",
+                      "name": "前回の一言"
+                    },
+                    {
+                      "id": "AziyV",
+                      "type": "ref",
+                      "ref": "GI4Lo",
+                      "name": "ラベル"
+                    },
+                    {
+                      "id": "FvicO",
+                      "type": "ref",
+                      "ref": "n55nau",
+                      "name": "開始",
+                      "descendants": {
+                        "jlja4": {
+                          "content": "開始"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Jdhm0",
+          "x": 5520,
+          "y": 1840,
+          "name": "休憩中画面（明けたあと・だいぶ過ぎた）",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "CGiqs",
+              "layoutPosition": "absolute",
+              "x": 0,
+              "y": 0,
+              "name": "水",
+              "width": 1280,
+              "height": 800,
+              "layout": "none",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "O0mQ1",
+                  "x": 0,
+                  "y": 0,
+                  "name": "満ちた水",
+                  "fill": "$water-orange",
+                  "width": 1280,
+                  "height": 800
+                }
+              ]
+            },
+            {
+              "id": "LgZxY",
+              "type": "ref",
+              "ref": "l1Qmxx",
+              "name": "時計と入口",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "p8V0c",
+              "name": "中央",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                80,
+                0
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "WumgC",
+                  "name": "中身",
+                  "width": 560,
+                  "layout": "vertical",
+                  "gap": 20,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "fKvn8",
+                      "name": "明けた印",
+                      "height": 92,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "DO8dh",
+                          "name": "ベル",
+                          "width": 48,
+                          "height": 48,
+                          "icon": "bell",
+                          "library": "lucide",
+                          "fill": "$text"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "oRyxY",
+                      "name": "間",
+                      "width": 1,
+                      "height": 12
+                    },
+                    {
+                      "id": "RtBr6",
+                      "type": "ref",
+                      "ref": "oOVb4",
+                      "name": "前回の一言"
+                    },
+                    {
+                      "id": "C0hhzE",
+                      "type": "ref",
+                      "ref": "GI4Lo",
+                      "name": "ラベル"
+                    },
+                    {
+                      "id": "KXW7R",
+                      "type": "ref",
+                      "ref": "n55nau",
+                      "name": "開始",
+                      "descendants": {
+                        "jlja4": {
+                          "content": "開始"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "GbaO6",
+          "x": 4140,
+          "y": 4600,
+          "name": "（呼び方未定）ラベル（消す前に確かめる）",
+          "clip": true,
+          "width": 1280,
+          "height": 800,
+          "fill": "$bg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "children": [
+            {
+              "id": "XGKac",
+              "type": "ref",
+              "ref": "Z3kOpr",
+              "name": "ナビゲーションレール",
+              "height": "fill_container",
+              "variant": {
+                "選ばれている": "ラベル"
+              }
+            },
+            {
+              "type": "frame",
+              "id": "thbHN",
+              "name": "本文",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 28,
+              "padding": [
+                40,
+                64
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "BE1NC",
+                  "name": "見出しの行",
+                  "width": 640,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "P6EPT",
+                      "name": "見出し",
+                      "fill": "$text",
+                      "content": "ラベル",
+                      "fontFamily": "$font",
+                      "fontSize": 24,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "id": "kteko",
+                      "type": "ref",
+                      "ref": "J1Lyi",
+                      "name": "ラベルを作る"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xxjsf",
+                  "name": "ラベルの一覧",
+                  "width": 640,
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "ss8HW",
+                      "type": "ref",
+                      "ref": "uy2st",
+                      "name": "ラベルの整理の行",
+                      "width": "fill_container",
+                      "variant": {
+                        "状態": "ふだん"
+                      },
+                      "descendants": {
+                        "i214WW": {
+                          "fill": "$label-blue"
+                        },
+                        "mLCnU": {
+                          "content": "開発"
+                        }
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "V1IzGb",
+                      "name": "区切り",
+                      "fill": "$border",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "id": "rh6cH",
+                      "type": "ref",
+                      "ref": "uy2st",
+                      "name": "ラベルの整理の行",
+                      "width": "fill_container",
+                      "variant": {
+                        "状態": "ふだん"
+                      },
+                      "descendants": {
+                        "i214WW": {
+                          "fill": "$label-green"
+                        },
+                        "mLCnU": {
+                          "content": "就活"
+                        }
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "VsOFh",
+                      "name": "区切り",
+                      "fill": "$border",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "id": "rgblA",
+                      "type": "ref",
+                      "ref": "uy2st",
+                      "name": "ラベルの整理の行",
+                      "width": "fill_container",
+                      "variant": {
+                        "状態": "ふだん"
+                      },
+                      "descendants": {
+                        "i214WW": {
+                          "fill": "$label-orange"
+                        },
+                        "mLCnU": {
+                          "content": "勉強"
+                        }
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "rxbCV",
+                      "name": "区切り",
+                      "fill": "$border",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "id": "W8AZlm",
+                      "type": "ref",
+                      "ref": "uy2st",
+                      "name": "ラベルの整理の行",
+                      "width": "fill_container",
+                      "variant": {
+                        "状態": "ふだん"
+                      },
+                      "descendants": {
+                        "i214WW": {
+                          "fill": "$label-purple"
+                        },
+                        "mLCnU": {
+                          "content": "面接の練習"
+                        }
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "fSTHn",
+                      "name": "区切り",
+                      "fill": "$border",
+                      "width": "fill_container",
+                      "height": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "H73Der",
+              "layoutPosition": "absolute",
+              "x": 0,
+              "y": 0,
+              "name": "背景を暗くする",
+              "width": 1280,
+              "height": 800,
+              "fill": "$scrim",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "wTe2Z",
+                  "name": "消す前に確かめる",
+                  "width": 420,
+                  "fill": "$bg",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": [
+                    24,
+                    24,
+                    16,
+                    24
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "FKEmb",
+                      "name": "見出し",
+                      "fill": "$text",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "「面接の練習」を消しますか？",
+                      "fontFamily": "$font",
+                      "fontSize": 20,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "x5arl",
+                      "name": "説明",
+                      "fill": "$text-muted",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "このラベルが付いた作業記録 2 件は、ラベルなしになります。",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "a7yTK",
+                      "name": "操作",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "padding": [
+                        8,
+                        0,
+                        0,
+                        0
+                      ],
+                      "justifyContent": "end",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "TIWNO",
+                          "name": "残す",
+                          "cornerRadius": "$radius-full",
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Wzyjn",
+                              "name": "文言",
+                              "fill": "$text",
+                              "content": "残す",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "r4luM",
+                          "name": "消す",
+                          "cornerRadius": "$radius-full",
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "cftUI",
+                              "name": "文言",
+                              "fill": "$text",
+                              "content": "消す",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "cfgxR",
+          "x": 5520,
+          "y": 4600,
+          "name": "メモ（ラベルを消す）",
+          "width": 520,
+          "fill": "$surface",
+          "cornerRadius": 16,
+          "layout": "vertical",
+          "gap": 10,
+          "padding": [
+            24,
+            28
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "Lpvk8",
+              "name": "文言",
+              "fill": "$text",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "メモ（ラベルを消す）",
+              "fontFamily": "$font",
+              "fontSize": 18,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "CZEfw",
+              "name": "文言",
+              "fill": "$text",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "・今は、消す前に確かめるダイアログだけ出す。消したあとの取り消しは置かない",
+              "fontFamily": "$font",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "OOKsW",
+              "name": "文言",
+              "fill": "$text",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "・Mac アプリでは、取り消しを「編集」メニューと ⌘Z に置く（Apple「Undo and redo」）。取り消しで API を呼ぶときは「戻しますか？」と確かめてもよい",
+              "fontFamily": "$font",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "O7SzD",
+              "name": "文言",
+              "fill": "$text",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "・同じラベルを 2 つ作ったときに「まとめる」は、いったんスコープの外",
+              "fontFamily": "$font",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "HdXNP",
+              "name": "文言",
+              "fill": "$text",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "・ボタンは「はい・いいえ」ではなく、押すと何が起きるかを書く（NN/g）",
+              "fontFamily": "$font",
+              "fontSize": 15,
+              "fontWeight": "normal"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variables": {
+    "bg": {
+      "type": "color",
+      "value": "#FFFFFF"
+    },
+    "text": {
+      "type": "color",
+      "value": "#1F2328"
+    },
+    "text-muted": {
+      "type": "color",
+      "value": "#6B7280"
+    },
+    "text-placeholder": {
+      "type": "color",
+      "value": "#9CA3AF"
+    },
+    "border": {
+      "type": "color",
+      "value": "#E5E7EB"
+    },
+    "surface": {
+      "type": "color",
+      "value": "#F3F4F6"
+    },
+    "primary": {
+      "type": "color",
+      "value": "#1F2328"
+    },
+    "on-primary": {
+      "type": "color",
+      "value": "#FFFFFF"
+    },
+    "label-blue": {
+      "type": "color",
+      "value": "#3B82F6"
+    },
+    "label-green": {
+      "type": "color",
+      "value": "#10B981"
+    },
+    "label-orange": {
+      "type": "color",
+      "value": "#F59E0B"
+    },
+    "warning": {
+      "type": "color",
+      "value": "#D97706"
+    },
+    "font": {
+      "type": "string",
+      "value": "Noto Sans JP"
+    },
+    "radius-full": {
+      "type": "number",
+      "value": 999
+    },
+    "radius-md": {
+      "type": "number",
+      "value": 10
+    },
+    "label-red": {
+      "type": "color",
+      "value": "#EF4444"
+    },
+    "label-purple": {
+      "type": "color",
+      "value": "#8B5CF6"
+    },
+    "label-gray": {
+      "type": "color",
+      "value": "#8E8E93"
+    },
+    "water": {
+      "type": "color",
+      "value": "#E3EEFB"
+    },
+    "water-yellow": {
+      "type": "color",
+      "value": "#FBF1CC"
+    },
+    "water-orange": {
+      "type": "color",
+      "value": "#FCE1C4"
+    },
+    "scrim": {
+      "type": "color",
+      "value": "#1F232859"
+    },
+    "on-primary-action": {
+      "type": "color",
+      "value": "#8AB4F8"
+    }
+  },
+  "fileToken": "9e050648-4ffb-40f7-a27a-4c160318da74"
+}
