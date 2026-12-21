@@ -13,7 +13,7 @@ description: docs/workflow/pull-request.md と .github/ISSUE_TEMPLATE/ に沿っ
    - 機能単位の親 Issue → `parent_template.md`
    - 新規機能・機能変更・機能削除 → `enhancement_template.md`（件名の種別とラベルは種別に合わせて替える）
    - 不具合 → `bug_template.md`
-   - それ以外（refactor / docs / design / ci / chore） → `task_template.md`
+   - それ以外（refactor / docs / ci / chore） → `task_template.md`
 2. 分割するか決める
    - 1 Issue = 1 PR で閉じられる単位にする。複数の PR が要る機能は、親 Issue と子 Issue に分ける（[親と子](../../../docs/workflow/pull-request.md#親と子)）
    - 分割の仕方はユーザーに確認する
