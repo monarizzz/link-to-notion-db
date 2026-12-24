@@ -9,7 +9,7 @@ const postLabel = async (input: CreateLabelInput) => {
     return { status: "conflict" } as const;
   }
 
-  if (response.status === 400 || response.status === 422) {
+  if (response.status === 400) {
     const { error } = await response.json();
     throw new Error(
       `API の作成に失敗しました (${response.status} ${error.code}: ${error.message})`,

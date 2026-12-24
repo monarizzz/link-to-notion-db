@@ -24,18 +24,19 @@
     "test:web": "pnpm --filter web test",
     "test:server": "pnpm --filter server test",
     "test:storybook": "pnpm --filter web test:storybook",
+    "openapi:server": "pnpm --filter server openapi",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@eslint/compat": "^2.1.1",
     "eslint": "^10",
-    "eslint-config-next": "^16.5.1",
+    "eslint-config-next": "^16.5.2",
     "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-storybook": "^11.0.5",
+    "eslint-plugin-storybook": "^11.0.7",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.76.0"
   }
 }

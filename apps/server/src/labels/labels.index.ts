@@ -1,11 +1,14 @@
-import { Hono } from "hono";
-
+import { createRouter } from "../factory";
 import { createLabel, deleteLabel, listLabels } from "./labels.handlers";
-import type { AppEnv } from "../factory";
+import {
+  createLabelRoute,
+  deleteLabelRoute,
+  listLabelsRoute,
+} from "./labels.routes";
 
-const app = new Hono<AppEnv>()
-  .get("/", listLabels)
-  .post("/", createLabel)
-  .delete("/:id", deleteLabel);
+const app = createRouter()
+  .openapi(listLabelsRoute, listLabels)
+  .openapi(createLabelRoute, createLabel)
+  .openapi(deleteLabelRoute, deleteLabel);
 
 export default app;

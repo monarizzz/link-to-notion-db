@@ -5,6 +5,7 @@
 ## product/ — プロダクト
 
 - [design-doc.md](product/design-doc.md) … 誰の何をどうするか・背景・ユーザーストーリー・未決定事項
+- [scenes.md](product/scenes.md) … 使う場面ごとの気持ちと、画面に出すもの・出さないもの
 
 ## web/ — Web（`apps/web`）
 
@@ -14,7 +15,7 @@
 
 - [architecture.md](server/architecture.md) … Web・API・DB の全体構成と決定事項
 - [database.md](server/database.md) … D1 のテーブル設計
-- [api.md](server/api.md) … 全エンドポイントに共通する日時・エラーレスポンスの形式と、エンドポイントごとに返すエラー
+- [openapi.json](server/openapi.json) … 日時の扱いなどの共通の決まりと、エンドポイントごとのリクエスト・レスポンス・返すエラー。ルートの定義（`apps/server/src/*/*.routes.ts`）から `pnpm openapi:server` で書き出す
 
 ## desktop/ — Mac アプリ
 

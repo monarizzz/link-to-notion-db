@@ -15,6 +15,13 @@
 - Access は `/api` にだけ掛ける。Access のアプリは本番（`work`）と stg（`work-stg`）で分かれ、AUD も違う
 - デプロイは Workers Builds が行う。stg の設定は `wrangler.jsonc` の `env.stg` にある
 
+## 環境変数
+
+web は、ビルドするときにある `.env*` ファイルの値を Worker のコードに埋め込む（OpenNext の仕様）。Workers Builds ではリポジトリのファイルだけでビルドするため、`.gitignore` で外した `.env*` は入らない。
+
+- シークレットは、ダッシュボードの Worker の Settings → Variables and Secrets（実行時の変数）に入れる。Build の変数には入れない
+- シークレットに `NEXT_PUBLIC_` を付けない。付けた値はブラウザ向けの JS に書き込まれる
+
 ## マイグレーション
 
 本番・stg とも、デプロイでは流れない。マイグレーションが入ったら、`apps/server` で流す。
@@ -33,6 +40,7 @@
    1. `apps/server`: `npx wrangler d1 migrations apply worklog-stg --env stg --remote`
    2. `apps/server`: `npx wrangler deploy --env stg`
    3. `apps/web`: `npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy --env stg`
+      - ビルドする前に、`apps/web` の `.env*` に `.env.example` にない値が無いことを確かめる。手元の値が Worker のコードに埋め込まれるため
 4. Workers Builds で `server-stg`・`web-stg` をリポジトリにつなぐ
 
 | 項目 | `server-stg` | `web-stg` |

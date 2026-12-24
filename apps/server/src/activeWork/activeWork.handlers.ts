@@ -1,17 +1,27 @@
-import { errorResponse, invalidTimeRange, labelNotFound } from "../errors";
-import { factory } from "../factory";
-import { idParamSchema } from "../schemas";
-import { startActiveWorkSchema } from "./activeWork.schemas";
-import { isLabelFound } from "../labels/labels.db";
+import type { Context } from "hono";
+
+import type {
+  deleteActiveWorkRoute,
+  finishActiveWorkRoute,
+  listActiveWorksRoute,
+  startActiveWorkRoute,
+} from "./activeWork.routes";
+import { errorResponse, invalidTimeRange } from "../errors";
+import type { AppRouteHandler } from "../factory";
+import { EXISTING_LABEL_ID_SQL, isLabelNotFound } from "../labels/labels.db";
 import {
   prepareInsertWorkRecord,
   toWorkRecordResponse,
   type WorkRecordRow,
 } from "../workRecords/workRecords.db";
-import { createWorkRecordSchema } from "../workRecords/workRecords.schemas";
+
+const activeWorkNotFound = (c: Context) =>
+  errorResponse(c, 404, "ACTIVE_WORK_NOT_FOUND", "計測中の作業がありません");
 
 /* 計測中の記録の一覧。開始が新しい順に返す */
-export const listActiveWorks = factory.defineHandler(async (c) => {
+export const listActiveWorks: AppRouteHandler<
+  typeof listActiveWorksRoute
+> = async (c) => {
   const { results } = await c.env.DB.prepare(
     "SELECT active_work.id, active_work.started_at, labels.id AS label_id, labels.name AS label_name, labels.color AS label_color FROM active_work LEFT JOIN labels ON labels.id = active_work.label_id ORDER BY active_work.started_at DESC",
   ).all<{
@@ -37,39 +47,21 @@ export const listActiveWorks = factory.defineHandler(async (c) => {
     })),
     200,
   );
-});
+};
 
-/* ボディは任意なので、JSON 以外のボディを検証が空として扱うとラベル無しで開始してしまう。ボディがあるときは JSON に限る */
-const requireJsonBody = factory.defineMiddleware(async (c, next) => {
-  const isJson = /^application\/([a-z-.]+\+)?json(\s*;.*)?$/i.test(
-    c.req.header("Content-Type") ?? "",
-  );
-  if (!isJson && (await c.req.text()) !== "") {
-    return errorResponse(
-      c,
-      400,
-      "VALIDATION_ERROR",
-      "リクエストボディは JSON で指定してください",
-    );
-  }
-  await next();
-});
-
-/* 計測の開始。開始時刻はサーバーの時刻にする。終了し忘れた計測が残っていても始められるよう、計測中の記録があっても新しく作る */
-export const startActiveWork = factory.defineHandler({
-  json: startActiveWorkSchema,
-})(requireJsonBody, async (c, { json }) => {
-  const { label_id } = json;
-
-  if (label_id && !(await isLabelFound(c.env.DB, label_id))) {
-    return labelNotFound(c);
-  }
+/* 計測の開始。開始時刻はサーバーの時刻にする。終了し忘れた計測が残っていても始められるよう、計測中の記録があっても新しく作る。
+   label_id のラベルが無ければラベルなしで始め、is_label_not_found で知らせる */
+export const startActiveWork: AppRouteHandler<
+  typeof startActiveWorkRoute
+> = async (c) => {
+  /* ボディが無いと検証せずに {} が入るので、label_id は undefined になりうる */
+  const label_id = c.req.valid("json").label_id ?? null;
 
   const id = crypto.randomUUID();
   const now = Date.now();
 
   await c.env.DB.prepare(
-    "INSERT INTO active_work (id, label_id, started_at, created_at) VALUES (?, ?, ?, ?)",
+    `INSERT INTO active_work (id, label_id, started_at, created_at) VALUES (?, ${EXISTING_LABEL_ID_SQL}, ?, ?)`,
   )
     .bind(id, label_id, now, now)
     .run();
@@ -80,34 +72,44 @@ export const startActiveWork = factory.defineHandler({
         .first<{ id: string; name: string; color: string }>()
     : null;
 
-  return c.json({ id, started_at: new Date(now).toISOString(), label }, 201);
-});
+  return c.json(
+    {
+      id,
+      started_at: new Date(now).toISOString(),
+      label,
+      is_label_not_found: isLabelNotFound(label_id, label),
+    },
+    201,
+  );
+};
 
-/* 計測中の記録の片付け。無くても片付いた状態なので 204 を返す */
-export const deleteActiveWork = factory.defineHandler({
-  param: idParamSchema,
-})(async (c, { param }) => {
-  await c.env.DB.prepare("DELETE FROM active_work WHERE id = ?")
-    .bind(param.id)
+/* 計測中の記録の破棄。無ければ 404 を返し、ほかの画面で先に記録・破棄されていたことを呼び出し側で伝えられるようにする */
+export const deleteActiveWork: AppRouteHandler<
+  typeof deleteActiveWorkRoute
+> = async (c) => {
+  const { meta } = await c.env.DB.prepare(
+    "DELETE FROM active_work WHERE id = ?",
+  )
+    .bind(c.req.valid("param").id)
     .run();
 
-  return c.body(null, 204);
-});
+  if (meta.changes === 0) {
+    return activeWorkNotFound(c);
+  }
 
-/* 計測の終了。計測中の記録の id で作業記録を作り、計測中の記録の片付けと 1 つのトランザクションで行う */
-export const finishActiveWork = factory.defineHandler({
-  param: idParamSchema,
-  json: createWorkRecordSchema,
-})(async (c, { param, json }) => {
-  const { id } = param;
-  const { title, started_at, ended_at, label_id } = json;
+  return c.body(null, 204);
+};
+
+/* 計測の終了。計測中の記録の id で作業記録を作り、計測中の記録の片付けと 1 つのトランザクションで行う。
+   label_id のラベルが無ければラベルなしで作り、is_label_not_found で知らせる */
+export const finishActiveWork: AppRouteHandler<
+  typeof finishActiveWorkRoute
+> = async (c) => {
+  const { id } = c.req.valid("param");
+  const { title, started_at, ended_at, label_id } = c.req.valid("json");
 
   if (started_at >= ended_at) {
     return invalidTimeRange(c);
-  }
-
-  if (label_id && !(await isLabelFound(c.env.DB, label_id))) {
-    return labelNotFound(c);
   }
 
   const now = Date.now();
@@ -134,16 +136,22 @@ export const finishActiveWork = factory.defineHandler({
       .bind(id)
       .first<WorkRecordRow>();
     if (recorded) {
-      return c.json(await toWorkRecordResponse(c.env.DB, recorded), 200);
+      const record = await toWorkRecordResponse(c.env.DB, recorded);
+      return c.json(
+        {
+          ...record,
+          is_label_not_found: isLabelNotFound(label_id, record.label),
+        },
+        200,
+      );
     }
 
-    return errorResponse(
-      c,
-      404,
-      "ACTIVE_WORK_NOT_FOUND",
-      "計測中の作業がありません",
-    );
+    return activeWorkNotFound(c);
   }
 
-  return c.json(await toWorkRecordResponse(c.env.DB, row), 201);
-});
+  const record = await toWorkRecordResponse(c.env.DB, row);
+  return c.json(
+    { ...record, is_label_not_found: isLabelNotFound(label_id, record.label) },
+    201,
+  );
+};
