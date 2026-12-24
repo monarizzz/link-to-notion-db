@@ -6,7 +6,7 @@ import type {
   listLabelsRoute,
 } from "./labels.routes";
 
-/** color を省略して作ったラベルの色。design/ui.pen の label-gray */
+/** color を省略して作ったラベルの色。design/app.pen の label-gray */
 const DEFAULT_LABEL_COLOR = "#8e8e93";
 
 type LabelRow = {
