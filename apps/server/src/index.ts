@@ -14,6 +14,8 @@ const api = new OpenAPIHono<{ Bindings: CloudflareBindings }>().basePath(
 api.use(accessJwt);
 api.onError(handleError);
 registerApiDoc(api);
+/* Web 用のログインの入口。ログインは Access が行い、通過後に Web の画面へ戻す。画面の移動で開くため、Hono RPC の型に載せない */
+api.get("/login", (c) => c.redirect("/"));
 
 const app = api
   .route("/work-records", workRecords)
