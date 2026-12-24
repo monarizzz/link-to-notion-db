@@ -19,7 +19,7 @@
 - リモートで削除済み（`git branch -vv` で `gone`）のローカルブランチは `git branch -d` で削除する
 - `release` は本番デプロイ用
 - 機能の追加は、`main` から親ブランチを切り、子の作業ブランチは親ブランチから切る。子 PR は親ブランチ宛て、親 PR は `main` 宛てに作成する（[pull-request.md](docs/workflow/pull-request.md#親と子)）
-- 1 PR で済む作業は、`main` から切って `main` 宛てに作成する
+- 機能の追加以外の作業は、`main` から切って `main` 宛てに作成する
 - ブランチ名は `<種別>/<内容>`（例: `fix/restrict-allowed-emails`）。種別はコミットと同じ（[git-commit-principles.md](docs/workflow/git-commit-principles.md#種別)）
 
 ## コミット・PR
