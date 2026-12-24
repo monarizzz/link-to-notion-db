@@ -22,7 +22,7 @@ description: 現在のブランチから main 宛て（子の作業なら親ブ�
    - 差分・コミット・Issue から判断できない節（レビュー観点・動作確認など）は推測で埋めず、作成前にユーザーに確認する
 6. `gh pr create --base <base> --title "<件名>" --body-file <本文ファイル>` で作成する
    - 件名の形式は docs/workflow/pull-request.md に従う
-7. 関連 Issue に種別ラベル（[対応表](../../../docs/workflow/git-commit-principles.md#種別)）が無ければ `gh issue edit <番号> --add-label <ラベル>` で付ける
+7. 関連 Issue に種別ラベル（[対応表](../../../docs/workflow/git-commit-principles.md#種別)）が無ければ `gh issue edit <番号> --add-label <ラベル>` で付ける。子 Issue には付けない
 8. 作成した PR の URL を返す
 
 ## 既存 PR を更新するとき
