@@ -15,7 +15,8 @@ description: docs/workflow/pull-request.md と .github/ISSUE_TEMPLATE/ に沿っ
    - 不具合 → `bug_template.md`
    - それ以外（refactor / docs / ci / chore） → `task_template.md`
 2. 分割するか決める
-   - 1 Issue = 1 PR で閉じられる単位にする。複数の PR が要る機能は、親 Issue と子 Issue に分ける（[親と子](../../../docs/workflow/pull-request.md#親と子)）
+   - 機能の追加なら、先に親 Issue があるかを確かめる。無ければ、親 Issue の案をユーザーに見せてから作る（[親と子](../../../docs/workflow/pull-request.md#親と子)）
+   - 子 Issue と、機能の追加以外の Issue は、1 Issue = 1 PR で閉じられる単位にする
    - 分割の仕方はユーザーに確認する
 3. テンプレートの全節を埋めた本文を作る
    - 見出しはすべて残し、HTML コメントは消す
