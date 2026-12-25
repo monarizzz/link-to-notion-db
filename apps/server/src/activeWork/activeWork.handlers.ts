@@ -18,68 +18,73 @@ import {
 const activeWorkNotFound = (c: Context) =>
   errorResponse(c, 404, "ACTIVE_WORK_NOT_FOUND", "計測中の作業がありません");
 
+type ActiveWorkRow = {
+  id: string;
+  started_at: number;
+  label_id: string | null;
+  label_name: string | null;
+  label_color: string | null;
+};
+
+const SELECT_ACTIVE_WORK_SQL =
+  "SELECT active_work.id, active_work.started_at, labels.id AS label_id, labels.name AS label_name, labels.color AS label_color FROM active_work LEFT JOIN labels ON labels.id = active_work.label_id";
+
+const toActiveWorkJson = (row: ActiveWorkRow) => ({
+  id: row.id,
+  started_at: new Date(row.started_at).toISOString(),
+  label:
+    row.label_id !== null
+      ? { id: row.label_id, name: row.label_name!, color: row.label_color! }
+      : null,
+});
+
 /* 計測中の記録の一覧。開始が新しい順に返す */
 export const listActiveWorks: AppRouteHandler<
   typeof listActiveWorksRoute
 > = async (c) => {
   const { results } = await c.env.DB.prepare(
-    "SELECT active_work.id, active_work.started_at, labels.id AS label_id, labels.name AS label_name, labels.color AS label_color FROM active_work LEFT JOIN labels ON labels.id = active_work.label_id ORDER BY active_work.started_at DESC",
-  ).all<{
-    id: string;
-    started_at: number;
-    label_id: string | null;
-    label_name: string | null;
-    label_color: string | null;
-  }>();
+    `${SELECT_ACTIVE_WORK_SQL} ORDER BY active_work.started_at DESC`,
+  ).all<ActiveWorkRow>();
 
-  return c.json(
-    results.map((row) => ({
-      id: row.id,
-      started_at: new Date(row.started_at).toISOString(),
-      label:
-        row.label_id !== null
-          ? {
-              id: row.label_id,
-              name: row.label_name!,
-              color: row.label_color!,
-            }
-          : null,
-    })),
-    200,
-  );
+  return c.json(results.map(toActiveWorkJson), 200);
 };
 
-/* 計測の開始。開始時刻はサーバーの時刻にする。終了し忘れた計測が残っていても始められるよう、計測中の記録があっても新しく作る。
+/* 計測の開始。同じ id の計測中の記録があれば再送なので、作らずにその記録を返す。
+   終了し忘れた計測が残っていても始められるよう、id の違う計測中の記録があっても新しく作る。
    label_id のラベルが無ければラベルなしで始め、is_label_not_found で知らせる */
 export const startActiveWork: AppRouteHandler<
   typeof startActiveWorkRoute
 > = async (c) => {
-  /* ボディが無いと検証せずに {} が入るので、label_id は undefined になりうる */
-  const label_id = c.req.valid("json").label_id ?? null;
+  const { id, started_at, label_id } = c.req.valid("json");
 
-  const id = crypto.randomUUID();
-  const now = Date.now();
+  /* 終了すると同じ id の作業記録ができる。遅れて届いた再送で終了した計測が戻らないよう、作業記録があれば作らない。
+     間に終了・破棄されても結果がずれないよう、作成と取得を 1 つのトランザクションで行う */
+  const [inserted, selected] = await c.env.DB.batch<ActiveWorkRow>([
+    c.env.DB.prepare(
+      `INSERT INTO active_work (id, label_id, started_at, created_at) SELECT ?, ${EXISTING_LABEL_ID_SQL}, ?, ? WHERE NOT EXISTS (SELECT 1 FROM work_records WHERE id = ?) ON CONFLICT (id) DO NOTHING`,
+    ).bind(id, label_id, started_at, Date.now(), id),
+    c.env.DB.prepare(`${SELECT_ACTIVE_WORK_SQL} WHERE active_work.id = ?`).bind(
+      id,
+    ),
+  ]);
 
-  await c.env.DB.prepare(
-    `INSERT INTO active_work (id, label_id, started_at, created_at) VALUES (?, ${EXISTING_LABEL_ID_SQL}, ?, ?)`,
-  )
-    .bind(id, label_id, now, now)
-    .run();
+  const row = selected.results.at(0);
+  if (!row) {
+    return errorResponse(
+      c,
+      409,
+      "ACTIVE_WORK_ALREADY_FINISHED",
+      "この計測はすでに終了しています",
+    );
+  }
 
-  const label = label_id
-    ? await c.env.DB.prepare("SELECT id, name, color FROM labels WHERE id = ?")
-        .bind(label_id)
-        .first<{ id: string; name: string; color: string }>()
-    : null;
-
+  const activeWork = toActiveWorkJson(row);
   return c.json(
     {
-      id,
-      started_at: new Date(now).toISOString(),
-      label,
-      is_label_not_found: isLabelNotFound(label_id, label),
+      ...activeWork,
+      is_label_not_found: isLabelNotFound(label_id, activeWork.label),
     },
-    201,
+    inserted.meta.changes === 0 ? 200 : 201,
   );
 };
 

@@ -1,6 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import dayjs from "dayjs";
-import { expect, fn, userEvent, within } from "storybook/test";
+import {
+  expect,
+  fn,
+  mocked,
+  screen,
+  spyOn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 
 import HomePageMain from "./HomePageMain";
 
@@ -61,6 +70,90 @@ export const Default: Story = {
       to: new Date("2026-05-04T00:00:00+09:00").getTime(),
     },
     onWorkRecordsChanged: () => {},
+  },
+};
+
+/** 開始に失敗したあと、同じラベルで押し直すと同じ id、ラベルを変えると別の id で送る */
+export const RetryStart: Story = {
+  args: Default.args,
+  beforeEach: () => {
+    const originalFetch = window.fetch;
+    spyOn(window, "fetch").mockImplementation(async (input, init) =>
+      String(input).includes("/api/active-work")
+        ? new Response("Internal Server Error", { status: 500 })
+        : originalFetch(input, init),
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const getSentStarts = (): { id: string; label_id: string | null }[] =>
+      mocked(window.fetch)
+        .mock.calls.filter(([input]) =>
+          String(input).includes("/api/active-work"),
+        )
+        .map(([, init]) => JSON.parse(String(init?.body)));
+    const start = async (sentCount: number) => {
+      await userEvent.click(canvas.getByRole("button", { name: "計測を開始" }));
+      await waitFor(() => expect(getSentStarts()).toHaveLength(sentCount));
+      await canvas.findByText(
+        "計測を開始できませんでした。もう一度お試しください。",
+      );
+      /* 送信中は押せないので、終わるのを待つ */
+      await waitFor(() =>
+        expect(
+          canvas.getByRole("button", { name: "計測を開始" }),
+        ).toBeEnabled(),
+      );
+    };
+
+    await start(1);
+    await start(2);
+    await userEvent.click(canvas.getByRole("combobox"));
+    await userEvent.click(await screen.findByRole("option", { name: "会議" }));
+    await start(3);
+
+    const [first, retried, relabeled] = getSentStarts();
+    await expect(first.id).toBeTruthy();
+    await expect(retried.id).toBe(first.id);
+    await expect(relabeled.label_id).toBe("2");
+    await expect(relabeled.id).not.toBe(first.id);
+  },
+};
+
+/** すでに終了した計測なら別の id で始め直し、それに失敗して押し直しても、始め直した id で送る */
+export const RetryRestart: Story = {
+  args: Default.args,
+  beforeEach: () => {
+    const originalFetch = window.fetch;
+    let sentCount = 0;
+    spyOn(window, "fetch").mockImplementation(async (input, init) => {
+      if (!String(input).includes("/api/active-work")) {
+        return originalFetch(input, init);
+      }
+      sentCount += 1;
+      return new Response(null, { status: sentCount === 1 ? 409 : 500 });
+    });
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "計測を開始" });
+    const getSentIds = () =>
+      mocked(window.fetch)
+        .mock.calls.filter(([input]) =>
+          String(input).includes("/api/active-work"),
+        )
+        .map(([, init]) => JSON.parse(String(init?.body)).id);
+
+    /* 1 回目の開始が 409 になり、続けて始め直す */
+    await userEvent.click(button);
+    await waitFor(() => expect(getSentIds()).toHaveLength(2));
+    await waitFor(() => expect(button).toBeEnabled());
+    await userEvent.click(button);
+    await waitFor(() => expect(getSentIds()).toHaveLength(3));
+
+    const [finishedId, restartedId, retriedId] = getSentIds();
+    await expect(restartedId).not.toBe(finishedId);
+    await expect(retriedId).toBe(restartedId);
   },
 };
 

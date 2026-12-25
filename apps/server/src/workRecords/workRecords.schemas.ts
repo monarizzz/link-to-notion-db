@@ -3,7 +3,7 @@ import { z } from "zod";
 import { isLabelNotFoundSchema, labelSchema } from "../labels/labels.schemas";
 
 /** タイムゾーンの無い日時は日本時間として扱う */
-const dateTime = (fieldName: string) =>
+export const dateTime = (fieldName: string) =>
   z
     .string({
       error: (issue) =>

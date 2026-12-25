@@ -10,7 +10,7 @@ type Props = {
   onLabelsChanged: () => Promise<unknown>;
   /** 計測中の記録。計測中でなければ null */
   activeWork: ActiveWork | null;
-  /** 選んだラベルで計測を始める。開始時刻はサーバーが決める */
+  /** 選んだラベルで計測を始める。開始時刻は押した時刻にする */
   onStart: (label: string | undefined) => Promise<void>;
   /** 計測を止める。記録するために、止めた計測中の記録を渡す */
   onStop: (activeWork: ActiveWork) => void;
