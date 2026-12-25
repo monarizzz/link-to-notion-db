@@ -15,6 +15,10 @@ const postJson = (body: unknown) =>
     env,
   );
 
+/** 新しい id を付けて送る */
+const postLabel = (body: object) =>
+  postJson({ id: crypto.randomUUID(), ...body });
+
 describe("GET /api/labels", () => {
   beforeAll(async () => {
     const insert = env.DB.prepare(
@@ -53,21 +57,21 @@ describe("POST /api/labels", () => {
   });
 
   it("ラベルを作成して 201 を返す", async () => {
-    const res = await postJson({ name: " 学習 ", color: "#22C55E" });
+    const res = await postLabel({ name: " 学習 ", color: "#22C55E" });
 
     expect(res.status).toBe(201);
     expect(await res.json()).toMatchObject({ name: "学習", color: "#22c55e" });
   });
 
   it("色を省略すると既定の色で作成する", async () => {
-    const res = await postJson({ name: "読書" });
+    const res = await postLabel({ name: "読書" });
 
     expect(res.status).toBe(201);
     expect(await res.json()).toMatchObject({ name: "読書", color: "#8e8e93" });
   });
 
   it("名前が無ければ 400 を返す", async () => {
-    const res = await postJson({});
+    const res = await postLabel({});
 
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({
@@ -80,7 +84,7 @@ describe("POST /api/labels", () => {
   });
 
   it("色が #rrggbb 形式でなければ 400 を返す", async () => {
-    const res = await postJson({ name: "読書", color: "blue" });
+    const res = await postLabel({ name: "読書", color: "blue" });
 
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({
@@ -89,11 +93,11 @@ describe("POST /api/labels", () => {
   });
 
   it("余分なキーがあれば 400 を返す", async () => {
-    const res = await postJson({ name: "読書", color: "#000000", id: "x" });
+    const res = await postLabel({ name: "読書", color: "#000000", memo: "x" });
 
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({
-      error: { fields: { id: ["この項目は指定できません"] } },
+      error: { fields: { memo: ["この項目は指定できません"] } },
     });
   });
 
@@ -106,7 +110,7 @@ describe("POST /api/labels", () => {
       {
         method: "POST",
         headers: { ...accessHeaders, ...headers },
-        body: JSON.stringify({ name: "読書" }),
+        body: JSON.stringify({ id: crypto.randomUUID(), name: "読書" }),
       },
       env,
     );
@@ -115,7 +119,7 @@ describe("POST /api/labels", () => {
   });
 
   it("同じ名前のラベルがあれば 409 を返す", async () => {
-    const res = await postJson({ name: "開発", color: "#000000" });
+    const res = await postLabel({ name: "開発", color: "#000000" });
 
     expect(res.status).toBe(409);
     expect(await res.json()).toMatchObject({
@@ -125,8 +129,8 @@ describe("POST /api/labels", () => {
 
   it("同じ名前を同時に送っても 1 件だけ作り、残りは 409 を返す", async () => {
     const responses = await Promise.all([
-      postJson({ name: "同時" }),
-      postJson({ name: "同時" }),
+      postLabel({ name: "同時" }),
+      postLabel({ name: "同時" }),
     ]);
 
     expect(responses.map(({ status }) => status).sort()).toEqual([201, 409]);
@@ -135,6 +139,51 @@ describe("POST /api/labels", () => {
         "SELECT COUNT(*) AS count FROM labels WHERE name = '同時'",
       ).first("count"),
     ).toBe(1);
+  });
+
+  describe("同じ id", () => {
+    it("同じリクエストをもう一度送ったら、1 回目と同じラベルを 200 で返す", async () => {
+      const body = { id: crypto.randomUUID(), name: "再送", color: "#123456" };
+      const first = await postJson(body);
+
+      const second = await postJson(body);
+
+      expect(first.status).toBe(201);
+      expect(second.status).toBe(200);
+      const label = await first.json();
+      expect(label).toMatchObject(body);
+      expect(await second.json()).toEqual(label);
+    });
+
+    it("名前が違っていても、上書きせずに 1 回目のラベルを 200 で返す", async () => {
+      const id = crypto.randomUUID();
+      await postJson({ id, name: "上書き前" });
+
+      const res = await postJson({ id, name: "上書き後" });
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ id, name: "上書き前" });
+    });
+
+    it("同時に送っても 201 と 200 を返す", async () => {
+      const body = { id: crypto.randomUUID(), name: "同時の再送" };
+
+      const responses = await Promise.all([postJson(body), postJson(body)]);
+
+      expect(responses.map(({ status }) => status).sort()).toEqual([200, 201]);
+    });
+  });
+
+  it.each([
+    ["無い", undefined, "ID は必須です"],
+    ["UUID でない", "abc", "ID は UUID で指定してください"],
+  ])("id が%sなら 400 を返す", async (_, id, message) => {
+    const res = await postJson({ id, name: "読書" });
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({
+      error: { code: "VALIDATION_ERROR", fields: { id: [message] } },
+    });
   });
 });
 
@@ -148,7 +197,7 @@ describe("DELETE /api/labels/:id", () => {
 
   it("ラベルを削除して 204 を返す", async () => {
     const { id } = (await (
-      await postJson({ name: "削除用", color: "#111111" })
+      await postLabel({ name: "削除用", color: "#111111" })
     ).json()) as { id: string };
 
     const res = await del(id);
