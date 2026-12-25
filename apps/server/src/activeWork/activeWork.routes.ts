@@ -31,18 +31,30 @@ export const startActiveWorkRoute = createRoute({
   path: "/",
   summary: "計測を開始する",
   description:
-    "開始時刻はサーバーの時刻にする。ボディは省略できる。計測中の記録があっても、新しく作る。`label_id` のラベルが無ければラベルなしで作り、`is_label_not_found` を `true` にする",
+    "`started_at` は開始を押した時刻。`id` の違う計測中の記録があっても、新しく作る。`label_id` のラベルが無ければラベルなしで作り、`is_label_not_found` を `true` にする。エラーは 400 → 409 の順に判定し、先に当たったものを返す",
   request: {
     body: {
       content: { "application/json": { schema: startActiveWorkSchema } },
+      required: true,
     },
   },
   responses: {
+    200: {
+      description:
+        "同じ `id` の計測中の記録がすでにある（再送）。作りも上書きもせずにその記録",
+      content: { "application/json": { schema: startedActiveWorkSchema } },
+    },
     201: {
       description: "作った計測中の記録",
       content: { "application/json": { schema: startedActiveWorkSchema } },
     },
-    400: errorContent("型が違う・余分なキーがある", ["VALIDATION_ERROR"]),
+    400: errorContent(
+      "`id`・`started_at` が無い・`id` が UUID の形式でない・日時の形式が不正・型が違う・余分なキーがある",
+      ["VALIDATION_ERROR"],
+    ),
+    409: errorContent("同じ `id` の作業記録がある（その計測は終了している）", [
+      "ACTIVE_WORK_ALREADY_FINISHED",
+    ]),
     ...unauthorizedResponses,
   },
 });

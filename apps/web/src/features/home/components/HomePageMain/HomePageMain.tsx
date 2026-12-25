@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import dayjs from "dayjs";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
 import CurrentDate from "@/commons/date/components/CurrentDate/CurrentDate";
@@ -60,12 +60,27 @@ const HomePageMain = ({
   /** カードの下に出す、開始の失敗やほかの画面での記録のお知らせ */
   const [cardErrorMessage, setCardErrorMessage] = useState<string>();
 
+  /** 開始に失敗した計測。同じラベルで押し直したときに、同じ id で送る */
+  const failedStartRef = useRef<{
+    id: string;
+    label: string | undefined;
+  } | null>(null);
+
   const onStart = async (label: string | undefined) => {
     setCardErrorMessage(undefined);
 
+    /* ラベルを変えたら、選び直したラベルで始められるよう別の id にする */
+    const failedStart = failedStartRef.current;
+    const id =
+      failedStart && failedStart.label === label
+        ? failedStart.id
+        : crypto.randomUUID();
+    failedStartRef.current = { id, label };
+
     let started: ActiveWork;
     try {
-      started = await startActiveWork(label);
+      started = await startActiveWork(id, label);
+      failedStartRef.current = null;
     } catch (error) {
       console.error(error);
       setCardErrorMessage(
