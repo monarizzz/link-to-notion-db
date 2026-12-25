@@ -1,5 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fireEvent, fn, waitFor, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  mocked,
+  spyOn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 
 import CalendarSection from "./CalendarSection";
 
@@ -75,6 +84,38 @@ export const CreateRecord: Story = {
 
     await expect(await canvas.findByText("2時間45分")).toBeInTheDocument();
     await expect(canvasElement).toHaveTextContent("07:00 - 09:45");
+  },
+};
+
+/** 保存に失敗して押し直しても、同じ id で送る */
+export const RetryCreateRecord: Story = {
+  beforeEach: () => {
+    const originalFetch = window.fetch;
+    spyOn(window, "fetch").mockImplementation(async (input, init) =>
+      String(input).includes("/api/work-records")
+        ? new Response("Internal Server Error", { status: 500 })
+        : originalFetch(input, init),
+    );
+  },
+  play: async (context) => {
+    await CreateRecord.play?.(context);
+    const canvas = within(context.canvasElement);
+    const getSentIds = () =>
+      mocked(window.fetch)
+        .mock.calls.filter(([input]) =>
+          String(input).includes("/api/work-records"),
+        )
+        .map(([, init]) => JSON.parse(String(init?.body)).id);
+
+    const button = canvas.getByRole("button", { name: "これでOK！" });
+    await userEvent.click(button);
+    await canvas.findByText("作業記録を保存できませんでした。");
+    await userEvent.click(button);
+
+    await waitFor(() => expect(getSentIds()).toHaveLength(2));
+    const [firstId, secondId] = getSentIds();
+    await expect(firstId).toBeTruthy();
+    await expect(secondId).toBe(firstId);
   },
 };
 

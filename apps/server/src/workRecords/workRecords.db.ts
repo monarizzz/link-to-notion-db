@@ -42,20 +42,26 @@ export const toWorkRecordResponse = async (
   return toWorkRecordJson(row, label);
 };
 
-/** 作業記録を作る文。label_id のラベルが無ければラベルなしで作る。activeWorkId を指定したら、その計測中の記録があるときだけ作る */
+/** 作業記録を作る文。label_id のラベルが無ければラベルなしで作る。activeWorkId を指定したら、その計測中の記録があるときだけ作る。
+   isExistingKept が true なら、同じ id の作業記録があるときは何もしない */
 export const prepareInsertWorkRecord = (
   db: D1Database,
   row: WorkRecordRow,
-  { activeWorkId }: { activeWorkId?: string } = {},
+  {
+    activeWorkId,
+    isExistingKept = false,
+  }: { activeWorkId?: string; isExistingKept?: boolean } = {},
 ) => {
   const condition =
     activeWorkId !== undefined
       ? " WHERE EXISTS (SELECT 1 FROM active_work WHERE id = ?)"
-      : "";
+      : /* WHERE が無いと、続く ON CONFLICT の ON が JOIN の条件と区別できない */
+        " WHERE true";
+  const onConflict = isExistingKept ? " ON CONFLICT (id) DO NOTHING" : "";
   const conditionValues = activeWorkId !== undefined ? [activeWorkId] : [];
   return db
     .prepare(
-      `INSERT INTO work_records (id, title, label_id, started_at, ended_at, created_at, updated_at) SELECT ?, ?, ${EXISTING_LABEL_ID_SQL}, ?, ?, ?, ?${condition}`,
+      `INSERT INTO work_records (id, title, label_id, started_at, ended_at, created_at, updated_at) SELECT ?, ?, ${EXISTING_LABEL_ID_SQL}, ?, ?, ?, ?${condition}${onConflict}`,
     )
     .bind(
       row.id,

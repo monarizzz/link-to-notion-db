@@ -59,17 +59,16 @@ export const listWorkRecords: AppRouteHandler<
   );
 };
 
-/* 作業記録の追加。label_id のラベルが無ければラベルなしで作り、is_label_not_found で知らせる */
+/* 作業記録の追加。同じ id の作業記録があれば再送なので、作らずにその記録を返す。label_id のラベルが無ければラベルなしで作り、is_label_not_found で知らせる */
 export const createWorkRecord: AppRouteHandler<
   typeof createWorkRecordRoute
 > = async (c) => {
-  const { title, started_at, ended_at, label_id } = c.req.valid("json");
+  const { id, title, started_at, ended_at, label_id } = c.req.valid("json");
 
   if (started_at >= ended_at) {
     return invalidTimeRange(c);
   }
 
-  const id = crypto.randomUUID();
   const now = Date.now();
 
   const row = {
@@ -81,12 +80,18 @@ export const createWorkRecord: AppRouteHandler<
     created_at: now,
     updated_at: now,
   };
-  await prepareInsertWorkRecord(c.env.DB, row).run();
+  /* 間に削除されても必ず読めるよう、作成と取得を 1 つのトランザクションで行う */
+  const [inserted, selected] = await c.env.DB.batch<WorkRecordRow>([
+    prepareInsertWorkRecord(c.env.DB, row, { isExistingKept: true }),
+    c.env.DB.prepare(
+      "SELECT id, title, label_id, started_at, ended_at, created_at, updated_at FROM work_records WHERE id = ?",
+    ).bind(id),
+  ]);
 
-  const record = await toWorkRecordResponse(c.env.DB, row);
+  const record = await toWorkRecordResponse(c.env.DB, selected.results[0]);
   return c.json(
     { ...record, is_label_not_found: isLabelNotFound(label_id, record.label) },
-    201,
+    inserted.meta.changes === 0 ? 200 : 201,
   );
 };
 
