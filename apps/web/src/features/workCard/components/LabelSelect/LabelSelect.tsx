@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import type { Label } from "@/infra/client";
 
@@ -29,6 +29,8 @@ const LabelSelect = ({
 }: Props) => {
   const [isCreating, setIsCreating] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
+  /** 追加に失敗したラベル。同じ名前でやり直すときに、同じ id で送る */
+  const failedLabelRef = useRef<{ id: string; name: string } | null>(null);
 
   return (
     <LabelCombobox
@@ -44,8 +46,14 @@ const LabelSelect = ({
       onCreate={async (name) => {
         setIsCreating(true);
         setErrorMessage(undefined);
+        const id =
+          failedLabelRef.current?.name === name
+            ? failedLabelRef.current.id
+            : crypto.randomUUID();
+        failedLabelRef.current = { id, name };
         try {
-          const label = await addLabel(name, labels);
+          const label = await addLabel(id, name, labels);
+          failedLabelRef.current = null;
           await onLabelsChanged();
           onChange(label.id);
         } catch (error) {

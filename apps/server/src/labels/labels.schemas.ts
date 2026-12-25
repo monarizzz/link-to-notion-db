@@ -1,7 +1,14 @@
 import { z } from "zod";
 
+/** id はクライアントが作る。再送でも同じ id を送れば、1 回目と同じ結果になる */
 export const createLabelSchema = z.strictObject(
   {
+    id: z.uuid({
+      error: (issue) =>
+        issue.input === undefined
+          ? "ID は必須です"
+          : "ID は UUID で指定してください",
+    }),
     name: z
       .string({
         error: (issue) =>
