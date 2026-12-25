@@ -26,7 +26,7 @@ describe("startActiveWork", () => {
     vi.useRealTimers();
   });
 
-  it("渡した id・今の時刻・選んだラベルを送り、計測中の記録を返す", async () => {
+  it("渡した id・今の時刻・選んだラベルを送り、API の結果を返す", async () => {
     vi.mocked(postActiveWork).mockResolvedValue({
       status: "started",
       activeWork,
@@ -39,7 +39,7 @@ describe("startActiveWork", () => {
       started_at: now,
       label_id: "1",
     });
-    expect(result).toEqual(activeWork);
+    expect(result).toEqual({ status: "started", activeWork });
   });
 
   it.each([
@@ -58,18 +58,5 @@ describe("startActiveWork", () => {
       started_at: now,
       label_id: null,
     });
-  });
-
-  it("その計測がすでに終了していたら、別の id で新しく始める", async () => {
-    const restarted = { ...activeWork, id: "restarted" };
-    vi.mocked(postActiveWork)
-      .mockResolvedValueOnce({ status: "alreadyFinished" })
-      .mockResolvedValueOnce({ status: "started", activeWork: restarted });
-
-    const result = await startActiveWork(id, "1");
-
-    expect(postActiveWork).toHaveBeenCalledTimes(2);
-    expect(vi.mocked(postActiveWork).mock.calls[1][0].id).not.toBe(id);
-    expect(result).toEqual(restarted);
   });
 });

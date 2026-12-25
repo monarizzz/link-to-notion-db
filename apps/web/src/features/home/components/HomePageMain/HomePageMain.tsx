@@ -71,7 +71,7 @@ const HomePageMain = ({
 
     /* ラベルを変えたら、選び直したラベルで始められるよう別の id にする */
     const failedStart = failedStartRef.current;
-    const id =
+    let id =
       failedStart && failedStart.label === label
         ? failedStart.id
         : crypto.randomUUID();
@@ -79,7 +79,17 @@ const HomePageMain = ({
 
     let started: ActiveWork;
     try {
-      started = await startActiveWork(id, label);
+      let result = await startActiveWork(id, label);
+      /* 前に送った開始が届いていて、ほかの画面で終了までされていた。新しい計測として、別の id で始め直す */
+      if (result.status === "alreadyFinished") {
+        id = crypto.randomUUID();
+        failedStartRef.current = { id, label };
+        result = await startActiveWork(id, label);
+      }
+      if (result.status !== "started") {
+        throw new Error("始め直した計測がすでに終了しています");
+      }
+      started = result.activeWork;
       failedStartRef.current = null;
     } catch (error) {
       console.error(error);

@@ -120,6 +120,43 @@ export const RetryStart: Story = {
   },
 };
 
+/** すでに終了した計測なら別の id で始め直し、それに失敗して押し直しても、始め直した id で送る */
+export const RetryRestart: Story = {
+  args: Default.args,
+  beforeEach: () => {
+    const originalFetch = window.fetch;
+    let sentCount = 0;
+    spyOn(window, "fetch").mockImplementation(async (input, init) => {
+      if (!String(input).includes("/api/active-work")) {
+        return originalFetch(input, init);
+      }
+      sentCount += 1;
+      return new Response(null, { status: sentCount === 1 ? 409 : 500 });
+    });
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button", { name: "計測を開始" });
+    const getSentIds = () =>
+      mocked(window.fetch)
+        .mock.calls.filter(([input]) =>
+          String(input).includes("/api/active-work"),
+        )
+        .map(([, init]) => JSON.parse(String(init?.body)).id);
+
+    /* 1 回目の開始が 409 になり、続けて始め直す */
+    await userEvent.click(button);
+    await waitFor(() => expect(getSentIds()).toHaveLength(2));
+    await waitFor(() => expect(button).toBeEnabled());
+    await userEvent.click(button);
+    await waitFor(() => expect(getSentIds()).toHaveLength(3));
+
+    const [finishedId, restartedId, retriedId] = getSentIds();
+    await expect(restartedId).not.toBe(finishedId);
+    await expect(retriedId).toBe(restartedId);
+  },
+};
+
 /** ページを開いたときに計測中なら、その開始時刻とラベルで計測中の表示にする */
 export const RestoredActiveWork: Story = {
   args: {
