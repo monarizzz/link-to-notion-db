@@ -43,9 +43,14 @@ const Home = () => {
       todayRange={todayRange}
       onWorkRecordsChanged={() => mutateWorkRecords()}
       onActiveWorkStarted={(started) =>
-        mutateActiveWorks((current = []) => [started, ...current], {
-          revalidate: false,
-        })
+        mutateActiveWorks(
+          /* 前に送った開始が届いていて、取り直した一覧にもう入っていることがある */
+          (current = []) => [
+            started,
+            ...current.filter(({ id }) => id !== started.id),
+          ],
+          { revalidate: false },
+        )
       }
       onActiveWorkFinished={(activeWorkId) =>
         mutateActiveWorks(

@@ -22,6 +22,9 @@ const validBody = {
   ended_at: "2026-10-26T11:00:00+09:00",
 };
 
+/** 作業記録を新しく作るボディ。id は呼ぶたびに変わる */
+const newBody = () => ({ id: crypto.randomUUID(), ...validBody });
+
 beforeAll(async () => {
   const createdAt = Date.UTC(2026, 9, 26, 1, 0, 0);
   await env.DB.prepare(
@@ -188,7 +191,7 @@ describe("POST /api/work-records", () => {
   describe("正常なボディ", () => {
     it("作業記録を作成して 201 を返す", async () => {
       const res = await postJson({
-        ...validBody,
+        ...newBody(),
         title: "実装",
         label_id: "label-1",
       });
@@ -204,7 +207,7 @@ describe("POST /api/work-records", () => {
     });
 
     it("title の空文字を null にする", async () => {
-      const res = await postJson({ ...validBody, title: "" });
+      const res = await postJson({ ...newBody(), title: "" });
 
       expect(res.status).toBe(201);
       expect(await res.json()).toMatchObject({ title: null });
@@ -213,7 +216,7 @@ describe("POST /api/work-records", () => {
     it.each([undefined, null, ""])(
       "label_id が %j ならラベルを付けない",
       async (labelId) => {
-        const res = await postJson({ ...validBody, label_id: labelId });
+        const res = await postJson({ ...newBody(), label_id: labelId });
 
         expect(res.status).toBe(201);
         expect(await res.json()).toMatchObject({
@@ -224,7 +227,7 @@ describe("POST /api/work-records", () => {
     );
 
     it("存在しない label_id なら、ラベル無しで作成して is_label_not_found を true で返す", async () => {
-      const res = await postJson({ ...validBody, label_id: "missing" });
+      const res = await postJson({ ...newBody(), label_id: "missing" });
 
       expect(res.status).toBe(201);
       const body = (await res.json()) as { id: string };
@@ -238,6 +241,7 @@ describe("POST /api/work-records", () => {
 
     it("タイムゾーンが無い日時を日本時間として扱う", async () => {
       const res = await postJson({
+        id: crypto.randomUUID(),
         started_at: "2026-10-26T10:00",
         ended_at: "2026-10-26T11:00:00",
       });
@@ -250,6 +254,64 @@ describe("POST /api/work-records", () => {
     });
   });
 
+  describe("同じ id", () => {
+    const countRecords = (id: string) =>
+      env.DB.prepare("SELECT COUNT(*) AS count FROM work_records WHERE id = ?")
+        .bind(id)
+        .first("count");
+
+    it("送った id で作業記録を作る", async () => {
+      const body = newBody();
+
+      const res = await postJson(body);
+
+      expect(res.status).toBe(201);
+      expect(await res.json()).toMatchObject({ id: body.id });
+    });
+
+    it("同じリクエストをもう一度送ったら、作らずに 1 回目の作業記録を 200 で返す", async () => {
+      const body = { ...newBody(), title: "実装", label_id: "label-1" };
+      const first = await postJson(body);
+
+      const second = await postJson(body);
+
+      expect(second.status).toBe(200);
+      expect(await second.json()).toEqual(await first.json());
+      expect(await countRecords(body.id)).toBe(1);
+    });
+
+    it("内容が違っていても、上書きせずに 1 回目の作業記録を 200 で返す", async () => {
+      const body = { ...newBody(), title: "実装" };
+      await postJson(body);
+
+      const res = await postJson({ ...body, title: "レビュー" });
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ id: body.id, title: "実装" });
+    });
+
+    it("同時に送っても 1 件だけ作り、201 と 200 を返す", async () => {
+      const body = newBody();
+
+      const responses = await Promise.all([postJson(body), postJson(body)]);
+
+      expect(responses.map(({ status }) => status).sort()).toEqual([200, 201]);
+      expect(await countRecords(body.id)).toBe(1);
+    });
+  });
+
+  it.each([
+    ["無い", undefined, "ID は必須です"],
+    ["UUID でない", "abc", "ID は UUID で指定してください"],
+  ])("id が%sなら 400 を返す", async (_, id, message) => {
+    const res = await postJson({ ...validBody, id });
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({
+      error: { code: "VALIDATION_ERROR", fields: { id: [message] } },
+    });
+  });
+
   it.each([
     ["text/plain", { "Content-Type": "text/plain" }],
     ["無し", {}],
@@ -259,7 +321,7 @@ describe("POST /api/work-records", () => {
       {
         method: "POST",
         headers: { ...accessHeaders, ...headers },
-        body: JSON.stringify(validBody),
+        body: JSON.stringify(newBody()),
       },
       env,
     );
@@ -275,7 +337,7 @@ describe("POST /api/work-records", () => {
   });
 
   it("型が違う項目があれば 400 を返す", async () => {
-    const res = await postJson({ ...validBody, title: 1 });
+    const res = await postJson({ ...newBody(), title: 1 });
 
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({
@@ -288,7 +350,7 @@ describe("POST /api/work-records", () => {
   });
 
   it("余分なキーがあれば 400 を返す", async () => {
-    const res = await postJson({ ...validBody, memo: "x" });
+    const res = await postJson({ ...newBody(), memo: "x" });
 
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({
@@ -303,7 +365,7 @@ describe("POST /api/work-records", () => {
     "余分なキーが %s でも 400 を返す",
     async (key) => {
       const res = await post(
-        JSON.stringify(validBody).replace(/}$/, `,"${key}":"x"}`),
+        JSON.stringify(newBody()).replace(/}$/, `,"${key}":"x"}`),
       );
 
       expect(res.status).toBe(400);
@@ -318,6 +380,7 @@ describe("POST /api/work-records", () => {
 
   it("started_at が ended_at 以降なら 422 を返す", async () => {
     const res = await postJson({
+      id: crypto.randomUUID(),
       started_at: validBody.ended_at,
       ended_at: validBody.started_at,
     });
@@ -351,7 +414,7 @@ describe("PATCH /api/work-records/:id", () => {
   /** 更新の対象にする作業記録を作る */
   const create = async () =>
     (await (
-      await postJson({ ...validBody, title: "実装", label_id: "label-1" })
+      await postJson({ ...newBody(), title: "実装", label_id: "label-1" })
     ).json()) as { id: string; created_at: string; updated_at: string };
 
   describe("正常なボディ", () => {
@@ -553,7 +616,7 @@ describe("DELETE /api/work-records/:id", () => {
 
   it("作業記録を削除して 204 を返す", async () => {
     const { id } = (await (
-      await postJson({ ...validBody, label_id: "label-1" })
+      await postJson({ ...newBody(), label_id: "label-1" })
     ).json()) as { id: string };
 
     const res = await del(id);
@@ -587,7 +650,7 @@ describe("ラベルを削除したとき", () => {
       "INSERT INTO labels (id, name, color, created_at, updated_at) VALUES ('label-deleted', '削除する', '#333333', 3000, 3000)",
     ).run();
     const { id } = (await (
-      await postJson({ ...validBody, label_id: "label-deleted" })
+      await postJson({ ...newBody(), label_id: "label-deleted" })
     ).json()) as { id: string };
 
     await env.DB.prepare("DELETE FROM labels WHERE id = 'label-deleted'").run();

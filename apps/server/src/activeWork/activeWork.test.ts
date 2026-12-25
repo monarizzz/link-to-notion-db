@@ -15,9 +15,15 @@ const postJson = (body: unknown) =>
     env,
   );
 
+const startedAt = "2026-12-13T10:00:00+09:00";
+
+/** 新しい id を付けて計測を開始する */
+const postStart = (body: object = {}) =>
+  postJson({ id: crypto.randomUUID(), started_at: startedAt, ...body });
+
 /** 計測を開始し、計測中の記録の id を返す */
-const start = async (body: unknown = {}) => {
-  const res = await postJson(body);
+const start = async (body: object = {}) => {
+  const res = await postStart(body);
   return ((await res.json()) as { id: string }).id;
 };
 
@@ -33,9 +39,6 @@ const activeWorkCount = async () =>
   (await env.DB.prepare("SELECT COUNT(*) AS count FROM active_work").first<{
     count: number;
   }>())!.count;
-
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 beforeAll(async () => {
   const insert = env.DB.prepare(
@@ -93,40 +96,34 @@ describe("GET /api/active-work", () => {
 
 describe("POST /api/active-work", () => {
   describe("計測中の作業が無いとき", () => {
-    it("サーバーの時刻を開始時刻にして計測中の記録を作り、UUID の id とラベルを返す", async () => {
-      const before = Date.now();
-      const res = await postJson({ label_id: "label-1" });
-      const after = Date.now();
+    it("送った id と開始時刻で計測中の記録を作り、ラベルとともに返す", async () => {
+      const id = crypto.randomUUID();
+
+      const res = await postJson({
+        id,
+        started_at: startedAt,
+        label_id: "label-1",
+      });
 
       expect(res.status).toBe(201);
-      const body = (await res.json()) as {
-        id: string;
-        started_at: string;
-        label: unknown;
-        is_label_not_found: boolean;
-      };
-      expect(body.id).toMatch(UUID_PATTERN);
-      const startedAt = new Date(body.started_at).getTime();
-      expect(startedAt).toBeGreaterThanOrEqual(before);
-      expect(startedAt).toBeLessThanOrEqual(after);
-      expect(body.label).toEqual({
-        id: "label-1",
-        name: "開発",
-        color: "#111111",
+      expect(await res.json()).toEqual({
+        id,
+        started_at: "2026-12-13T01:00:00.000Z",
+        label: { id: "label-1", name: "開発", color: "#111111" },
+        is_label_not_found: false,
       });
-      expect(body.is_label_not_found).toBe(false);
-      expect(await activeWork(body.id)).toEqual({
+      expect(await activeWork(id)).toEqual({
         label_id: "label-1",
-        started_at: startedAt,
+        started_at: Date.UTC(2026, 11, 13, 1, 0, 0),
       });
     });
 
     it.each([
-      ["空のオブジェクト", {}],
+      ["label_id が無い", {}],
       ["label_id が null", { label_id: null }],
       ["label_id が空文字", { label_id: "" }],
     ])("%sなら、ラベル無しで開始する", async (_, body) => {
-      const res = await postJson(body);
+      const res = await postStart(body);
 
       expect(res.status).toBe(201);
       const { id, label, is_label_not_found } = (await res.json()) as {
@@ -140,7 +137,7 @@ describe("POST /api/active-work", () => {
     });
 
     it("存在しないラベルなら、ラベル無しで開始して is_label_not_found を true で返す", async () => {
-      const res = await postJson({ label_id: "missing" });
+      const res = await postStart({ label_id: "missing" });
 
       expect(res.status).toBe(201);
       const { id, label, is_label_not_found } = (await res.json()) as {
@@ -152,30 +149,78 @@ describe("POST /api/active-work", () => {
       expect(is_label_not_found).toBe(true);
       expect((await activeWork(id))?.label_id).toBeNull();
     });
-
-    it("ボディ無しなら、ラベル無しで開始する", async () => {
-      const res = await app.request(
-        "/api/active-work",
-        { method: "POST", headers: accessHeaders },
-        env,
-      );
-
-      expect(res.status).toBe(201);
-      expect(((await res.json()) as { label: unknown }).label).toBeNull();
-    });
   });
 
   describe("計測中の作業があるとき", () => {
     it("計測中の記録を残したまま、別の id で新しく開始する", async () => {
       const current = await start({ label_id: "label-1" });
 
-      const res = await postJson({ label_id: "label-2" });
+      const res = await postStart({ label_id: "label-2" });
 
       expect(res.status).toBe(201);
       const { id } = (await res.json()) as { id: string };
       expect(id).not.toBe(current);
       expect((await activeWork(current))?.label_id).toBe("label-1");
       expect((await activeWork(id))?.label_id).toBe("label-2");
+    });
+  });
+
+  describe("同じ id", () => {
+    it("同じリクエストをもう一度送ったら、作らずに 1 回目の記録を 200 で返す", async () => {
+      const body = {
+        id: crypto.randomUUID(),
+        started_at: startedAt,
+        label_id: "label-1",
+      };
+      const first = await postJson(body);
+
+      const second = await postJson(body);
+
+      expect(second.status).toBe(200);
+      expect(await second.json()).toEqual(await first.json());
+      expect(await activeWorkCount()).toBe(1);
+    });
+
+    it("開始時刻が違っていても、上書きせずに 1 回目の記録を 200 で返す", async () => {
+      const id = await start();
+
+      const res = await postStart({
+        id,
+        started_at: "2026-12-13T10:05:00+09:00",
+      });
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({
+        id,
+        started_at: "2026-12-13T01:00:00.000Z",
+      });
+    });
+
+    it("同時に送っても 1 件だけ作り、201 と 200 を返す", async () => {
+      const body = { id: crypto.randomUUID(), started_at: startedAt };
+
+      const responses = await Promise.all([postJson(body), postJson(body)]);
+
+      expect(responses.map(({ status }) => status).sort()).toEqual([200, 201]);
+      expect(await activeWorkCount()).toBe(1);
+    });
+
+    it("終了した計測の id なら、計測中に戻さずに 409 を返す", async () => {
+      const id = await start();
+      await env.DB.batch([
+        env.DB.prepare(
+          "INSERT INTO work_records (id, title, started_at, ended_at, created_at, updated_at) VALUES (?, NULL, 1000, 2000, 2000, 2000)",
+        ).bind(id),
+        env.DB.prepare("DELETE FROM active_work WHERE id = ?").bind(id),
+      ]);
+
+      const res = await postStart({ id });
+
+      expect(res.status).toBe(409);
+      expect(await res.json()).toMatchObject({
+        error: { code: "ACTIVE_WORK_ALREADY_FINISHED" },
+      });
+      expect(await activeWorkCount()).toBe(0);
     });
   });
 
@@ -196,12 +241,41 @@ describe("POST /api/active-work", () => {
 
   describe("不正な入力", () => {
     it("指定できない項目があれば 400 を返す", async () => {
-      const res = await postJson({ started_at: "2026-12-13T10:00:00+09:00" });
+      const res = await postStart({ memo: "x" });
 
       expect(res.status).toBe(400);
       expect(
         ((await res.json()) as { error: { fields: unknown } }).error.fields,
-      ).toEqual({ started_at: ["この項目は指定できません"] });
+      ).toEqual({ memo: ["この項目は指定できません"] });
+    });
+
+    it("id と started_at が無ければ 400 を返す", async () => {
+      const res = await postJson({});
+
+      expect(res.status).toBe(400);
+      expect(
+        ((await res.json()) as { error: { fields: unknown } }).error.fields,
+      ).toEqual({ id: ["ID は必須です"], started_at: ["開始日時は必須です"] });
+    });
+
+    it("id が UUID でなければ 400 を返す", async () => {
+      const res = await postStart({ id: "abc" });
+
+      expect(res.status).toBe(400);
+      expect(
+        ((await res.json()) as { error: { fields: unknown } }).error.fields,
+      ).toEqual({ id: ["ID は UUID で指定してください"] });
+    });
+
+    it("ボディが無ければ 400 を返し、開始しない", async () => {
+      const res = await app.request(
+        "/api/active-work",
+        { method: "POST", headers: accessHeaders },
+        env,
+      );
+
+      expect(res.status).toBe(400);
+      expect(await activeWorkCount()).toBe(0);
     });
 
     it.each([
@@ -226,7 +300,7 @@ describe("POST /api/active-work", () => {
     );
 
     it("label_id が文字列でなければ 400 を返す", async () => {
-      const res = await postJson({ label_id: ["label-1"] });
+      const res = await postStart({ label_id: ["label-1"] });
 
       expect(res.status).toBe(400);
       expect(

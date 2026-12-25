@@ -3,7 +3,7 @@
   "info": {
     "title": "work.monelog.me API",
     "version": "1.0.0",
-    "description": "## 日時\n\n- リクエストの日時は ISO 8601 形式で指定する\n- タイムゾーンが無い日時（例: `2026-10-26T10:00:00`）は日本時間（`+09:00`）として扱う\n- レスポンスの日時は UTC の ISO 8601 形式（例: `2026-10-26T01:00:00.000Z`）で返す\n\n## JSON で返らないエラー\n\n次の 2 つは Hono（`@hono/zod-openapi`・`zValidator`）の標準の挙動に任せていて、`error` の形ではなくテキストで返す。\n\n- ボディがあり、`Content-Type` が JSON でない・無い: `Unsupported Media Type` を 415 で返す\n- JSON として読めない: `Malformed JSON in request body` を 400 で返す"
+    "description": "## 日時\n\n- リクエストの日時は ISO 8601 形式で指定する\n- タイムゾーンが無い日時（例: `2026-10-26T10:00:00`）は日本時間（`+09:00`）として扱う\n- レスポンスの日時は UTC の ISO 8601 形式（例: `2026-10-26T01:00:00.000Z`）で返す\n\n## 再送\n\nボディで `id` を受け取る作成系 API は、同じリクエストが 2 回届いても 1 件しか作らない。\n\n- `id`（UUID）はクライアントが作り、再送でも同じ `id` を送る\n- 同じ `id` がすでにあれば、作らずにその記録を 200 で返す。内容が違っていても上書きしない\n- 記録を削除したあとに再送が届くと、作り直す\n\n## JSON で返らないエラー\n\n次の 2 つは Hono（`@hono/zod-openapi`・`zValidator`）の標準の挙動に任せていて、`error` の形ではなくテキストで返す。\n\n- ボディがあり、`Content-Type` が JSON でない・無い: `Unsupported Media Type` を 415 で返す\n- JSON として読めない: `Malformed JSON in request body` を 400 で返す"
   },
   "components": {
     "schemas": {},
@@ -239,7 +239,7 @@
       },
       "post": {
         "summary": "作業記録を追加する",
-        "description": "`label_id` のラベルが無ければラベルなしで追加し、`is_label_not_found` を `true` にする。エラーは 400 → 422 の順に判定し、先に当たったものを返す",
+        "description": "200 で返った作業記録が送った内容と違えば、`PATCH /api/work-records/{id}` で直す。`label_id` のラベルが無ければラベルなしで追加し、`is_label_not_found` を `true` にする。エラーは 400 → 422 の順に判定し、先に当たったものを返す",
         "requestBody": {
           "required": true,
           "content": {
@@ -264,11 +264,16 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
                   }
                 },
                 "required": [
                   "started_at",
-                  "ended_at"
+                  "ended_at",
+                  "id"
                 ],
                 "additionalProperties": false
               }
@@ -276,6 +281,78 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "同じ `id` の作業記録がすでにある（再送）。追加も上書きもせずにその作業記録",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "started_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "ended_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "label": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "color": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "color"
+                      ]
+                    },
+                    "is_label_not_found": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "started_at",
+                    "ended_at",
+                    "created_at",
+                    "updated_at",
+                    "label",
+                    "is_label_not_found"
+                  ]
+                }
+              }
+            }
+          },
           "201": {
             "description": "追加した作業記録",
             "content": {
@@ -349,7 +426,7 @@
             }
           },
           "400": {
-            "description": "`started_at`・`ended_at` が無い・日時の形式が不正・型が違う・余分なキーがある",
+            "description": "`id`・`started_at`・`ended_at` が無い・`id` が UUID の形式でない・日時の形式が不正・型が違う・余分なキーがある",
             "content": {
               "application/json": {
                 "schema": {
@@ -957,7 +1034,7 @@
       },
       "post": {
         "summary": "ラベルを追加する",
-        "description": "エラーは 400 → 409 の順に判定し、先に当たったものを返す",
+        "description": "同じ `id` かを先に見て、次に `name` の重複を見る。エラーは 400 → 409 の順に判定し、先に当たったものを返す",
         "requestBody": {
           "required": true,
           "content": {
@@ -965,6 +1042,10 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
                   "name": {
                     "type": "string",
                     "minLength": 1
@@ -975,6 +1056,7 @@
                   }
                 },
                 "required": [
+                  "id",
                   "name"
                 ],
                 "additionalProperties": false
@@ -983,6 +1065,42 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "同じ `id` のラベルがすでにある（再送）。追加も上書きもせずにそのラベル",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "color": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "color",
+                    "created_at",
+                    "updated_at"
+                  ]
+                }
+              }
+            }
+          },
           "201": {
             "description": "追加したラベル",
             "content": {
@@ -1020,7 +1138,7 @@
             }
           },
           "400": {
-            "description": "`name` が無い・空白だけ・`color` が `#rrggbb` 形式でない・型が違う・余分なキーがある",
+            "description": "`id`・`name` が無い・`id` が UUID の形式でない・`name` が空白だけ・`color` が `#rrggbb` 形式でない・型が違う・余分なキーがある",
             "content": {
               "application/json": {
                 "schema": {
@@ -1106,7 +1224,7 @@
             }
           },
           "409": {
-            "description": "同じ `name` のラベルがすでにある",
+            "description": "`id` は違うが、同じ `name` のラベルがすでにある",
             "content": {
               "application/json": {
                 "schema": {
@@ -1402,13 +1520,21 @@
       },
       "post": {
         "summary": "計測を開始する",
-        "description": "開始時刻はサーバーの時刻にする。ボディは省略できる。計測中の記録があっても、新しく作る。`label_id` のラベルが無ければラベルなしで作り、`is_label_not_found` を `true` にする",
+        "description": "`started_at` は開始を押した時刻。`id` の違う計測中の記録があっても、新しく作る。`label_id` のラベルが無ければラベルなしで作り、`is_label_not_found` を `true` にする。エラーは 400 → 409 の順に判定し、先に当たったものを返す",
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
                 "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "started_at": {
+                    "type": "string"
+                  },
                   "label_id": {
                     "type": [
                       "string",
@@ -1416,12 +1542,66 @@
                     ]
                   }
                 },
+                "required": [
+                  "id",
+                  "started_at"
+                ],
                 "additionalProperties": false
               }
             }
           }
         },
         "responses": {
+          "200": {
+            "description": "同じ `id` の計測中の記録がすでにある（再送）。作りも上書きもせずにその記録",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "started_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "label": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "color": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "color"
+                      ]
+                    },
+                    "is_label_not_found": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "started_at",
+                    "label",
+                    "is_label_not_found"
+                  ]
+                }
+              }
+            }
+          },
           "201": {
             "description": "作った計測中の記録",
             "content": {
@@ -1473,7 +1653,7 @@
             }
           },
           "400": {
-            "description": "型が違う・余分なキーがある",
+            "description": "`id`・`started_at` が無い・`id` が UUID の形式でない・日時の形式が不正・型が違う・余分なキーがある",
             "content": {
               "application/json": {
                 "schema": {
@@ -1529,6 +1709,49 @@
                           "type": "string",
                           "enum": [
                             "UNAUTHORIZED"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message",
+                        "fields"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "同じ `id` の作業記録がある（その計測は終了している）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ACTIVE_WORK_ALREADY_FINISHED"
                           ]
                         },
                         "message": {
@@ -1862,7 +2085,7 @@
             }
           },
           "400": {
-            "description": "`POST /api/work-records` と同じ",
+            "description": "`started_at`・`ended_at` が無い・日時の形式が不正・型が違う・余分なキーがある",
             "content": {
               "application/json": {
                 "schema": {

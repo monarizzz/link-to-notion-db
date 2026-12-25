@@ -49,6 +49,9 @@ const CalendarSection = ({
   /** 編集中の作業記録の ID。新規登録のときは null */
   const [isEditingId, setIsEditingId] = useState<string | null>(null);
 
+  /** 新規登録する作業記録の ID。保存に失敗して押し直しても 2 件できないよう、モーダルを開いたときに決める */
+  const [newRecordId, setNewRecordId] = useState<string | null>(null);
+
   /** カレンダー上の選択範囲 */
   const highlight = isOpenModal
     ? { start: Date.parse(start), end: Date.parse(end) }
@@ -61,6 +64,7 @@ const CalendarSection = ({
       end: dayjs(end).format(DATETIME_FORMAT),
     });
     setIsEditingId(null);
+    setNewRecordId(crypto.randomUUID());
     setIsOpenModal(true);
   };
 
@@ -78,9 +82,11 @@ const CalendarSection = ({
 
   const onSubmit = async (data: DataForm) => {
     try {
-      await (isEditingId
-        ? updateWorkRecord(isEditingId, data)
-        : saveWorkRecord(data));
+      if (isEditingId) {
+        await updateWorkRecord(isEditingId, data);
+      } else if (newRecordId) {
+        await saveWorkRecord(newRecordId, data);
+      }
     } catch (error) {
       console.error(error);
       methods.setError("root.save", {

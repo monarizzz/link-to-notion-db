@@ -26,7 +26,8 @@ export const createLabelRoute = createRoute({
   method: "post",
   path: "/",
   summary: "ラベルを追加する",
-  description: "エラーは 400 → 409 の順に判定し、先に当たったものを返す",
+  description:
+    "同じ `id` かを先に見て、次に `name` の重複を見る。エラーは 400 → 409 の順に判定し、先に当たったものを返す",
   request: {
     body: {
       content: { "application/json": { schema: createLabelSchema } },
@@ -34,15 +35,20 @@ export const createLabelRoute = createRoute({
     },
   },
   responses: {
+    200: {
+      description:
+        "同じ `id` のラベルがすでにある（再送）。追加も上書きもせずにそのラベル",
+      content: { "application/json": { schema: createdLabelSchema } },
+    },
     201: {
       description: "追加したラベル",
       content: { "application/json": { schema: createdLabelSchema } },
     },
     400: errorContent(
-      "`name` が無い・空白だけ・`color` が `#rrggbb` 形式でない・型が違う・余分なキーがある",
+      "`id`・`name` が無い・`id` が UUID の形式でない・`name` が空白だけ・`color` が `#rrggbb` 形式でない・型が違う・余分なキーがある",
       ["VALIDATION_ERROR"],
     ),
-    409: errorContent("同じ `name` のラベルがすでにある", [
+    409: errorContent("`id` は違うが、同じ `name` のラベルがすでにある", [
       "LABEL_NAME_CONFLICT",
     ]),
     ...unauthorizedResponses,

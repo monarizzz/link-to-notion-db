@@ -49,6 +49,7 @@ Hono の API と D1 によるバックエンドの構成。
 | DB | D1 | 無料。Supabase は無料プランだと 1 週間使わないとプロジェクトが停止する |
 | ORM | 使わず SQL を直接書く。必要になったら Drizzle を検討する | SQL とマイグレーションを自分で書いて理解するため |
 | 認証 | Cloudflare Access（Google ログイン・許可したメールアドレスのみ）を API（`work.monelog.me/api/*`）にだけ掛ける。Hono は Access の JWT（`Cf-Access-Jwt-Assertion`）を検証し、Access を通ってきたかを確かめる。アプリ側にはログイン処理を持たない | Web 以外のクライアントからも使うため、画面ではなく API で守る。ログイン処理は自前で持たない |
+| 作成系 API の再送 | 記録の ID（UUID）はクライアントが作って送り、再送でも同じ ID を使う。返し方は [openapi.json](openapi.json) に書く | 計測の終了（`POST /api/active-work/{id}/finish`）と同じ形にそろう。オフラインで始めた計測も、API に届く前から ID で扱える。`Idempotency-Key` ヘッダーは、キーと結果を保存するテーブルが要るため使わない |
 | 既存のデータ | Notion に残し、必要に応じて D1 へ移す | |
 | 公開の方法 | README のスクリーンショット・GIF と、公開した Storybook | 本物のデータを公開しない |
 

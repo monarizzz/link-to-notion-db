@@ -16,6 +16,7 @@ export type ErrorCode =
   | "LABEL_NAME_CONFLICT"
   | "WORK_RECORD_NOT_FOUND"
   | "ACTIVE_WORK_NOT_FOUND"
+  | "ACTIVE_WORK_ALREADY_FINISHED"
   | "UNAUTHORIZED";
 
 /** fields は項目名をキーにして、フォームの各項目にそのまま表示できるようにする */

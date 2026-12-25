@@ -25,18 +25,29 @@ export const listLabels: AppRouteHandler<typeof listLabelsRoute> = async (
   return c.json(results, 200);
 };
 
-/* ラベル追加 */
+/* ラベル追加。同じ id のラベルがあれば再送なので、作らずにそのラベルを返す */
 export const createLabel: AppRouteHandler<typeof createLabelRoute> = async (
   c,
 ) => {
-  const { name, color = DEFAULT_LABEL_COLOR } = c.req.valid("json");
+  const { id, name, color = DEFAULT_LABEL_COLOR } = c.req.valid("json");
+  const now = Date.now();
 
-  const existing = await c.env.DB.prepare(
-    "SELECT id FROM labels WHERE name = ?",
-  )
-    .bind(name)
-    .first();
-  if (existing) {
+  /* 先に同じ id・名前を探すと、探してから作るまでの間に別のリクエストが割り込めるので、主キーと UNIQUE 制約で判定する。
+     間に削除されても結果がずれないよう、作成と取得を 1 つのトランザクションで行う */
+  const [inserted, selected] = await c.env.DB.batch<
+    LabelRow & { created_at: number; updated_at: number }
+  >([
+    c.env.DB.prepare(
+      "INSERT INTO labels (id, name, color, created_at, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+    ).bind(id, name, color, now, now),
+    c.env.DB.prepare(
+      "SELECT id, name, color, created_at, updated_at FROM labels WHERE id = ?",
+    ).bind(id),
+  ]);
+
+  /* 作れず、同じ id のラベルも無ければ、名前が重なっている */
+  const label = selected.results.at(0);
+  if (!label) {
     return errorResponse(
       c,
       409,
@@ -46,24 +57,13 @@ export const createLabel: AppRouteHandler<typeof createLabelRoute> = async (
     );
   }
 
-  const id = crypto.randomUUID();
-  const now = Date.now();
-
-  await c.env.DB.prepare(
-    "INSERT INTO labels (id, name, color, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
-  )
-    .bind(id, name, color, now, now)
-    .run();
-
   return c.json(
     {
-      id,
-      name,
-      color,
-      created_at: new Date(now).toISOString(),
-      updated_at: new Date(now).toISOString(),
+      ...label,
+      created_at: new Date(label.created_at).toISOString(),
+      updated_at: new Date(label.updated_at).toISOString(),
     },
-    201,
+    inserted.meta.changes === 0 ? 200 : 201,
   );
 };
 

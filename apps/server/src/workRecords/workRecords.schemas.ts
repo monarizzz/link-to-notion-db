@@ -3,7 +3,7 @@ import { z } from "zod";
 import { isLabelNotFoundSchema, labelSchema } from "../labels/labels.schemas";
 
 /** タイムゾーンの無い日時は日本時間として扱う */
-const dateTime = (fieldName: string) =>
+export const dateTime = (fieldName: string) =>
   z
     .string({
       error: (issue) =>
@@ -39,7 +39,8 @@ const bodyError = (issue: { code: string }) =>
     ? "この項目は指定できません"
     : "リクエストボディはオブジェクトで指定してください";
 
-export const createWorkRecordSchema = z.strictObject(
+/** 作業記録の中身。計測の終了では、id を計測中の記録から取るのでこれだけを受け取る */
+export const workRecordContentSchema = z.strictObject(
   {
     title: title.optional().transform((value) => value ?? null),
     started_at: dateTime("開始日時"),
@@ -48,6 +49,16 @@ export const createWorkRecordSchema = z.strictObject(
   },
   { error: bodyError },
 );
+
+/** id はクライアントが作る。再送でも同じ id を送れば、作業記録は 1 件しかできない */
+export const createWorkRecordSchema = workRecordContentSchema.extend({
+  id: z.uuid({
+    error: (issue) =>
+      issue.input === undefined
+        ? "ID は必須です"
+        : "ID は UUID で指定してください",
+  }),
+});
 
 /** 省略した項目は変更しない。title と label_id は null・空文字で空にする */
 export const updateWorkRecordSchema = z.strictObject(
