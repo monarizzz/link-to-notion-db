@@ -37,7 +37,7 @@ export const createWorkRecordRoute = createRoute({
   path: "/",
   summary: "作業記録を追加する",
   description:
-    "`id` はクライアントが作り、再送でも同じ `id` を送る。`label_id` のラベルが無ければラベルなしで追加し、`is_label_not_found` を `true` にする。エラーは 400 → 422 の順に判定し、先に当たったものを返す",
+    "200 で返った作業記録が送った内容と違えば、`PATCH /api/work-records/{id}` で直す。`label_id` のラベルが無ければラベルなしで追加し、`is_label_not_found` を `true` にする。エラーは 400 → 422 の順に判定し、先に当たったものを返す",
   request: {
     body: {
       content: { "application/json": { schema: createWorkRecordSchema } },

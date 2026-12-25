@@ -3,7 +3,7 @@
   "info": {
     "title": "work.monelog.me API",
     "version": "1.0.0",
-    "description": "## 日時\n\n- リクエストの日時は ISO 8601 形式で指定する\n- タイムゾーンが無い日時（例: `2026-10-26T10:00:00`）は日本時間（`+09:00`）として扱う\n- レスポンスの日時は UTC の ISO 8601 形式（例: `2026-10-26T01:00:00.000Z`）で返す\n\n## JSON で返らないエラー\n\n次の 2 つは Hono（`@hono/zod-openapi`・`zValidator`）の標準の挙動に任せていて、`error` の形ではなくテキストで返す。\n\n- ボディがあり、`Content-Type` が JSON でない・無い: `Unsupported Media Type` を 415 で返す\n- JSON として読めない: `Malformed JSON in request body` を 400 で返す"
+    "description": "## 日時\n\n- リクエストの日時は ISO 8601 形式で指定する\n- タイムゾーンが無い日時（例: `2026-10-26T10:00:00`）は日本時間（`+09:00`）として扱う\n- レスポンスの日時は UTC の ISO 8601 形式（例: `2026-10-26T01:00:00.000Z`）で返す\n\n## 再送\n\nボディで `id` を受け取る作成系 API は、同じリクエストが 2 回届いても 1 件しか作らない。\n\n- `id`（UUID）はクライアントが作り、再送でも同じ `id` を送る\n- 同じ `id` がすでにあれば、作らずにその記録を 200 で返す。内容が違っていても上書きしない\n- 記録を削除したあとに再送が届くと、作り直す\n\n## JSON で返らないエラー\n\n次の 2 つは Hono（`@hono/zod-openapi`・`zValidator`）の標準の挙動に任せていて、`error` の形ではなくテキストで返す。\n\n- ボディがあり、`Content-Type` が JSON でない・無い: `Unsupported Media Type` を 415 で返す\n- JSON として読めない: `Malformed JSON in request body` を 400 で返す"
   },
   "components": {
     "schemas": {},
@@ -239,7 +239,7 @@
       },
       "post": {
         "summary": "作業記録を追加する",
-        "description": "`id` はクライアントが作り、再送でも同じ `id` を送る。`label_id` のラベルが無ければラベルなしで追加し、`is_label_not_found` を `true` にする。エラーは 400 → 422 の順に判定し、先に当たったものを返す",
+        "description": "200 で返った作業記録が送った内容と違えば、`PATCH /api/work-records/{id}` で直す。`label_id` のラベルが無ければラベルなしで追加し、`is_label_not_found` を `true` にする。エラーは 400 → 422 の順に判定し、先に当たったものを返す",
         "requestBody": {
           "required": true,
           "content": {
