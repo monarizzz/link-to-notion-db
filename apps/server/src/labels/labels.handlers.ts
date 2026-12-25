@@ -31,12 +31,17 @@ export const createLabel: AppRouteHandler<typeof createLabelRoute> = async (
 ) => {
   const { name, color = DEFAULT_LABEL_COLOR } = c.req.valid("json");
 
-  const existing = await c.env.DB.prepare(
-    "SELECT id FROM labels WHERE name = ?",
+  const id = crypto.randomUUID();
+  const now = Date.now();
+
+  /* 先に同じ名前を探すと、探してから作るまでの間に別のリクエストが割り込めるので、UNIQUE 制約で判定する */
+  const { meta } = await c.env.DB.prepare(
+    "INSERT INTO labels (id, name, color, created_at, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (name) DO NOTHING",
   )
-    .bind(name)
-    .first();
-  if (existing) {
+    .bind(id, name, color, now, now)
+    .run();
+
+  if (meta.changes === 0) {
     return errorResponse(
       c,
       409,
@@ -45,15 +50,6 @@ export const createLabel: AppRouteHandler<typeof createLabelRoute> = async (
       { name: ["同じ名前のラベルが既にあります"] },
     );
   }
-
-  const id = crypto.randomUUID();
-  const now = Date.now();
-
-  await c.env.DB.prepare(
-    "INSERT INTO labels (id, name, color, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
-  )
-    .bind(id, name, color, now, now)
-    .run();
 
   return c.json(
     {
