@@ -239,7 +239,7 @@
       },
       "post": {
         "summary": "作業記録を追加する",
-        "description": "`label_id` のラベルが無ければラベルなしで追加し、`is_label_not_found` を `true` にする。エラーは 400 → 422 の順に判定し、先に当たったものを返す",
+        "description": "`id` はクライアントが作り、再送でも同じ `id` を送る。`label_id` のラベルが無ければラベルなしで追加し、`is_label_not_found` を `true` にする。エラーは 400 → 422 の順に判定し、先に当たったものを返す",
         "requestBody": {
           "required": true,
           "content": {
@@ -264,11 +264,16 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
                   }
                 },
                 "required": [
                   "started_at",
-                  "ended_at"
+                  "ended_at",
+                  "id"
                 ],
                 "additionalProperties": false
               }
@@ -276,6 +281,78 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "同じ `id` の作業記録がすでにある（再送）。追加も上書きもせずにその作業記録",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "started_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "ended_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "label": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "color": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "color"
+                      ]
+                    },
+                    "is_label_not_found": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "started_at",
+                    "ended_at",
+                    "created_at",
+                    "updated_at",
+                    "label",
+                    "is_label_not_found"
+                  ]
+                }
+              }
+            }
+          },
           "201": {
             "description": "追加した作業記録",
             "content": {
@@ -349,7 +426,7 @@
             }
           },
           "400": {
-            "description": "`started_at`・`ended_at` が無い・日時の形式が不正・型が違う・余分なキーがある",
+            "description": "`id`・`started_at`・`ended_at` が無い・`id` が UUID の形式でない・日時の形式が不正・型が違う・余分なキーがある",
             "content": {
               "application/json": {
                 "schema": {
@@ -1862,7 +1939,7 @@
             }
           },
           "400": {
-            "description": "`POST /api/work-records` と同じ",
+            "description": "`started_at`・`ended_at` が無い・日時の形式が不正・型が違う・余分なキーがある",
             "content": {
               "application/json": {
                 "schema": {

@@ -37,7 +37,7 @@ export const createWorkRecordRoute = createRoute({
   path: "/",
   summary: "作業記録を追加する",
   description:
-    "`label_id` のラベルが無ければラベルなしで追加し、`is_label_not_found` を `true` にする。エラーは 400 → 422 の順に判定し、先に当たったものを返す",
+    "`id` はクライアントが作り、再送でも同じ `id` を送る。`label_id` のラベルが無ければラベルなしで追加し、`is_label_not_found` を `true` にする。エラーは 400 → 422 の順に判定し、先に当たったものを返す",
   request: {
     body: {
       content: { "application/json": { schema: createWorkRecordSchema } },
@@ -45,12 +45,17 @@ export const createWorkRecordRoute = createRoute({
     },
   },
   responses: {
+    200: {
+      description:
+        "同じ `id` の作業記録がすでにある（再送）。追加も上書きもせずにその作業記録",
+      content: { "application/json": { schema: savedWorkRecordSchema } },
+    },
     201: {
       description: "追加した作業記録",
       content: { "application/json": { schema: savedWorkRecordSchema } },
     },
     400: errorContent(
-      "`started_at`・`ended_at` が無い・日時の形式が不正・型が違う・余分なキーがある",
+      "`id`・`started_at`・`ended_at` が無い・`id` が UUID の形式でない・日時の形式が不正・型が違う・余分なキーがある",
       ["VALIDATION_ERROR"],
     ),
     422: errorContent("`started_at` が `ended_at` 以降", [

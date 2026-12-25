@@ -9,8 +9,8 @@ import {
   startedActiveWorkSchema,
 } from "./activeWork.schemas";
 import {
-  createWorkRecordSchema,
   savedWorkRecordSchema,
+  workRecordContentSchema,
 } from "../workRecords/workRecords.schemas";
 
 export const listActiveWorksRoute = createRoute({
@@ -71,7 +71,7 @@ export const finishActiveWorkRoute = createRoute({
   request: {
     params: idParamSchema,
     body: {
-      content: { "application/json": { schema: createWorkRecordSchema } },
+      content: { "application/json": { schema: workRecordContentSchema } },
       required: true,
     },
   },
@@ -85,7 +85,10 @@ export const finishActiveWorkRoute = createRoute({
       description: "作った作業記録",
       content: { "application/json": { schema: savedWorkRecordSchema } },
     },
-    400: errorContent("`POST /api/work-records` と同じ", ["VALIDATION_ERROR"]),
+    400: errorContent(
+      "`started_at`・`ended_at` が無い・日時の形式が不正・型が違う・余分なキーがある",
+      ["VALIDATION_ERROR"],
+    ),
     422: errorContent("`started_at` が `ended_at` 以降", [
       "INVALID_TIME_RANGE",
     ]),
