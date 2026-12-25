@@ -122,6 +122,20 @@ describe("POST /api/labels", () => {
       error: { code: "LABEL_NAME_CONFLICT" },
     });
   });
+
+  it("同じ名前を同時に送っても 1 件だけ作り、残りは 409 を返す", async () => {
+    const responses = await Promise.all([
+      postJson({ name: "同時" }),
+      postJson({ name: "同時" }),
+    ]);
+
+    expect(responses.map(({ status }) => status).sort()).toEqual([201, 409]);
+    expect(
+      await env.DB.prepare(
+        "SELECT COUNT(*) AS count FROM labels WHERE name = '同時'",
+      ).first("count"),
+    ).toBe(1);
+  });
 });
 
 describe("DELETE /api/labels/:id", () => {
