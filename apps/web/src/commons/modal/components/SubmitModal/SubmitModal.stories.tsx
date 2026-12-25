@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useForm, FormProvider } from "react-hook-form";
-import { expect, fn, waitFor, within } from "storybook/test";
+import { useForm, useFormContext, FormProvider } from "react-hook-form";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import SubmitModal from "./SubmitModal";
 
@@ -94,6 +94,34 @@ export const CloseWithEscape: Story = {
 
     await expect(args.onClose).toHaveBeenCalledTimes(1);
     await expect(dialog).toHaveAttribute("open");
+  },
+};
+
+/** 送信が終わらないままにする */
+const submitPending = fn(() => new Promise<void>(() => {}));
+
+/** 送信中は「これでOK！」を押せず、連打しても 1 回だけ送る */
+export const Submitting: Story = {
+  args: Default.args,
+  decorators: [
+    (Story) => {
+      const methods = useFormContext();
+      return (
+        <form onSubmit={methods.handleSubmit(submitPending)}>
+          <Story />
+        </form>
+      );
+    },
+  ],
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", {
+      name: "これでOK！",
+    });
+
+    await userEvent.dblClick(button);
+
+    await waitFor(() => expect(button).toBeDisabled());
+    await expect(submitPending).toHaveBeenCalledTimes(1);
   },
 };
 

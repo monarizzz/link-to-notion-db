@@ -27,7 +27,7 @@ const SubmitModal = ({ labels, isOpenModal, onClose, onDelete }: Props) => {
   });
   const {
     register,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useFormContext();
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -115,7 +115,8 @@ const SubmitModal = ({ labels, isOpenModal, onClose, onDelete }: Props) => {
           <div className="flex justify-between gap-3 px-5 pt-4 pb-5">
             <button
               type="submit"
-              className="flex w-full cursor-pointer rounded-xl bg-accent-lime py-3.5"
+              className="flex w-full cursor-pointer rounded-xl bg-accent-lime py-3.5 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={isSubmitting}
             >
               <span className="m-auto flex gap-3">
                 <Plain className="size-4.5 text-foreground-dark" aria-hidden />
